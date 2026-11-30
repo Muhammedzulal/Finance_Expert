@@ -1,4 +1,4 @@
-"""News adaptörü: KAP ve Bloomberg HT verilerini Finance Expert News v1.0 sözleşmesine çevirir.
+"""News adaptörü: KAP, Bloomberg HT, Mynet, AA ve Investing verilerini Finance Expert News v1.0 sözleşmesine çevirir.
 
 Sözleşme kuralları:
   - contracts/finance-v1.schema.json (#/$defs/News)
@@ -8,7 +8,7 @@ Sözleşme kuralları:
 import hashlib
 import html
 import re
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from email.utils import parsedate_to_datetime
 from urllib.parse import urlparse, urlunparse
 from typing import Any
@@ -18,14 +18,19 @@ from keywords import Keywords
 # BIST Şirket Adları ve Eşleşen Semboller
 # Modelin ve backend'in tanıdığı standart BIST hisse sembolleri
 COMPANY_SYMBOL_MAP = {
-    # Havacılık & Ulaştırma
+    # Havacılık & Ulaştırma & Lojistik
     "türk hava yolları": "THYAO",
     "turk hava yollari": "THYAO",
     "thy": "THYAO",
     "pegasus": "PGSUS",
     "tav havalimanları": "TAVHL",
     "tav havalimanlari": "TAVHL",
-    # Bankacılık & Finans
+    "celebi": "CLEBI",
+    "çelebi": "CLEBI",
+    "reysaş lojistik": "RYSAS",
+    "reysas lojistik": "RYSAS",
+
+    # Bankacılık & Finansal Kurumlar
     "garanti bbva": "GARAN",
     "garanti bankası": "GARAN",
     "garanti bankasi": "GARAN",
@@ -39,7 +44,12 @@ COMPANY_SYMBOL_MAP = {
     "halkbank": "HALKB",
     "vakıfbank": "VAKBN",
     "vakifbank": "VAKBN",
-    # Savunma & Teknoloji & Telekomünikasyon
+    "tskb": "TSKB",
+    "türkiye sınai kalkınma bankası": "TSKB",
+    "albaraka türk": "ALBRK",
+    "albaraka turk": "ALBRK",
+
+    # Savunma, Teknoloji, Yazılım & Telekomünikasyon
     "aselsan": "ASELS",
     "turkcell": "TCELL",
     "türk telekom": "TTKOM",
@@ -47,47 +57,144 @@ COMPANY_SYMBOL_MAP = {
     "kontrolmatik": "KONTR",
     "astor enerji": "ASTOR",
     "astor": "ASTOR",
-    # Holding & Sanayi & Enerji
+    "mia teknoloji": "MIATK",
+    "reeder teknoloji": "REEDR",
+    "reeder": "REEDR",
+    "ard bilişim": "ARDYZ",
+    "kafein yazılım": "KFEIN",
+    "logo yazılım": "LOGO",
+    "hitit bilgisayar": "HTTBT",
+
+    # Holding & Sanayi & İmalat
     "koç holding": "KCHOL",
     "koc holding": "KCHOL",
     "sabancı holding": "SAHOL",
     "sabanci holding": "SAHOL",
-    "tüpraş": "TUPRS",
-    "tupras": "TUPRS",
+    "anadolu grubu holding": "AGHOL",
+    "doğan holding": "DOHOL",
+    "dogan holding": "DOHOL",
+    "alarko holding": "ALARK",
+    "alarko": "ALARK",
+    "tekfen holding": "TKFEN",
+    "tekfen": "TKFEN",
     "şişecam": "SISE",
     "sisecam": "SISE",
+    "türkiye şişe ve cam": "SISE",
     "ereğli": "EREGL",
     "eregli": "EREGL",
     "erdemir": "EREGL",
     "kardemir": "KRDMD",
-    "petkim": "PETKM",
-    "ford otosan": "FROTO",
-    "tofaş": "TOASO",
-    "tofas": "TOASO",
+    "borusan": "BRSAN",
+    "borusan boru": "BRSAN",
+    "kordsa": "KORDS",
     "çemaş": "CEMAS",
     "cemas": "CEMAS",
+    "ışıklar enerji": "CEMAS",
+    "isiklar enerji": "CEMAS",
+    "çimsa": "CIMSA",
+    "cimsa": "CIMSA",
+    "akçansa": "AKCNS",
+    "akcansa": "AKCNS",
+    "oyak çimento": "OYAKC",
+    "oyak cimento": "OYAKC",
+    "ege endüstri": "EGEEN",
+    "ege endustri": "EGEEN",
+    "enka inşaat": "ENKAI",
+    "enka insaat": "ENKAI",
+
+    # Enerji, Petrol, Kimya & Madencilik
+    "tüpraş": "TUPRS",
+    "tupras": "TUPRS",
+    "petkim": "PETKM",
     "mercan kimya": "MERCN",
     "enerjisa": "ENJSA",
-    "alarko holding": "ALARK",
-    "alarko": "ALARK",
     "sasa polyester": "SASA",
     "sasa": "SASA",
     "hektaş": "HEKTS",
     "hektas": "HEKTS",
-    # Perakende & Tüketim & Gıda
+    "gübretaş": "GUBRF",
+    "gubretas": "GUBRF",
+    "gesan": "GESAN",
+    "girişim elektrik": "GESAN",
+    "girisim elektrik": "GESAN",
+    "europower enerji": "EUPWR",
+    "cw enerji": "CWENE",
+    "odaş": "ODAS",
+    "odas": "ODAS",
+    "koza altın": "KOZAL",
+    "koza altin": "KOZAL",
+    "koza madencilik": "KOZAA",
+    "ipek doğal enerji": "IPEKE",
+    "çan2 termik": "CANTE",
+    "can2 termik": "CANTE",
+    "aydem yenilenebilir": "AYDEM",
+    "galata wind": "GWIND",
+
+    # Otomotiv & Yan Sanayi
+    "ford otosan": "FROTO",
+    "tofaş": "TOASO",
+    "tofas": "TOASO",
+    "doğuş otomotiv": "DOAS",
+    "dogus otomotiv": "DOAS",
+    "otokar": "OTKAR",
+    "türk traktör": "TTRAK",
+    "turk traktor": "TTRAK",
+    "brisa": "BRISA",
+    "karsan": "KARSN",
+
+    # Perakende, Tüketim, Gıda & İçecek
     "bim": "BIMAS",
+    "bim birleşik mağazalar": "BIMAS",
     "migros": "MGROS",
     "şok marketler": "SOKM",
     "sok marketler": "SOKM",
     "ülker": "ULKER",
     "ulker": "ULKER",
+    "coca-cola içecek": "CCOLA",
+    "coca cola icecek": "CCOLA",
     "vestel": "VESTL",
+    "vestel beyaz eşya": "VESBE",
+    "arçelik": "ARCLK",
+    "arcelik": "ARCLK",
     "mavi giyim": "MAVI",
-    "otokar": "OTKAR",
+    "mavi": "MAVI",
+    "vakko": "VAKKO",
+    "tab gıda": "TABGD",
+    "tab gida": "TABGD",
+
+    # Sağlık, İlaç & Diğer
+    "gen ilaç": "GENIL",
+    "gen ilac": "GENIL",
+    "eczacıbaşı ilaç": "ECILC",
+    "eczacibasi ilac": "ECILC",
+    "selçuk ecza": "SELEC",
+    "selcuk ecza": "SELEC",
+
+    # Gayrimenkul Yatırım Ortaklığı (GYO)
+    "emlak konut": "EKGYO",
+    "emlak konut gyo": "EKGYO",
+    "iş gyo": "ISGYO",
+    "is gyo": "ISGYO",
+    "torunlar gyo": "TRGYO",
+}
+
+# Metin içinde salt kelime olarak geçtiğinde yanlış pozitif üretebilecek semboller
+# Bu semboller ancak parantez içi (örn: '(CAN)'), '#CAN', 'BIST: CAN' veya açık unvan eşleştiğinde kabul edilir.
+AMBIGUOUS_SYMBOLS = {
+    "AL", "AS", "BEN", "BIR", "CAN", "GEN", "INFO", "KART", "NET", "PARK",
+    "YENI", "TEMPOL", "CEO", "SPK", "BIST", "KAP", "TRY", "USD", "EUR", "TL",
+    "FED", "ECB", "TCMB", "AŞ"
 }
 
 SYMBOL_REGEX = re.compile(r"^[A-Z][A-Z0-9]{1,9}$")
 FINANCIAL_KEYWORDS = Keywords.FINANCIAL_KEYWORDS
+
+# Türkçe ay isimleri haritası
+TR_MONTHS = {
+    "ocak": 1, "şubat": 2, "subat": 2, "mart": 3, "nisan": 4, "mayıs": 5, "mayis": 5,
+    "haziran": 6, "temmuz": 7, "ağustos": 8, "agustos": 8, "eylül": 9, "eylul": 9,
+    "ekim": 10, "kasım": 11, "kasim": 11, "aralık": 12, "aralik": 12
+}
 
 
 def tr_lower(text: str) -> str:
@@ -103,7 +210,9 @@ def clean_html(raw_html: str) -> str:
         return ""
     # HTML entities çözümlenir (örn &amp; -> &)
     text = html.unescape(raw_html)
-    # Etiketleri kaldır
+    # Script ve style etiketlerini içleriyle birlikte kaldır
+    text = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", text, flags=re.DOTALL | re.IGNORECASE)
+    # Diğer HTML etiketlerini kaldır
     text = re.sub(r"<[^>]+>", " ", text)
     # Birden fazla boşluğu teke indir
     text = re.sub(r"\s+", " ", text)
@@ -135,31 +244,56 @@ def normalize_url(url: str) -> str:
 
 def extract_symbols(text: str, explicit_symbol: str | None = None) -> list[str]:
     """Metinden veya hazır hisse kodundan geçerli BIST hisse sembollerini çıkarır."""
-    found_symbols = []
+    found_symbols: list[str] = []
 
-    # 1. Hazır verilen sembol (KAP stock_code veya başlık uzantısı)
+    # 1. Hazır verilen sembol (KAP stock_code veya parametre)
     if explicit_symbol:
-        cand = explicit_symbol.strip().upper()
-        if SYMBOL_REGEX.match(cand) and cand not in ("-", "NULL", "NONE"):
-            found_symbols.append(cand)
+        for part in explicit_symbol.replace(";", ",").split(","):
+            cand = part.strip().upper()
+            if cand.endswith(".IS"):
+                cand = cand[:-3]
+            if SYMBOL_REGEX.match(cand) and cand not in ("-", "NULL", "NONE"):
+                if cand not in found_symbols:
+                    found_symbols.append(cand)
 
     # 2. KAP başlığındaki '/ CEMAS' veya '/ THYAO, GARAN' deseni
     if "/" in text:
         after_slash = text.rsplit("/", 1)[1]
         for part in after_slash.split(","):
             cand = part.strip().upper()
+            if cand.endswith(".IS"):
+                cand = cand[:-3]
             if SYMBOL_REGEX.match(cand) and cand not in found_symbols and cand not in ("-", "KAP"):
                 found_symbols.append(cand)
 
-    # 3. Şirket isimleri tablosu üzerinden arama
+    # 3. Belirteçli desenler: (BIST: THYAO), [THYAO], (THYAO), #THYAO, THYAO.IS
+    tagged_patterns = [
+        r"BIST\s*:\s*([A-Z0-9]{3,7})",
+        r"\(([A-Z0-9]{3,7})\)",
+        r"\[([A-Z0-9]{3,7})\]",
+        r"#([A-Z0-9]{3,7})\b",
+        r"\b([A-Z0-9]{3,7})\.IS\b",
+    ]
+    all_known_symbols = set(COMPANY_SYMBOL_MAP.values())
+    for pat in tagged_patterns:
+        matches = re.findall(pat, text, flags=re.IGNORECASE)
+        for m in matches:
+            sym = m.strip().upper()
+            if sym in all_known_symbols or SYMBOL_REGEX.match(sym):
+                if sym not in found_symbols and sym not in ("BIST", "KAP", "TRY", "USD", "EUR", "FED", "SPK"):
+                    found_symbols.append(sym)
+
+    # 4. Şirket isimleri tablosu üzerinden arama
     lower_text = tr_lower(text)
     for company_name, sym in COMPANY_SYMBOL_MAP.items():
         if re.search(rf"(?<!\w){re.escape(company_name)}(?!\w)", lower_text):
             if sym not in found_symbols:
                 found_symbols.append(sym)
 
-    # 4. Metin içinde doğrudan büyük harfli sembol geçiyorsa
-    for sym in set(COMPANY_SYMBOL_MAP.values()):
+    # 5. Metin içinde doğrudan büyük harfli sembol geçiyorsa (belirsiz/kelime çakışması olanlar hariç)
+    for sym in all_known_symbols:
+        if sym in AMBIGUOUS_SYMBOLS:
+            continue
         if sym not in found_symbols:
             if re.search(rf"\b{sym}\b", text):
                 found_symbols.append(sym)
@@ -185,12 +319,13 @@ def extract_keywords(text: str) -> list[str]:
 
 def parse_rfc3339_or_none(date_str: str | None) -> str | None:
     """Çeşitli tarih biçimlerini RFC 3339 / ISO 8601 (saat dilimli) biçimine çevirir."""
-    if not date_str or not date_str.strip():
+    if not date_str or not str(date_str).strip():
         return None
 
-    date_str = date_str.strip()
+    date_str = str(date_str).strip()
+
+    # 1. RSS / RFC 2822: "Fri, 16 Oct 2026 21:04:41 GMT"
     try:
-        # Örn RSS: "Fri, 16 Oct 2026 21:04:41 GMT"
         dt = parsedate_to_datetime(date_str)
         if dt.tzinfo is None:
             dt = dt.replace(tzinfo=timezone.utc)
@@ -198,13 +333,53 @@ def parse_rfc3339_or_none(date_str: str | None) -> str | None:
     except Exception:
         pass
 
+    # 2. Standart ISO format denemesi: "2026-11-30T14:02:28Z" veya "2026-11-30 14:02:28"
     try:
-        # ISO format denemesi
         dt = datetime.fromisoformat(date_str)
         if dt.tzinfo is None:
-            # Yerel saat ise UTC olarak işaretle veya +03:00 kabul et
-            dt = dt.replace(tzinfo=timezone.utc)
-        return dt.isoformat()
+            # Türkiye yerel saati (+03:00) varsayımı
+            dt = dt.replace(tzinfo=timezone(timedelta(hours=3)))
+        return dt.astimezone(timezone.utc).isoformat()
+    except Exception:
+        pass
+
+    # 3. Yıl-Ay-Gün Saat:Dakika:Saniye
+    for fmt in (
+        "%Y-%m-%d %H:%M:%S",
+        "%Y-%m-%d %H:%M",
+        "%d.%m.%Y %H:%M:%S",
+        "%d.%m.%Y %H:%M",
+        "%d/%m/%Y %H:%M:%S",
+        "%d/%m/%Y %H:%M",
+    ):
+        try:
+            dt = datetime.strptime(date_str, fmt)
+            dt = dt.replace(tzinfo=timezone(timedelta(hours=3)))
+            return dt.astimezone(timezone.utc).isoformat()
+        except ValueError:
+            continue
+
+    # 4. Türkçe Metin Tarih: "30 Kasım 2026 17:46" veya "30 Kasım 2026"
+    try:
+        parts = date_str.lower().split()
+        if len(parts) >= 3:
+            day = int(parts[0])
+            m_str = parts[1]
+            year = int(parts[2])
+            hour = 0
+            minute = 0
+            second = 0
+            if len(parts) >= 4 and ":" in parts[3]:
+                time_parts = parts[3].split(":")
+                hour = int(time_parts[0])
+                minute = int(time_parts[1])
+                if len(time_parts) > 2:
+                    second = int(time_parts[2])
+
+            month = TR_MONTHS.get(m_str)
+            if month:
+                dt = datetime(year, month, day, hour, minute, second, tzinfo=timezone(timedelta(hours=3)))
+                return dt.astimezone(timezone.utc).isoformat()
     except Exception:
         pass
 
@@ -242,7 +417,6 @@ def adapt_bloomberg_news(raw_item: dict[str, Any]) -> dict[str, Any]:
     full_text = f"{title} {summary}"
     symbols = extract_symbols(full_text)
     matched_keywords = raw_item.get("matched_keywords") or extract_keywords(full_text)
-    # Anahtar kelimeleri tekilleştir
     matched_keywords = list(dict.fromkeys(matched_keywords))
 
     return {
@@ -315,4 +489,130 @@ def adapt_kap_disclosure(raw_item: dict[str, Any]) -> dict[str, Any]:
         "symbols": symbols,
         "matched_keywords": matched_keywords,
         "disclosure_type": disclosure_type,
+    }
+
+
+def adapt_mynet_news(raw_item: dict[str, Any]) -> dict[str, Any]:
+    """Ham Mynet Finans haberini News v1.0 formatına çevirir."""
+    link = raw_item.get("link") or raw_item.get("url") or ""
+    norm_url = normalize_url(link)
+    if not norm_url.startswith("https://"):
+        raise ValueError(f"Geçersiz HTTPS URL: {link}")
+
+    news_id = "mynet:" + hashlib.sha256(norm_url.encode("utf-8")).hexdigest()
+
+    title = clean_html(raw_item.get("title") or "")
+    if not title:
+        raise ValueError("Haber başlığı boş olamaz")
+
+    summary = clean_html(raw_item.get("summary") or "")
+
+    published_raw = raw_item.get("published") or raw_item.get("published_at")
+    published_at = parse_rfc3339_or_none(published_raw)
+
+    fetched_raw = raw_item.get("fetched_at")
+    fetched_at = parse_rfc3339_or_none(fetched_raw) or now_rfc3339()
+
+    full_text = f"{title} {summary}"
+    symbols = extract_symbols(full_text)
+    matched_keywords = raw_item.get("matched_keywords") or extract_keywords(full_text)
+    matched_keywords = list(dict.fromkeys(matched_keywords))
+
+    return {
+        "schema_version": "1.0",
+        "news_id": news_id,
+        "source": "MYNET",
+        "source_id": raw_item.get("source_id") or None,
+        "title": title,
+        "summary": summary,
+        "url": norm_url,
+        "published_at": published_at,
+        "fetched_at": fetched_at,
+        "symbols": symbols,
+        "matched_keywords": matched_keywords,
+        "disclosure_type": None,
+    }
+
+
+def adapt_aa_news(raw_item: dict[str, Any]) -> dict[str, Any]:
+    """Ham AA (Anadolu Ajansı) haberini News v1.0 formatına çevirir."""
+    link = raw_item.get("link") or raw_item.get("url") or ""
+    norm_url = normalize_url(link)
+    if not norm_url.startswith("https://"):
+        raise ValueError(f"Geçersiz HTTPS URL: {link}")
+
+    news_id = "aa:" + hashlib.sha256(norm_url.encode("utf-8")).hexdigest()
+
+    title = clean_html(raw_item.get("title") or "")
+    if not title:
+        raise ValueError("Haber başlığı boş olamaz")
+
+    summary = clean_html(raw_item.get("summary") or "")
+
+    published_raw = raw_item.get("published") or raw_item.get("published_at")
+    published_at = parse_rfc3339_or_none(published_raw)
+
+    fetched_raw = raw_item.get("fetched_at")
+    fetched_at = parse_rfc3339_or_none(fetched_raw) or now_rfc3339()
+
+    full_text = f"{title} {summary}"
+    symbols = extract_symbols(full_text)
+    matched_keywords = raw_item.get("matched_keywords") or extract_keywords(full_text)
+    matched_keywords = list(dict.fromkeys(matched_keywords))
+
+    return {
+        "schema_version": "1.0",
+        "news_id": news_id,
+        "source": "AA",
+        "source_id": raw_item.get("source_id") or None,
+        "title": title,
+        "summary": summary,
+        "url": norm_url,
+        "published_at": published_at,
+        "fetched_at": fetched_at,
+        "symbols": symbols,
+        "matched_keywords": matched_keywords,
+        "disclosure_type": None,
+    }
+
+
+def adapt_investing_news(raw_item: dict[str, Any]) -> dict[str, Any]:
+    """Ham Investing.com haberini News v1.0 formatına çevirir."""
+    link = raw_item.get("link") or raw_item.get("url") or ""
+    norm_url = normalize_url(link)
+    if not norm_url.startswith("https://"):
+        raise ValueError(f"Geçersiz HTTPS URL: {link}")
+
+    news_id = "investing:" + hashlib.sha256(norm_url.encode("utf-8")).hexdigest()
+
+    title = clean_html(raw_item.get("title") or "")
+    if not title:
+        raise ValueError("Haber başlığı boş olamaz")
+
+    summary = clean_html(raw_item.get("summary") or "")
+
+    published_raw = raw_item.get("published") or raw_item.get("published_at")
+    published_at = parse_rfc3339_or_none(published_raw)
+
+    fetched_raw = raw_item.get("fetched_at")
+    fetched_at = parse_rfc3339_or_none(fetched_raw) or now_rfc3339()
+
+    full_text = f"{title} {summary}"
+    symbols = extract_symbols(full_text)
+    matched_keywords = raw_item.get("matched_keywords") or extract_keywords(full_text)
+    matched_keywords = list(dict.fromkeys(matched_keywords))
+
+    return {
+        "schema_version": "1.0",
+        "news_id": news_id,
+        "source": "INVESTING",
+        "source_id": raw_item.get("source_id") or None,
+        "title": title,
+        "summary": summary,
+        "url": norm_url,
+        "published_at": published_at,
+        "fetched_at": fetched_at,
+        "symbols": symbols,
+        "matched_keywords": matched_keywords,
+        "disclosure_type": None,
     }

@@ -1,8 +1,9 @@
 """Haber ve Fiyat Verisi Adaptörleri ile Backend Aktarım Testleri.
 
 Kapsam:
-  - Web_scaper/news_adapter.py (KAP & Bloomberg HT -> News v1.0)
-  - graphics_analyzer/quote_adapter.py (yfinance/DataFrame -> Quote v1.0)
+  - Web_scaper/news_adapter.py (KAP, Bloomberg HT, Mynet, AA, Investing -> News v1.0)
+  - Web_scaper/price_scraper.py & graphics_analyzer/quote_adapter.py (Fiyat eşleme -> Quote v1.0)
+  - Web_scaper/data_validator.py (Eksik/hatalı veri kontrolleri ve karantina)
   - Web_scaper/backend_client.py (POST /api/v1/internal/news & POST /api/v1/internal/quotes)
   - contracts/finance-v1.schema.json sözleşme doğrulaması
   - ai/ornekler/ örnek veri setlerinin bütünlük kontrolü
@@ -14,7 +15,6 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
 from unittest.mock import patch, MagicMock
-from urllib.error import HTTPError
 
 from jsonschema import Draft202012Validator, FormatChecker
 
@@ -26,18 +26,24 @@ sys.path.insert(0, str(ROOT / "graphics_analyzer"))
 from news_adapter import (
     adapt_bloomberg_news,
     adapt_kap_disclosure,
+    adapt_mynet_news,
+    adapt_aa_news,
+    adapt_investing_news,
     normalize_url,
     extract_symbols,
     extract_keywords,
     clean_html,
     tr_lower,
+    parse_rfc3339_or_none,
 )
 from quote_adapter import (
     clean_symbol,
     format_money,
     create_quote,
 )
+import price_scraper
 from backend_client import BackendClient
+from data_validator import DataValidator
 
 SCHEMA = json.loads((ROOT / "contracts" / "finance-v1.schema.json").read_text(encoding="utf-8"))
 FORMAT_CHECKER = FormatChecker()
@@ -69,6 +75,39 @@ class TestNewsAdapter(unittest.TestCase):
         symbols = extract_symbols(title)
         self.assertEqual(symbols, ["CEMAS"])
 
+    def test_extended_symbol_extraction(self):
+        text = "Koç Holding ve Sabancı Holding enerji yatırımlarını artırırken, Tüpraş ve Emlak Konut bilançolarını açıkladı."
+        symbols = extract_symbols(text)
+        self.assertIn("KCHOL", symbols)
+        self.assertIn("SAHOL", symbols)
+        self.assertIn("TUPRS", symbols)
+        self.assertIn("EKGYO", symbols)
+
+    def test_tagged_symbol_extraction(self):
+        text = "BIST: THYAO hisseleri hareketli, (GARAN) ve #ASELS yatırımcının odağında."
+        symbols = extract_symbols(text)
+        self.assertIn("THYAO", symbols)
+        self.assertIn("GARAN", symbols)
+        self.assertIn("ASELS", symbols)
+
+    def test_ambiguous_symbol_filtering(self):
+        # 'can', 'gen', 'ben' gibi Türkçe kelimeler parantez veya etiket olmadan hisse sanılmamalı
+        text = "Gençler ve can dostlarımız için ben de yeni projeler geliştirdim."
+        symbols = extract_symbols(text)
+        self.assertNotIn("CAN", symbols)
+        self.assertNotIn("GEN", symbols)
+        self.assertNotIn("BEN", symbols)
+
+    def test_turkish_date_parsing(self):
+        # Türkçe metin tarih
+        res1 = parse_rfc3339_or_none("30 Kasım 2026 17:46")
+        self.assertIsNotNone(res1)
+        self.assertTrue(res1.endswith("+00:00") or res1.endswith("Z"))
+
+        # Standart tarih
+        res2 = parse_rfc3339_or_none("2026-11-30 14:02:28")
+        self.assertIsNotNone(res2)
+
     def test_bloomberg_adaptation_valid(self):
         raw = {
             "title": "SPK, iki şirketin sermaye artırımını onayladı",
@@ -86,7 +125,6 @@ class TestNewsAdapter(unittest.TestCase):
         self.assertEqual(adapted["symbols"], ["SKBNK", "MERCN"])
         self.assertIn("sermaye artırımı", adapted["matched_keywords"])
         self.assertIsNone(adapted["disclosure_type"])
-        # JSON Schema doğrulaması
         NEWS_VALIDATOR.validate(adapted)
 
     def test_kap_adaptation_valid(self):
@@ -106,7 +144,55 @@ class TestNewsAdapter(unittest.TestCase):
         self.assertEqual(adapted["source_id"], "1683417")
         self.assertIn("CEMAS", adapted["symbols"])
         self.assertEqual(adapted["disclosure_type"], "Özel Durum Açıklaması (Genel)")
-        # JSON Schema doğrulaması
+        NEWS_VALIDATOR.validate(adapted)
+
+    def test_mynet_adaptation_valid(self):
+        raw = {
+            "title": "Borsa İstanbul'da Türk Hava Yolları ve Aselsan rekor kırdı",
+            "summary": "BIST 100 endeksi yükselişini sürdürürken işlem hacmi arttı.",
+            "link": "https://finans.mynet.com/haber/detay/ekonomi/thyao-aselsan-rekor/12345/",
+            "published": "2026-11-30 15:30:00",
+            "fetched_at": "2026-11-30 15:35:00",
+            "matched_keywords": ["BIST 100", "işlem hacmi"],
+        }
+        adapted = adapt_mynet_news(raw)
+        self.assertEqual(adapted["schema_version"], "1.0")
+        self.assertTrue(adapted["news_id"].startswith("mynet:"))
+        self.assertEqual(adapted["source"], "MYNET")
+        self.assertIn("THYAO", adapted["symbols"])
+        self.assertIn("ASELS", adapted["symbols"])
+        NEWS_VALIDATOR.validate(adapted)
+
+    def test_aa_adaptation_valid(self):
+        raw = {
+            "title": "Merkez Bankası faiz kararı açıklandı, piyasalarda hareketlilik",
+            "summary": "TCMB Para Politikası Kurulu toplantısı sonrası bankacılık hisseleri hareketlendi.",
+            "link": "https://www.aa.com.tr/tr/ekonomi/tcmb-faiz-karari/998877",
+            "published": "Mon, 30 Nov 2026 14:00:00 +0300",
+            "fetched_at": "2026-11-30T11:05:00Z",
+            "matched_keywords": ["faiz kararı", "para politikası"],
+        }
+        adapted = adapt_aa_news(raw)
+        self.assertEqual(adapted["schema_version"], "1.0")
+        self.assertTrue(adapted["news_id"].startswith("aa:"))
+        self.assertEqual(adapted["source"], "AA")
+        NEWS_VALIDATOR.validate(adapted)
+
+    def test_investing_adaptation_valid(self):
+        raw = {
+            "title": "BIST 100 haftaya güçlü başladı: Garanti BBVA ve Tüpraş öne çıkıyor",
+            "summary": "Borsa İstanbul'da sanayi ve bankacılık hisselerine güçlü alımlar geldi.",
+            "link": "https://tr.investing.com/news/stock-market-news/bist-100-haftaya-guclu-basladi-4175515",
+            "published": "2026-11-30 10:00:00",
+            "fetched_at": "2026-11-30T07:05:00Z",
+            "matched_keywords": ["BIST 100", "alım"],
+        }
+        adapted = adapt_investing_news(raw)
+        self.assertEqual(adapted["schema_version"], "1.0")
+        self.assertTrue(adapted["news_id"].startswith("investing:"))
+        self.assertEqual(adapted["source"], "INVESTING")
+        self.assertIn("GARAN", adapted["symbols"])
+        self.assertIn("TUPRS", adapted["symbols"])
         NEWS_VALIDATOR.validate(adapted)
 
     def test_invalid_url_raises(self):
@@ -116,6 +202,61 @@ class TestNewsAdapter(unittest.TestCase):
     def test_empty_title_raises(self):
         with self.assertRaises(ValueError):
             adapt_bloomberg_news({"title": "   ", "link": "https://valid.com"})
+
+
+class TestDataValidatorAndQuarantine(unittest.TestCase):
+    def test_valid_news_passes(self):
+        item = {
+            "schema_version": "1.0",
+            "news_id": "mynet:abcdef123456",
+            "source": "MYNET",
+            "source_id": None,
+            "title": "Hisse Senedi Piyasalarında Son Durum",
+            "summary": "Özet metni",
+            "url": "https://finans.mynet.com/haber/123",
+            "published_at": "2026-11-30T10:00:00Z",
+            "fetched_at": "2026-11-30T10:05:00Z",
+            "symbols": ["THYAO"],
+            "matched_keywords": ["piyasa"],
+            "disclosure_type": None
+        }
+        is_valid, err = DataValidator.validate_news_item(item, quarantine_on_failure=False)
+        self.assertTrue(is_valid)
+        self.assertIsNone(err)
+
+    def test_corrupt_news_quarantined(self):
+        # HTTP URL ve boş başlık
+        item = {
+            "schema_version": "1.0",
+            "news_id": "aa:bad01",
+            "source": "AA",
+            "source_id": None,
+            "title": "  ",
+            "summary": "",
+            "url": "http://insecure.url",
+            "published_at": None,
+            "fetched_at": "2026-11-30T10:00:00Z",
+            "symbols": [],
+            "matched_keywords": [],
+            "disclosure_type": None
+        }
+        is_valid, err = DataValidator.validate_news_item(item, quarantine_on_failure=True)
+        self.assertFalse(is_valid)
+        self.assertIsNotNone(err)
+
+    def test_corrupt_quote_rejected(self):
+        # Negatif fiyat
+        bad_quote = {
+            "schema_version": "1.0",
+            "symbol": "THYAO",
+            "price": "-50.00",
+            "currency": "TRY",
+            "as_of": "2026-11-30T10:00:00Z",
+            "provider": "MYNET",
+            "is_delayed": True
+        }
+        is_valid, err = DataValidator.validate_quote_item(bad_quote, quarantine_on_failure=True)
+        self.assertFalse(is_valid)
 
 
 class TestQuoteAdapter(unittest.TestCase):
@@ -129,6 +270,7 @@ class TestQuoteAdapter(unittest.TestCase):
         self.assertEqual(format_money(Decimal("100.25")), "100.25")
         self.assertEqual(format_money("125"), "125.00")
         self.assertEqual(format_money("125,75"), "125.75")
+        self.assertEqual(price_scraper.format_money("1.098,50"), "1098.50")
 
     def test_quote_creation_and_validation(self):
         quote = create_quote(
@@ -143,7 +285,6 @@ class TestQuoteAdapter(unittest.TestCase):
         self.assertEqual(quote["currency"], "TRY")
         self.assertEqual(quote["provider"], "yfinance")
         self.assertFalse(quote["is_delayed"])
-        # JSON Schema doğrulaması
         QUOTE_VALIDATOR.validate(quote)
 
     def test_invalid_symbol_raises(self):
@@ -190,7 +331,6 @@ class TestBackendClient(unittest.TestCase):
 
     @patch("urllib.request.urlopen")
     def test_batch_news_transfer(self, mock_urlopen):
-        # 1. haber 201, 2. haber 200 (duplicate)
         resp1 = MagicMock(status=201, read=lambda: b'{}')
         resp2 = MagicMock(status=200, read=lambda: b'{}')
         mock_urlopen.return_value.__enter__.side_effect = [resp1, resp2]
@@ -210,11 +350,9 @@ class TestKutaySamples(unittest.TestCase):
         items = json.loads(haber_file.read_text(encoding="utf-8"))
         self.assertGreaterEqual(len(items), 20)
 
-        # Tüm haberlerin şemaya uyduğunu doğrula
         for item in items:
             NEWS_VALIDATOR.validate(item)
 
-        # En az birkaç haberde hisse sembolü bulunmalı
         with_syms = [i for i in items if i["symbols"]]
         self.assertGreater(len(with_syms), 5)
 

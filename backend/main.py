@@ -245,7 +245,10 @@ class NewsCreate(BaseModel):
 
     source: Literal[
         "KAP",
-        "BLOOMBERG_HT"
+        "BLOOMBERG_HT",
+        "MYNET",
+        "AA",
+        "INVESTING"
     ]
 
     source_id: str | None

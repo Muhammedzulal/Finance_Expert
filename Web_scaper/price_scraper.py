@@ -1,0 +1,334 @@
+"""Hisse Kodu ve Fiyat Eşleştirme Motoru (BIST Price Scraper & Matcher).
+
+Bu modül:
+  1. BIST hisse sembolleri için Mynet Finans ve yfinance üzerinden güncel piyasa fiyatlarını çeker.
+  2. Fiyatları Finance Expert Quote v1.0 sözleşmesine göre normalize eder.
+  3. Haberlerde tespit edilen hisse kodlarıyla fiyatları anlık olarak eşleştirir.
+  4. Fiyatları yerel 'bist_stock_quotes.json' dosyasına kaydeder ve backend /api/v1/internal/quotes
+     uç noktasına otomatik aktarır.
+  5. Zamanlanmış periyodik akış ve tekil çalıştırma modlarını destekler.
+"""
+
+import argparse
+import json
+import logging
+import os
+import re
+import time
+import urllib.request
+from datetime import datetime, timezone
+from decimal import Decimal
+from pathlib import Path
+from typing import Any
+from bs4 import BeautifulSoup
+
+from backend_client import BackendClient
+from data_validator import DataValidator
+
+logger = logging.getLogger("price_scraper")
+if not logger.handlers:
+    handler = logging.StreamHandler()
+    handler.setFormatter(logging.Formatter("[%(asctime)s] [%(levelname)s] %(message)s"))
+    logger.addHandler(handler)
+    logger.setLevel(logging.INFO)
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+QUOTES_FILE = SCRIPT_DIR / "bist_stock_quotes.json"
+
+FETCH_INTERVAL_SECONDS = 5 * 60
+
+# Varsayılan BIST Gösterge ve Likit Hisse Listesi
+DEFAULT_TRACKED_SYMBOLS = [
+    "THYAO", "GARAN", "ASELS", "KCHOL", "SAHOL", "TUPRS", "EREGL",
+    "BIMAS", "AKBNK", "ISCTR", "YKBNK", "SISE", "PGSUS", "TCELL",
+    "TTKOM", "FROTO", "TOASO", "PETKM", "ASTOR", "KONTR", "EKGYO"
+]
+
+MONEY_REGEX = re.compile(r"^(0|[1-9][0-9]*)\.[0-9]{2,6}$")
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+}
+
+
+def format_money(price: float | Decimal | int | str) -> str:
+    """Fiyatı 2-6 ondalık basamaklı standart para formatına çevirir."""
+    if isinstance(price, (int, float)):
+        val = f"{price:.2f}"
+    elif isinstance(price, Decimal):
+        val = f"{price:.2f}"
+    elif isinstance(price, str):
+        val = price.strip().replace(",", ".")
+        # Binlik ayracı olan noktaları temizle (örn: 1.098,50 -> 1098.50)
+        if val.count(".") > 1:
+            parts = val.split(".")
+            val = "".join(parts[:-1]) + "." + parts[-1]
+        if "." not in val:
+            val += ".00"
+        else:
+            tam, ondalik = val.split(".", 1)
+            if len(ondalik) < 2:
+                val = f"{tam}.{ondalik.ljust(2, '0')}"
+            elif len(ondalik) > 6:
+                val = f"{tam}.{ondalik[:6]}"
+    else:
+        val = f"{float(price):.2f}"
+
+    if not MONEY_REGEX.match(val):
+        raise ValueError(f"Geçersiz para formatı: {val}")
+    return val
+
+
+class StockPriceMatcher:
+    """BIST hisse fiyatı çekici ve haber-fiyat eşleştiricisi."""
+
+    def __init__(self):
+        self._symbol_slug_cache: dict[str, str] = {}
+        self._init_slug_cache()
+
+    def _init_slug_cache(self):
+        """Mynet hisse slug haritasını başlangıçta önbelleğe alır veya temel hisseleri hazırlar."""
+        # En yaygın hisseler için hızlı önbellek
+        common_slugs = {
+            "THYAO": "thyao-turk-hava-yollari",
+            "GARAN": "garan-garanti-bankasi",
+            "ASELS": "asels-aselsan",
+            "KCHOL": "kchol-koc-holding",
+            "SAHOL": "sahol-sabanci-holding",
+            "TUPRS": "tupras-turkiye-petrol-rafinerileri",
+            "EREGL": "eregl-eregli-demir-celik",
+            "BIMAS": "bimas-bim-magazalar",
+            "AKBNK": "akbnk-akbank",
+            "ISCTR": "isctr-is-bankasi-c",
+            "YKBNK": "ykbnk-yapi-ve-kredi-bank.",
+            "SISE": "sise-sise-cam",
+            "PGSUS": "pgsus-pegasus",
+            "TCELL": "tcell-turkcell",
+            "TTKOM": "ttkom-turk-telekom",
+            "FROTO": "froto-ford-otosan",
+            "TOASO": "toaso-tofas-oto.-fab.",
+            "PETKM": "petkm-petkim",
+            "ASTOR": "astor-astor-enerji",
+            "KONTR": "kontr-kontrolmatik-teknoloji",
+            "EKGYO": "ekgyo-emlak-konut-g-y-o",
+            "SKBNK": "skbnk-sekerbank",
+            "CEMAS": "cemas-cemas-dokum",
+            "MERCN": "mercn-mercan-kimya",
+            "SASA": "sasa-sasa-polyester",
+            "HEKTS": "hekts-hektas",
+        }
+        self._symbol_slug_cache.update(common_slugs)
+
+    def _discover_mynet_slug(self, symbol: str) -> str | None:
+        """Mynet hisseler sayfasından sembole ait slug'ı bulur."""
+        clean_sym = symbol.upper().strip()
+        if clean_sym in self._symbol_slug_cache:
+            return self._symbol_slug_cache[clean_sym]
+
+        try:
+            url = "https://finans.mynet.com/borsa/hisseler/"
+            req = urllib.request.Request(url, headers=HEADERS)
+            with urllib.request.urlopen(req, timeout=10) as r:
+                soup = BeautifulSoup(r.read(), 'html.parser')
+                for a in soup.find_all('a', href=True):
+                    href = a['href']
+                    if '/borsa/hisseler/' in href:
+                        slug = href.split('/borsa/hisseler/')[-1].strip('/')
+                        if slug:
+                            s = slug.split('-')[0].upper()
+                            self._symbol_slug_cache[s] = slug
+                            if s == clean_sym:
+                                return slug
+        except Exception as e:
+            logger.warning(f"⚠️ Mynet slug keşif hatası: {e}")
+
+        return None
+
+    def fetch_price_from_mynet(self, symbol: str) -> tuple[str | None, str | None]:
+        """Mynet Finans sayfasından anlık hisse fiyatını çeker.
+
+        Döndürür: (fiyat_str, as_of_iso)
+        """
+        slug = self._discover_mynet_slug(symbol)
+        if not slug:
+            return None, None
+
+        url = f"https://finans.mynet.com/borsa/hisseler/{slug}/"
+        try:
+            req = urllib.request.Request(url, headers=HEADERS)
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                soup = BeautifulSoup(resp.read(), "html.parser")
+                el = soup.find(class_=lambda c: c and "unit-price" in c)
+                if el:
+                    txt = el.get_text(strip=True)
+                    m = re.search(r"([0-9]+(?:\.[0-9]+)*(?:,[0-9]{2}))", txt)
+                    if m:
+                        raw_price = m.group(1).replace(".", "").replace(",", ".")
+                        formatted = format_money(raw_price)
+                        now_utc = datetime.now(timezone.utc).isoformat()
+                        return formatted, now_utc
+        except Exception as e:
+            logger.warning(f"⚠️ Mynet fiyat çekim hatası [{symbol}]: {e}")
+
+        return None, None
+
+    def fetch_price_from_yfinance(self, symbol: str) -> tuple[str | None, str | None]:
+        """yfinance kütüphanesinden son fiyatı çeker (Fallback)."""
+        clean_sym = symbol.upper().strip()
+        yf_symbol = clean_sym if clean_sym.endswith(".IS") else f"{clean_sym}.IS"
+
+        try:
+            import yfinance as yf
+            ticker = yf.Ticker(yf_symbol)
+            hist = ticker.history(period="1d")
+            if not hist.empty:
+                last_price = hist["Close"].iloc[-1]
+                formatted = format_money(last_price)
+                now_utc = datetime.now(timezone.utc).isoformat()
+                return formatted, now_utc
+        except Exception as e:
+            logger.warning(f"⚠️ yfinance fiyat çekim hatası [{yf_symbol}]: {e}")
+
+        return None, None
+
+    def get_stock_quote(self, symbol: str) -> dict[str, Any] | None:
+        """Hisse kodu için doğrulanmış ve sözleşmeye uygun Quote nesnesi üretir."""
+        norm_symbol = symbol.upper().strip()
+        if norm_symbol.endswith(".IS"):
+            norm_symbol = norm_symbol[:-3]
+
+        provider = "MYNET"
+        price, as_of = self.fetch_price_from_mynet(norm_symbol)
+
+        if not price:
+            # Fallback yfinance
+            provider = "YFINANCE"
+            price, as_of = self.fetch_price_from_yfinance(norm_symbol)
+
+        if not price or not as_of:
+            logger.warning(f"❌ {norm_symbol} için hiçbir kaynaktan fiyat alınamadı.")
+            return None
+
+        quote_item = {
+            "schema_version": "1.0",
+            "symbol": norm_symbol,
+            "price": price,
+            "currency": "TRY",
+            "as_of": as_of,
+            "provider": provider,
+            "is_delayed": True,
+        }
+
+        # Veri doğrulama kontrolü
+        is_valid, err = DataValidator.validate_quote_item(quote_item, quarantine_on_failure=True)
+        if not is_valid:
+            logger.error(f"❌ Üretilen Quote sözleşmeye uymadı [{norm_symbol}]: {err}")
+            return None
+
+        return quote_item
+
+    def match_and_fetch_quotes_for_news(self, news_item: dict[str, Any], sync_backend: bool = True) -> list[dict[str, Any]]:
+        """Haber nesnesinde geçen sembollerin fiyatlarını çeker ve backend'e aktarır."""
+        symbols = news_item.get("symbols", [])
+        if not symbols:
+            return []
+
+        logger.info(f"🔍 Haberde tespit edilen hisseler için fiyat sorgulanıyor: {symbols}")
+        quotes = []
+        for sym in symbols:
+            q = self.get_stock_quote(sym)
+            if q:
+                quotes.append(q)
+
+        if sync_backend and quotes:
+            client = BackendClient()
+            stats = client.send_quotes_batch(quotes)
+            logger.info(f"📡 Haber hisse fiyatları backend'e aktarıldı: {stats['created']} yeni, {stats['duplicate']} tekrar.")
+
+        return quotes
+
+
+def load_existing_quotes() -> list[dict]:
+    """Yerel kaydedilmiş quote geçmişini yükler."""
+    if QUOTES_FILE.exists():
+        try:
+            with open(QUOTES_FILE, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            pass
+    return []
+
+
+def save_quotes(quotes: list[dict]):
+    """Quote listesini yerel dosyaya yazar."""
+    try:
+        with open(QUOTES_FILE, "w", encoding="utf-8") as f:
+            json.dump(quotes, f, ensure_ascii=False, indent=4)
+    except Exception as e:
+        logger.error(f"❌ Fiyatlar dosyaya yazılamadı: {e}")
+
+
+def fetch_and_append_quotes(
+    symbols: list[str] | None = None,
+    sync_backend: bool = True
+) -> list[dict]:
+    """Hedef hisse sembolleri için fiyatları çeker, yerel arşivi günceller ve backend'e iletir."""
+    target_symbols = symbols or DEFAULT_TRACKED_SYMBOLS
+    matcher = StockPriceMatcher()
+
+    logger.info(f"🔄 [{datetime.now().strftime('%H:%M:%S')}] {len(target_symbols)} hisse için piyasa fiyatları toplanıyor...")
+    existing_quotes = load_existing_quotes()
+    new_quotes = []
+
+    for sym in target_symbols:
+        q = matcher.get_stock_quote(sym)
+        if q:
+            new_quotes.append(q)
+            existing_quotes.insert(0, q)
+            logger.info(f"   📈 {q['symbol']}: {q['price']} TRY ({q['provider']})")
+
+    # En fazla 500 fiyat kaydı sakla
+    existing_quotes = existing_quotes[:500]
+    save_quotes(existing_quotes)
+
+    if sync_backend and new_quotes:
+        client = BackendClient()
+        logger.info(f"📡 {len(new_quotes)} adet fiyat kaydı backend'e aktarılıyor ({client.base_url})...")
+        stats = client.send_quotes_batch(new_quotes)
+        logger.info(f"   Sonuç: {stats['created']} yeni, {stats['duplicate']} tekrar, {stats['failed']} hata.")
+
+    return new_quotes
+
+
+def start_loop(
+    symbols: list[str] | None = None,
+    sync_backend: bool = True,
+    interval_seconds: int = FETCH_INTERVAL_SECONDS
+):
+    """Zamanlanmış periyodik fiyat takip döngüsü."""
+    logger.info("🚀 BIST Hisse Fiyat Takip ve Eşleştirme Motoru Başlatıldı.")
+    logger.info(f"⏱️ Kontrol Aralığı: {interval_seconds // 60} dakika\n")
+
+    while True:
+        try:
+            fetch_and_append_quotes(symbols=symbols, sync_backend=sync_backend)
+        except Exception as e:
+            logger.error(f"❌ Fiyat akışında beklenmeyen hata: {e}")
+
+        logger.info(f"⏳ Bir sonraki fiyat güncellemesi için {interval_seconds // 60} dakika bekleniyor...")
+        time.sleep(interval_seconds)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="BIST Hisse Fiyatı Çekici ve Eşleştirici")
+    parser.add_argument("--symbols", type=str, help="Virgülle ayrılmış hisse kodları (Örn: THYAO,GARAN,ASELS)")
+    parser.add_argument("--bir-kez", "--once", action="store_true", help="Tek bir çekim ve aktarım yapıp sonlandır")
+    parser.add_argument("--no-backend", action="store_true", help="Backend aktarımını atla, sadece JSON'a yaz")
+    args = parser.parse_args()
+
+    sym_list = [s.strip().upper() for s in args.symbols.split(",")] if args.symbols else None
+
+    if args.bir_kez:
+        fetch_and_append_quotes(symbols=sym_list, sync_backend=not args.no_backend)
+    else:
+        start_loop(symbols=sym_list, sync_backend=not args.no_backend)

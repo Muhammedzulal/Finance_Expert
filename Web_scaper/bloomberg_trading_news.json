@@ -1,6 +1,316 @@
 [
     {
         "source": "Bloomberg HT",
+        "title": "UBP'den Türkiye ekonomisine ilişkin değerlendirme",
+        "summary": "İsviçre merkezli Union Bancaire Privee (UBP) Başekonomisti Patrice Gautry, Türkiye ekonomisinin bu yıl yaklaşık yüzde 2,8 ile ılımlı bir büyüme kaydetmesi, 2027'de ise toparlanarak yaklaşık yüzde 3,5 büyümesinin beklendiğini belirterek, \"İç talep, enerji maliyetleri ve sanayi sektöründeki ekonomik döngüye ilişkin belirsizlikler nedeniyle baskı altında kalıyor\" dedi.",
+        "link": "https://www.bloomberght.com/ubp-den-turkiye-ekonomisine-iliskin-degerlendirme-3796008",
+        "published": "Sun, 29 Nov 2026 08:35:56 GMT",
+        "fetched_at": "2026-11-30 18:13:16",
+        "matched_keywords": [
+            "büyüme"
+        ]
+    },
+    {
+        "source": "Bloomberg HT",
+        "title": "TCMB Başkanı Karahan'dan Türk lirası talebine destek vurgusu",
+        "summary": "Türkiye Cumhuriyet Merkez Bankası (TCMB) Başkanı Fatih Karahan, rezerv görünümünde kendileri için en önemli olan unsurun aslında yurt içi yerleşiklerin, özellikle de hane halkının Türk lirası talebi olduğunu belirterek, \"Bu konudaki son veriler Türk lirası talebinin istikrarlı ve güçlü bir şekilde devam ettiğini bize gösteriyor. Küresel oynaklığın Türk lirası talebini etkilememesi adına biz geçen hafta içinde proaktif bir şekilde Türk lirası talebini destekleyici adımları attık\" dedi.",
+        "link": "https://www.bloomberght.com/tcmb-baskani-karahan-dan-turk-lirasi-talebine-destek-vurgusu-3796010",
+        "published": "Sun, 29 Nov 2026 10:12:21 GMT",
+        "fetched_at": "2026-11-30 18:13:16",
+        "matched_keywords": [
+            "rezerv"
+        ]
+    },
+    {
+        "source": "Bloomberg HT",
+        "title": "Maliye'den vergi alacaklarının taksitlendirilmesi için faiz indirimi",
+        "summary": "Hazine ve Maliye Bakanlığı, vergi dairelerine olan borçların taksitlendirilmesi için yeni bir adım atarken yapılandırmada tecil faiz oranı yıllık yüzde 29'dan yüzde 18'e düşürülüyor ve 72 aya kadar taksit imkanı sağlanıyor.",
+        "link": "https://www.bloomberght.com/maliye-den-vergi-alacaklarinin-taksitlendirilmesi-icin-faiz-indirimi-3796011",
+        "published": "Sun, 29 Nov 2026 11:19:46 GMT",
+        "fetched_at": "2026-11-30 18:13:16",
+        "matched_keywords": [
+            "faiz indirimi"
+        ]
+    },
+    {
+        "source": "Bloomberg HT",
+        "title": "TCMB'den \"Türkiye'de Makroekonomik Görünüm ve Para Politikası\" sunumu",
+        "summary": "Türkiye Cumhuriyet Merkez Bankası (TCMB) Başkanı Fatih Karahan tarafından gerçekleştirilen sunumda, yurt içi yerleşiklerin Türk lirası tercihinin güçlü seyretmeye devam ettiği belirtilerek, TCMB'nin altın rezervlerinin oynak sermaye hareketlerine karşı ek koruma sağladığı ifade edildi.",
+        "link": "https://www.bloomberght.com/tcmb-nin-turkiye-de-makroekonomik-gorunum-ve-para-politikasi-sunumu-paylasildi-3796012",
+        "published": "Sun, 29 Nov 2026 13:12:56 GMT",
+        "fetched_at": "2026-11-30 18:13:16",
+        "matched_keywords": [
+            "para politikası",
+            "rezerv"
+        ]
+    },
+    {
+        "source": "Bloomberg HT",
+        "title": "Güney Kore'nin trilyon dolarlık ihracat başarısı ve bize öğrettikleri",
+        "summary": "Dünyada yapay zekânın istihdamı, şirketleri ve iş modellerini nasıl değiştireceği tartışılırken, Güney Kore bu teknolojik dönüşümü milyarlarca dolarlık ihracat gelirine dönüştürüyor. Üstelik bu dönüşümün merkezinde bir sohbet robotu değil, yapay zekânın çalışmasını sağlayan birkaç santimetrekare büyüklüğündeki çipler var. 27 Kasım'da Reuters tarafından yayımlanan ekonomist anketine göre Güney Kore'nin kasım ayı ihracatının geçen yılın aynı dönemine kıyasla yüzde 96,8 artması bekleniyor. Beklentinin gerçekleşmesi hâlinde ülke, Ocak 1974'ten bu yana yıllık bazda en güçlü ihracat artışını kaydetmiş olacak. Açıklanan öncü veriler ise daha da...",
+        "link": "https://www.bloomberght.com/yorum/dr-ali-cinar/3796054-guney-kore-nin-trilyon-dolarlik-ihracat-basarisi-ve-bize-ogrettikleri",
+        "published": "Mon, 30 Nov 2026 07:34:59 GMT",
+        "fetched_at": "2026-11-30 18:13:16",
+        "matched_keywords": [
+            "istihdam",
+            "ihracat"
+        ]
+    },
+    {
+        "source": "Bloomberg HT",
+        "title": "Vergi borç yapılandırmasında hedef: 600 Milyar TL",
+        "summary": "Geçen haftalarda yüzde 29 olarak belirlenen tecil faizi üzerinden 11 puan indirim yapılmak suretiyle yapılandırma başvurusunda bulunulan borçlar yüzde 18 yıllık tecil faiz oranı üzerinden 72 aya kadar taksitlendirilebilecek.",
+        "link": "https://www.bloomberght.com/yorum/caner-samanci/3796057-vergi-borc-yapilandirmasinda-hedef-600-milyar-tl",
+        "published": "Mon, 30 Nov 2026 08:38:14 GMT",
+        "fetched_at": "2026-11-30 18:13:16",
+        "matched_keywords": [
+            "borç yapılandırması"
+        ]
+    },
+    {
+        "source": "Bloomberg HT",
+        "title": "Çin'de resmi imalat göstergesinden negatif sinyaller",
+        "summary": "Çin'in imalat sanayii faaliyetleri, fiyatların yeniden aşağı yönlü baskı altına girmesiyle birlikte üst üste ikinci ayda da daralma sinyali vererek ekonomideki genel yavaşlamanın kökleştiğine yönelik işaretlerin artmasına neden oldu.",
+        "link": "https://www.bloomberght.com/cin-de-resmi-imalat-gostergesinden-negatif-sinyaller-3796017",
+        "published": "Mon, 30 Nov 2026 05:03:02 GMT",
+        "fetched_at": "2026-11-30 18:13:16",
+        "matched_keywords": [
+            "daralma"
+        ]
+    },
+    {
+        "source": "Bloomberg HT",
+        "title": "Güncel altın fiyatları: 30 Kasım 2026 Pazartesi gram ve çeyrek altın ne kadar oldu?",
+        "summary": "Gram altın 5.975,98 liradan, çeyrek altın 9.770,73 liradan satılıyor. Altının ons fiyatı ise 3,657 dolardan işlem görüyor. Güncel gram altın ve çeyrek altın fiyatları ile diğer altın fiyatlarındaki anlık gelişmeler ve diğer tüm merak edilenler bu sayfada....",
+        "link": "https://www.bloomberght.com/guncel-altin-fiyatlari-30-kasim-2026-pazartesi-gram-ve-ceyrek-altin-ne-kadar-oldu-pkh1-3796030",
+        "published": "Mon, 30 Nov 2026 07:00:01 GMT",
+        "fetched_at": "2026-11-30 18:13:16",
+        "matched_keywords": [
+            "gram altın",
+            "çeyrek altın"
+        ]
+    },
+    {
+        "source": "Bloomberg HT",
+        "title": "Petrolde arz fazlası fiyatları baskılıyor",
+        "summary": "Petrol fiyatları, Orta Doğu'dan yapılan ihracattaki süregelen toparlanmanın küresel bir arz fazlası ihtimalini gündeme getirmesiyle Haziran ayından bu yana ilk aylık düşüşünü kaydetmeye yöneldi.",
+        "link": "https://www.bloomberght.com/petrolde-arz-fazlasi-fiyatlari-baskiliyor-3796018",
+        "published": "Mon, 30 Nov 2026 05:28:50 GMT",
+        "fetched_at": "2026-11-30 18:13:16",
+        "matched_keywords": [
+            "ihracat"
+        ]
+    },
+    {
+        "source": "Bloomberg HT",
+        "title": "Küresel piyasalarda toparlanma çabası",
+        "summary": "Haftalardır yapay zeka yatırımlarının getirisine ilişkin endişelerle satış gören teknoloji hisselerine yatırımcıların yeniden yönelmesiyle risk iştahı toparlandı.",
+        "link": "https://www.bloomberght.com/kuresel-piyasalarda-toparlanma-cabasi-3796020",
+        "published": "Mon, 30 Nov 2026 05:47:17 GMT",
+        "fetched_at": "2026-11-30 18:13:16",
+        "matched_keywords": [
+            "küresel piyasalar",
+            "risk iştahı"
+        ]
+    },
+    {
+        "source": "Bloomberg HT",
+        "title": "Manşet işsizlik geriledi, geniş tanımlı işsizlik arttı",
+        "summary": "Türkiye'de Ekim'de işsizlik oranı 0,1 puan azalarak yüzde 8,3'e, genç işsizlik oranı 0,5 puan düşerek yüzde 14,4'e geriledi.",
+        "link": "https://www.bloomberght.com/issizlik-ekim-3796028",
+        "published": "Mon, 30 Nov 2026 06:53:42 GMT",
+        "fetched_at": "2026-11-30 18:13:16",
+        "matched_keywords": [
+            "işsizlik"
+        ]
+    },
+    {
+        "source": "Bloomberg HT",
+        "title": "İran'dan veri merkezlerine saldırı uyarısı",
+        "summary": "İran Ulusal Güvenlik Yüksek Konseyi Genel Sekreteri Muhsin Rızai, ABD'nin ülkesine yönelik saldırıları yeniden başlatması halinde Tahran'ın ABD şirketlerine ait veri merkezlerini hedef alacağı uyarısında bulunarak, Washington yönetimine \"yüzyılın en büyük ekonomik krizini\" yaşatacaklarını söyledi.",
+        "link": "https://www.bloomberght.com/iran-dan-veri-merkezlerine-saldiri-uyarisi-3796033",
+        "published": "Mon, 30 Nov 2026 07:01:04 GMT",
+        "fetched_at": "2026-11-30 18:13:16",
+        "matched_keywords": [
+            "ekonomik kriz"
+        ]
+    },
+    {
+        "source": "Bloomberg HT",
+        "title": "Dış ticaret açığı Ekim'de geriledi",
+        "summary": "Ekim ayında dış ticaret açığı bir önceki yılın aynı ayına göre yüzde 11,3 azalarak 6,7 milyar dolara geriledi.",
+        "link": "https://www.bloomberght.com/dis-ticaret-acigi-ekim-de-geriledi-3796042",
+        "published": "Mon, 30 Nov 2026 07:04:24 GMT",
+        "fetched_at": "2026-11-30 18:13:16",
+        "matched_keywords": [
+            "dış ticaret açığı"
+        ]
+    },
+    {
+        "source": "Bloomberg HT",
+        "title": "Hizmet üretici fiyatlarında yıllık artış 2026 zirvesinde",
+        "summary": "Hizmet Üretici Fiyat Endeksi (H-ÜFE), Ekim'de aylık bazda yüzde 1,07, yıllık bazda yüzde 34,40 arttı.",
+        "link": "https://www.bloomberght.com/hizmet-uretici-fiyatlarinda-yillik-artis-2026-zirvesinde-3796046",
+        "published": "Mon, 30 Nov 2026 07:09:32 GMT",
+        "fetched_at": "2026-11-30 18:13:16",
+        "matched_keywords": [
+            "üretici fiyat endeksi",
+            "endeks"
+        ]
+    },
+    {
+        "source": "Bloomberg HT",
+        "title": "Altın, risk iştahının toparlanmasıyla istikrar kazandı",
+        "summary": "Altın, faiz kararlarını şekillendirecek ABD istihdam verileri öncesinde risk iştahındaki canlanmanın likidite baskılarını hafifletmesiyle istikrar kazandı.",
+        "link": "https://www.bloomberght.com/altin-risk-istahinin-toparlanmasiyla-istikrar-kazandi-3796055",
+        "published": "Mon, 30 Nov 2026 07:42:35 GMT",
+        "fetched_at": "2026-11-30 18:13:16",
+        "matched_keywords": [
+            "istihdam",
+            "likidite",
+            "risk iştahı"
+        ]
+    },
+    {
+        "source": "Bloomberg HT",
+        "title": "Kimyada 250 milyon euroluk ihracat risk altında",
+        "summary": "Avrupa Komisyonu'nun 23 Kasım'da kompozit girdilerine yönelik başlattığı önlem soruşturması, Türk kimya sektöründe endişe yarattı.",
+        "link": "https://www.bloomberght.com/kimyada-250-milyon-euroluk-ihracat-risk-altinda-3796056",
+        "published": "Mon, 30 Nov 2026 08:00:09 GMT",
+        "fetched_at": "2026-11-30 18:13:16",
+        "matched_keywords": [
+            "ihracat"
+        ]
+    },
+    {
+        "source": "Bloomberg HT",
+        "title": "Bakan Şimşek Londra'da MSCI yetkilileriyle bir araya gelecek",
+        "summary": "Hazine ve Maliye Bakanı Mehmet Şimşek, Londra'da bugün başlayacak temasları kapsamında uluslararası yatırımcılar ve küresel endeks sağlayıcısı MSCI yetkilileriyle görüşecek.",
+        "link": "https://www.bloomberght.com/bakan-simsek-londra-da-msci-yetkilileriyle-bir-araya-gelecek-3796058",
+        "published": "Mon, 30 Nov 2026 09:05:20 GMT",
+        "fetched_at": "2026-11-30 18:13:16",
+        "matched_keywords": [
+            "endeks"
+        ]
+    },
+    {
+        "source": "Bloomberg HT",
+        "title": "Almanya'da ithalat fiyatları 4 yılın zirvesinde",
+        "summary": "Almanya'da ithalat fiyat endeksi, Orta Doğu'daki çatışmaların tetiklediği enerji maliyetlerindeki sert tırmanışın etkisiyle Ekim'de yıllık bazda yüzde 12,2 artarak Kasım 2022'den bu yana en yüksek seviyesine ulaştı.",
+        "link": "https://www.bloomberght.com/almanyada-ithalat-fiyatlari-4-yilin-zirvesinde-3796060",
+        "published": "Mon, 30 Nov 2026 09:29:17 GMT",
+        "fetched_at": "2026-11-30 18:13:16",
+        "matched_keywords": [
+            "ithalat",
+            "endeks"
+        ]
+    },
+    {
+        "source": "Bloomberg HT",
+        "title": "\"Tüketici ürünlerinde büyüme fırsatı niş pazarlarda\"",
+        "summary": "EY'nin Oxford Economics işbirliğiyle hazırladığı \"Tüketici Ürünleri Sektör Dinamikleri Raporu\", büyüme fırsatlarının giderek daha küçük, hızlı gelişen ve farklılaşan talep segmentlerinde ortaya çıktığını gösterdi.",
+        "link": "https://www.bloomberght.com/tuketici-urunlerinde-buyume-firsati-nis-pazarlarda-3796061",
+        "published": "Mon, 30 Nov 2026 09:31:42 GMT",
+        "fetched_at": "2026-11-30 18:13:16",
+        "matched_keywords": [
+            "büyüme"
+        ]
+    },
+    {
+        "source": "Bloomberg HT",
+        "title": "Akbank Genel Müdürü Gür: Fonlama maliyetleri net faiz marjı ve kârlılık baskısı yarattı",
+        "summary": "Akbank Genel Müdürü Kaan Gür, küresel gelişmeler ve sıkı finansal koşulların, 2026 yılında bankacılık sektörünün faaliyet ortamını zorlaştırdığını belirterek, \"Yükselen fonlama maliyetleri net faiz marjları ve karlılık üzerinde baskı yaratırken, ekonomik aktivitedeki yavaşlamanın aktif kalitesine yansımaları da daha belirgin hale geldi\" dedi.",
+        "link": "https://www.bloomberght.com/akbank-genel-muduru-gur-fonlama-maliyetleri-net-faiz-marji-ve-krlilik-baskisi-yaratti-3796071",
+        "published": "Mon, 30 Nov 2026 11:21:57 GMT",
+        "fetched_at": "2026-11-30 18:13:16",
+        "matched_keywords": [
+            "kârlılık",
+            "bankacılık sektörü",
+            "net faiz marjı",
+            "bankacılık sektörü"
+        ]
+    },
+    {
+        "source": "Bloomberg HT",
+        "title": "Bankacılık sektörünün net kârı Ekim'de 77,5 milyar lira oldu",
+        "summary": "BDDK verilerine göre bankacılık sektörünün net kârı Ekim'de 77,5 milyar lira oldu.",
+        "link": "https://www.bloomberght.com/bankacilik-sektorunun-net-kri-ekim-de-77-5-milyar-lira-oldu-3796075",
+        "published": "Mon, 30 Nov 2026 11:48:30 GMT",
+        "fetched_at": "2026-11-30 18:13:16",
+        "matched_keywords": [
+            "net kâr",
+            "bankacılık sektörü",
+            "bankacılık sektörü"
+        ]
+    },
+    {
+        "source": "Bloomberg HT",
+        "title": "Bakırda 15 yılın en kötü aylık performansı",
+        "summary": "Bakır fiyatları, Eylül 2011'den bu yana en büyük aylık düşüşe ilerliyor.",
+        "link": "https://www.bloomberght.com/bakirda-15-yilin-en-kotu-aylik-performansi-3796076",
+        "published": "Mon, 30 Nov 2026 11:59:33 GMT",
+        "fetched_at": "2026-11-30 18:13:16",
+        "matched_keywords": [
+            "bakır"
+        ]
+    },
+    {
+        "source": "Bloomberg HT",
+        "title": "Almanya'da enflasyon yavaşlasa da hedefin üzerinde kaldı",
+        "summary": "Almanya'da enflasyon Kasım ayında yavaşlasa da Avrupa Merkez Bankası'nın yüzde 2'lik hedefinin oldukça üzerinde kalmaya devam etti; bu durum, bu ay bir faiz artışına daha gidilmesi yönündeki görüşü destekliyor.",
+        "link": "https://www.bloomberght.com/almanyada-enflasyon-yavaslasa-da-hedefin-uzerinde-kaldi-3796080",
+        "published": "Mon, 30 Nov 2026 13:10:53 GMT",
+        "fetched_at": "2026-11-30 18:13:16",
+        "matched_keywords": [
+            "faiz artışı"
+        ]
+    },
+    {
+        "source": "Bloomberg HT",
+        "title": "Hazine 1,46 trilyon liralık iç borçlanmaya gidecek",
+        "summary": "Hazine, Aralık 2026–Şubat 2027 döneminde 1 trilyon 543,5 milyar TL'lik iç borç servisine karşılık 1 trilyon 459,2 milyar TL'lik iç borçlanma programladı.",
+        "link": "https://www.bloomberght.com/hazine-1-46-trilyon-liralik-ic-borclanmaya-gidecek-3796100",
+        "published": "Mon, 30 Nov 2026 14:07:53 GMT",
+        "fetched_at": "2026-11-30 18:13:16",
+        "matched_keywords": [
+            "iç borç"
+        ]
+    },
+    {
+        "source": "Bloomberg HT",
+        "title": "THY Genel Müdürü Olmuştur'dan Bloomberg HT'ye özel açıklamalar",
+        "summary": "Türk Hava Yolları (THY) Genel Müdürü Ahmet Olmuştur, Bloomberg HT ekranlarında yayınlanan Finans Merkezi programında şirketin operasyonel performansını, yakıt maliyeti yönetimi stratejilerini, rekor kıran bilançosunu ve gelecek 10 yıllık küresel hedeflerini açıkladı.",
+        "link": "https://www.bloomberght.com/thy-genel-muduru-olmustur-dan-bloomberg-ht-ye-ozel-aciklamalar-3796101",
+        "published": "Mon, 30 Nov 2026 14:09:38 GMT",
+        "fetched_at": "2026-11-30 18:13:16",
+        "matched_keywords": [
+            "bilanço"
+        ]
+    },
+    {
+        "source": "Bloomberg HT",
+        "title": "Nvidia, ulusal güvenlik ve ihracat kontrol programını genişletiyor",
+        "summary": "Nvidia, teknolojisinin dünya çapında nasıl satıldığı, kullanıldığı ve erişildiğine ilişkin denetimi güçlendirmek amacıyla ulusal güvenlik ve ihracat kontrolü uyum programlarını genişletiyor.",
+        "link": "https://www.bloomberght.com/nvidia-ulusal-guvenlik-ve-ihracat-kontrol-programini-genisletiyor-3796102",
+        "published": "Mon, 30 Nov 2026 14:13:47 GMT",
+        "fetched_at": "2026-11-30 18:13:16",
+        "matched_keywords": [
+            "ihracat"
+        ]
+    },
+    {
+        "source": "Bloomberg HT",
+        "title": "Emlak Konut GYO: Faiz indirimi sinyallerini net şekilde görüyoruz",
+        "summary": "Emlak Konut GYO Genel Müdürü Yasir Yılmaz, Bloomberg HT'ye yaptığı açıklamada, görüşmelerde ve toplantılarda faiz indirimine yönelik sinyalleri net şekilde gördüklerini belirtti.",
+        "link": "https://www.bloomberght.com/emlak-konut-gyo-faiz-indirimi-sinyallerini-net-sekilde-goruyoruz-3796104",
+        "published": "Mon, 30 Nov 2026 14:32:05 GMT",
+        "fetched_at": "2026-11-30 18:13:16",
+        "matched_keywords": [
+            "faiz indirimi"
+        ]
+    },
+    {
+        "source": "Bloomberg HT",
         "title": "SPK, iki şirketin sermaye artırımını onayladı",
         "summary": "SPK, Mercan Kimya Sanayi ve Ticaret A.Ş. ve Şekerbank T.A.Ş.'nin sermaye artırımına onay verdi.",
         "link": "https://www.bloomberght.com/spk-iki-sirketin-sermaye-artirimini-onayladi-3791715",

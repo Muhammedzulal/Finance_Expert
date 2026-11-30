@@ -8,6 +8,7 @@ import feedparser
 from keywords import Keywords
 from news_adapter import adapt_bloomberg_news
 from backend_client import BackendClient
+from data_validator import DataValidator
 
 # Bloomberg HT Tüm Haberler RSS Akışı
 RSS_URL = "https://www.bloomberght.com/rss/tum-haberler.xml"
@@ -78,10 +79,14 @@ def fetch_and_append_news(sync_backend: bool = True):
             seen_links.add(link)
             new_raw_items.append(news_item)
 
-            # News v1.0 sözleşmesine göre normalize et
+            # News v1.0 sözleşmesine göre normalize et ve doğrula
             try:
                 adapted = adapt_bloomberg_news(news_item)
-                new_adapted_items.append(adapted)
+                is_valid, val_err = DataValidator.validate_news_item(adapted, quarantine_on_failure=True)
+                if is_valid:
+                    new_adapted_items.append(adapted)
+                else:
+                    print(f"⚠️ Bloomberg haberi doğrulama hatası ({val_err}) nedeniyle karantinaya alındı")
             except Exception as e:
                 print(f"⚠️ Haber normalize edilirken hata: {e}")
 

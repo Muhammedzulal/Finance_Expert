@@ -24,7 +24,7 @@
       "properties": {
         "schema_version": {"$ref": "#/$defs/Version"},
         "news_id": {"$ref": "#/$defs/Id"},
-        "source": {"enum": ["KAP", "BLOOMBERG_HT"]},
+        "source": {"enum": ["KAP", "BLOOMBERG_HT", "MYNET", "AA", "INVESTING"]},
         "source_id": {"type": ["string", "null"], "minLength": 1},
         "title": {"type": "string", "minLength": 1},
         "summary": {"type": "string"},

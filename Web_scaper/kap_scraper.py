@@ -7,6 +7,7 @@ from bs4 import BeautifulSoup
 
 from news_adapter import adapt_kap_disclosure
 from backend_client import BackendClient
+from data_validator import DataValidator
 
 
 def scrape_kap_today(sync_backend: bool = True):
@@ -90,7 +91,11 @@ def scrape_kap_today(sync_backend: bool = True):
 
                     try:
                         adapted = adapt_kap_disclosure(item)
-                        adapted_news.append(adapted)
+                        is_valid, val_err = DataValidator.validate_news_item(adapted, quarantine_on_failure=True)
+                        if is_valid:
+                            adapted_news.append(adapted)
+                        else:
+                            print(f"⚠️ KAP bildirimi doğrulama hatası ({val_err})")
                     except Exception as err:
                         print(f"⚠️ Bildirim normalize edilemedi ({disclosure_id}): {err}")
 

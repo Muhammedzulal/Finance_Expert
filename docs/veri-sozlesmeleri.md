@@ -25,7 +25,7 @@ JSON Schema Draft 2020-12 kullanılır; her mesaj kendi `$defs` adıyla doğrula
 | Alan | Anlam |
 | --- | --- |
 | news_id | Kaynak bazında kararlı ve benzersiz haber anahtarı |
-| source | `KAP` veya `BLOOMBERG_HT`; yeni kaynak enum'u sürümle eklenir |
+| source | `KAP`, `BLOOMBERG_HT`, `MYNET`, `AA`, `INVESTING`; yeni kaynak enum'u sürümle eklenir |
 | source_id | KAP bildirim kimliği; kaynak kimliği yoksa null |
 | title / summary | Temiz düz metin; summary boş olabilir |
 | url | Kaynağın HTTPS bağlantısı |
@@ -33,7 +33,7 @@ JSON Schema Draft 2020-12 kullanılır; her mesaj kendi `$defs` adıyla doğrula
 | fetched_at | Adaptörün haberi gerçekten aldığı saat dilimli zaman |
 | symbols | Doğrulanmış hisse kodları; eşleşme yoksa [] |
 | matched_keywords | Eşleşen anahtar kelimeler; yoksa [] |
-| disclosure_type | KAP açıklama türü; RSS için null |
+| disclosure_type | KAP açıklama türü; RSS/haber için null |
 
 ### Mevcut botlardan geçiş tablosu
 
@@ -53,6 +53,19 @@ JSON Schema Draft 2020-12 kullanılır; her mesaj kendi `$defs` adıyla doğrula
 | Bloomberg fetched_at | fetched_at | Yeni çekimler saat dilimli yazılır; eski kaydın dilimi tahmin edilmez |
 | Bloomberg matched_keywords | matched_keywords | Tekilleştirilir |
 | Bloomberg'de yok | source_id, symbols, disclosure_type | null, doğrulanmış eşleşmeler veya [], null |
+| Mynet source | source | `MYNET` |
+| Mynet link | url, news_id | URL normalize edilir; `mynet:<sha256(url)>` |
+| Mynet title, summary | title, summary | HTML ve reklam etiketleri temizlenir |
+| Mynet date | published_at | RFC 3339'a çevrilir; hata -> null |
+| Mynet fetched_at | fetched_at | Çekim anı saat dilimli UTC |
+| AA source | source | `AA` |
+| AA link | url, news_id | URL normalize edilir; `aa:<sha256(url)>` |
+| AA title, summary | title, summary | RSS metni temizlenir |
+| AA pubDate | published_at | RFC 3339'a çevrilir |
+| Investing source | source | `INVESTING` |
+| Investing link | url, news_id | URL normalize edilir; `investing:<sha256(url)>` |
+| Investing title, summary | title, summary | HTML/boşluk temizliği |
+| Investing pubDate | published_at | RFC 3339'a çevrilir |
 
 URL normalizasyonu: baş/son boşluğu kaldır, scheme/host küçük harf, fragment'i
 kaldır, varsayılan HTTPS portunu kaldır, path/query ve query sırasını koru.

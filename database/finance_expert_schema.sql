@@ -88,7 +88,7 @@ DROP TABLE IF EXISTS `news`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `news` (
   `news_id` varchar(191) NOT NULL,
-  `source` enum('KAP','BLOOMBERG_HT') NOT NULL,
+  `source` enum('KAP','BLOOMBERG_HT','MYNET','AA','INVESTING') NOT NULL,
   `source_id` varchar(191) DEFAULT NULL,
   `title` text NOT NULL,
   `summary` text,
