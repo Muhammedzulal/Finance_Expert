@@ -36,6 +36,7 @@ sys.modules["ollama"] = types.SimpleNamespace(chat=sahte_chat)
 
 import analiz  # noqa: E402
 import grafik_yorum  # noqa: E402
+import ilgi_filtresi  # noqa: E402
 import piyasa  # noqa: E402
 import tutarlilik  # noqa: E402
 import worker  # noqa: E402
@@ -47,11 +48,12 @@ piyasa.VERI_KAYNAGI = lambda sembol: SAHTE_FIYATLAR.get(sembol)
 ANAHTAR = "test-anahtari"
 
 
-def haber(news_id, baslik, semboller):
-    return {"schema_version": "1.0", "news_id": news_id, "source": "KAP", "source_id": "1",
-            "title": baslik, "summary": "", "url": "https://example.com", "published_at": None,
+def haber(news_id, baslik, semboller, ozet="Şirket yeni bir uzun vadeli tedarik sözleşmesi imzaladığını açıkladı.",
+          kaynak="KAP", tur=None):
+    return {"schema_version": "1.0", "news_id": news_id, "source": kaynak, "source_id": "1",
+            "title": baslik, "summary": ozet, "url": "https://example.com", "published_at": None,
             "fetched_at": "2026-10-26T10:00:00+00:00", "symbols": semboller,
-            "matched_keywords": [], "disclosure_type": None}
+            "matched_keywords": [], "disclosure_type": tur}
 
 
 class SahteBackend(BaseHTTPRequestHandler):
@@ -172,6 +174,14 @@ class WorkerTesti(unittest.TestCase):
         self.assertEqual(SahteBackend.isler["kap:4"]["status"], "failed")
         self.assertEqual(len(SahteBackend.hatalar), 3)
         self.assertIn("işlem yönlendirmesi", SahteBackend.hatalar[0][1])
+
+    def test_bilgisiz_haber_modele_gitmeden_kaydedilir(self):
+        self.is_ekle(haber("kap:5", "KAP Pay Alım Satım Bildirimi/ ENTRA", ["ENTRA"],
+                           ozet="Pay Alım Satım Bildirimi", tur="Pay Alım Satım Bildirimi"))
+        self.calistir()
+        kayit = SahteBackend.kayitlar["kap:5"]
+        self.assertEqual(kayit["model"], "kural-filtresi")
+        self.assertEqual(kayit["impacts"][0]["direction"], "uncertain")
 
     def test_yanlis_anahtar_401_verir(self):
         with self.assertRaises(worker.BackendHatasi) as h:
@@ -383,6 +393,69 @@ class GrafikYorumuTesti(unittest.TestCase):
         s = grafik_yorum.yorum_uret("THYAO.IS", self.satirlar, yazdir=yazdir)
         self.assertEqual((s["source"], s["attempts"], cagrilar), ("model", 2, [0, 0.4]))
         self.assertIn("Yatırım tavsiyesi değildir", s["disclaimer"])
+
+
+class IlgiFiltresiTesti(unittest.TestCase):
+    def setUp(self):
+        sema = analiz.sema_oku()
+        self.surum, self.uyari = analiz.sema_bilgisi(sema)
+        self.dogrulayici = analiz.analiz_dogrulayici(sema)
+
+    def kategori(self, *args, **kwargs):
+        return ilgi_filtresi.degerlendir(haber(*args, **kwargs)).kategori
+
+    def test_kategoriler(self):
+        self.assertEqual(self.kategori("k1", "THY yeni uçak siparişi verdi", ["THYAO"]), "hisse")
+        self.assertEqual(self.kategori("k2", "KAP Duyurusu/ A, B, C, D", ["AAA", "BBB", "CCC", "DDD"]), "toplu")
+        self.assertEqual(self.kategori("k3", "X A.Ş.Pay Dışında Sermaye Piyasası Aracı İşlem Bildirimi", ["XXX"],
+                                       ozet="ISIN Kodlu Tahvilin kupon oranı",
+                                       tur="Pay Dışında Sermaye Piyasası Aracı İşlem Bildirimi"), "hisse_disi")
+        self.assertEqual(self.kategori("k4", "X A.Ş.Finansal Takvim", [], ozet="2026 3. Çeyrek Finansal Takvim",
+                                       tur="Finansal Takvim"), "rutin")
+        self.assertEqual(self.kategori("k5", "KAP Pay Alım Satım Bildirimi/ ENTRA", ["ENTRA"],
+                                       ozet="Pay Alım Satım Bildirimi", tur="Pay Alım Satım Bildirimi"), "bilgisiz")
+        self.assertEqual(self.kategori("k6", "EKOS A.Ş.Payların Geri Alınmasına İlişkin Bildirim", [],
+                                       ozet="Payların Geri Alınmasına İlişkin Bildirim"), "eslesmemis")
+        self.assertEqual(self.kategori("b1", "Faiz kararı açıklandı", [], ozet="Merkez Bankası faizi sabit tuttu.",
+                                       kaynak="BLOOMBERG_HT"), "genel")
+        self.assertEqual(self.kategori("b2", "2027'de 31 bin sağlık personeli istihdam edilecek", [],
+                                       ozet="Resmi Gazete'de yayımlanan kararla personel alımı yapılacak.",
+                                       kaynak="BLOOMBERG_HT"), "ilgisiz")
+
+    def test_kurul_kelimesi_piyasa_sayilmaz(self):
+        self.assertEqual(self.kategori("b3", "Spor kulübü yönetim kurulunu seçti", [],
+                                       ozet="Kurultay sonrası yeni yönetim belirlendi.", kaynak="AA"), "ilgisiz")
+
+    def test_kural_analizleri_sozlesmeye_uyar(self):
+        for h in [haber("k5", "KAP Pay Alım Satım Bildirimi/ ENTRA", ["ENTRA"], ozet="Pay Alım Satım Bildirimi",
+                        tur="Pay Alım Satım Bildirimi"),
+                  haber("k2", "KAP Duyurusu", ["AAA", "BBB", "CCC", "DDD"]),
+                  haber("b2", "Sağlık personeli alımı", [], ozet="Resmi Gazete kararı.", kaynak="BLOOMBERG_HT")]:
+            karar = ilgi_filtresi.degerlendir(h)
+            a = ilgi_filtresi.kural_analizi(h, karar, self.surum, self.uyari)
+            self.assertEqual(list(self.dogrulayici.iter_errors(a)), [], karar.kategori)
+            self.assertEqual(a["model"], "kural-filtresi")
+            self.assertIsNone(analiz.yasak_ifade_bul(a["summary"]))
+        self.assertEqual(a["impacts"], [])
+
+    def test_bilgisiz_bildirimde_her_hisse_belirsiz(self):
+        h = haber("k5", "KAP Pay Alım Satım Bildirimi/ KLRHO", ["KLRHO"], ozet="Pay Alım Satım Bildirimi",
+                  tur="Pay Alım Satım Bildirimi")
+        a = ilgi_filtresi.kural_analizi(h, ilgi_filtresi.degerlendir(h), self.surum, self.uyari)
+        self.assertEqual([(i["symbol"], i["direction"], i["confidence"]) for i in a["impacts"]],
+                         [("KLRHO", "uncertain", 0.3)])
+
+    def test_muhammedin_gercek_haberleri(self):
+        dosya = Path(__file__).resolve().parent / "ornekler" / "gercek_haberler.json"
+        if not dosya.exists():
+            self.skipTest("ai/ornekler/gercek_haberler.json yok")
+        kararlar = {h["title"][:40]: ilgi_filtresi.degerlendir(h).kategori
+                    for h in json.loads(dosya.read_text(encoding="utf-8"))}
+        self.assertEqual(kararlar["SPK, iki şirketin sermaye artırımını ona"], "hisse")
+        self.assertEqual(kararlar["2027'de 31 bin 54 sözleşmeli sağlık pers"], "ilgisiz")
+        self.assertEqual(kararlar["KAMUYU AYDINLATMA PLATFORMUKamuyu Aydınl"], "toplu")
+        self.assertEqual(kararlar["TEB YATIRIM MENKUL DEĞERLER A.Ş.Yatırım "], "hisse_disi")
+        self.assertEqual(kararlar["EKOS TEKNOLOJİ VE ELEKTRİK A.Ş.Payların "], "eslesmemis")
 
 
 class IcerikDenetimiTesti(unittest.TestCase):

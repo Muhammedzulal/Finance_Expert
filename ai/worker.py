@@ -2,7 +2,9 @@
 
 Döngü (docs/mimari.md, "Haberden ekrana akış"):
   1. POST /api/v1/internal/analysis-jobs/claim      -> bekleyen bir haber al
-  2. Haberi yerel LLM ile analiz et (analiz.py), varsa fiyat/RSI bağlamıyla (piyasa.py)
+  2. İlgi filtresi (ilgi_filtresi.py): rutin, içeriksiz, pay dışı, toplu ve ilgisiz
+     haberler modele gönderilmez; kuralla açıklayıcı bir analiz yazılır
+  3. Kalanları yerel LLM ile analiz et (analiz.py), varsa fiyat/RSI bağlamıyla (piyasa.py)
   3a. Başarılıysa POST /api/v1/internal/analyses    -> analizi kaydet
   3b. Başarısızsa POST .../analysis-jobs/{id}/fail  -> hatayı bildir
 
@@ -25,6 +27,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+import ilgi_filtresi
 import piyasa
 from analiz import analiz_dogrulayici, haberi_isle, sema_bilgisi, sema_oku
 
@@ -108,7 +111,16 @@ def isi_isle(backend, is_, adlar, dogrulayici, surum, uyari):
     baslik = haber["title"][:60]
     basla = time.time()
 
-    analiz, deneme, son_hata = haberi_isle(haber, dogrulayici, surum, uyari)
+    karar = ilgi_filtresi.degerlendir(haber)
+    if karar.model_gerekli:
+        analiz, deneme, son_hata = haberi_isle(haber, dogrulayici, surum, uyari)
+    else:
+        analiz = ilgi_filtresi.kural_analizi(haber, karar, surum, uyari)
+        hatalar = list(dogrulayici.iter_errors(analiz))
+        son_hata = f"kural analizi şemaya uymuyor: {hatalar[0].message}" if hatalar else None
+        if hatalar:
+            analiz = None
+        baslik = f"[{karar.kategori}] {baslik}"
 
     if analiz is not None:
         try:
