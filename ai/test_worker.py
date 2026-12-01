@@ -422,6 +422,18 @@ class IlgiFiltresiTesti(unittest.TestCase):
                                        ozet="Resmi Gazete'de yayımlanan kararla personel alımı yapılacak.",
                                        kaynak="BLOOMBERG_HT"), "ilgisiz")
 
+    def test_uctan_uca_denemede_yanlis_elenen_haberler(self):
+        # 1 Aralık 2026 gerçek backend denemesinde "ilgisiz" sayılan piyasa haberleri
+        for baslik, ozet in [
+            ("Manşet işsizlik geriledi, geniş tanımlı işsizlik arttı",
+             "Türkiye'de Ekim'de işsizlik oranı 0,1 puan azalarak yüzde 8,3'e geriledi."),
+            ("Bakırda 15 yılın en kötü aylık performansı",
+             "Bakır fiyatları, Eylül 2011'den bu yana en büyük aylık düşüşe ilerliyor."),
+            ("Hazine 1,46 trilyon liralık iç borçlanmaya gidecek",
+             "Hazine, Aralık-Şubat döneminde iç borç servisine karşılık borçlanma yapacak."),
+        ]:
+            self.assertEqual(self.kategori("b", baslik, [], ozet=ozet, kaynak="BLOOMBERG_HT"), "genel", baslik)
+
     def test_kurul_kelimesi_piyasa_sayilmaz(self):
         self.assertEqual(self.kategori("b3", "Spor kulübü yönetim kurulunu seçti", [],
                                        ozet="Kurultay sonrası yeni yönetim belirlendi.", kaynak="AA"), "ilgisiz")

@@ -53,6 +53,9 @@ PIYASA_KELIMELERI = [
     "bilanço", "kâr", "zarar", "temettü", "sermaye", "şirket", "yatırım", "kredi",
     "temerrüt", "ihracat", "ithalat", "büyüme", "daralma", "ekonomi", "resesyon", "volatilite",
     "fon", "banka", "spk", "halka arz", "satın alma", "birleşme",
+    # 1 Aralık uçtan uca denemesinde yanlışlıkla "ilgisiz" sayılan haberlerden
+    "işsizlik", "hazine", "borçlanma", "iç borç", "bütçe", "vergi", "cari açık", "dış ticaret",
+    "bakır", "gümüş", "alüminyum", "çelik", "metal", "maden", "fiyat",
 ]
 # Bildirim türünden başka bir şey söylemeyen kısa özetler
 BOS_OZET_UZUNLUGU = 40
