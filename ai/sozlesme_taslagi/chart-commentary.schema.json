@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "chart-commentary.schema.json",
+  "title": "ChartCommentary (TASLAK)",
+  "description": "ai/grafik_yorum.py çıktısı. Henüz contracts/finance-v1.schema.json'a alınmadı; Berke onaylayınca oraya taşınır, Ensar backend ucunu açar.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "commentary_id", "ticker", "display_name", "currency", "as_of",
+               "indicators", "facts", "commentary", "source", "model", "prompt_version",
+               "attempts", "created_at", "disclaimer"],
+  "properties": {
+    "schema_version": {"const": "0.1-taslak"},
+    "commentary_id": {"type": "string", "pattern": "^chart:[^:]+:\\d{4}-\\d{2}-\\d{2}:.+$"},
+    "ticker": {"type": "string", "minLength": 1},
+    "display_name": {"type": "string", "minLength": 1},
+    "currency": {"enum": ["TL", "USD"]},
+    "as_of": {"type": "string", "format": "date", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+    "indicators": {
+      "type": "object",
+      "required": ["Close", "SMA_50", "EMA_20", "RSI", "Bollinger_Upper", "Bollinger_Lower", "Pct_Change"],
+      "additionalProperties": {"type": ["number", "null"]}
+    },
+    "facts": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+    "commentary": {"type": "string", "minLength": 20, "maxLength": 1200},
+    "source": {"enum": ["model", "sablon"]},
+    "model": {"type": ["string", "null"]},
+    "prompt_version": {"type": "string", "minLength": 1},
+    "attempts": {"type": "integer", "minimum": 0, "maximum": 3},
+    "last_error": {"type": ["string", "null"]},
+    "created_at": {"type": "string", "format": "date-time"},
+    "disclaimer": {"type": "string", "minLength": 10}
+  }
+}

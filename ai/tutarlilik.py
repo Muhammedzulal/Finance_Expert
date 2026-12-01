@@ -100,12 +100,11 @@ def ozet(sonuclar):
     }
 
 
-def haberleri_yukle(dosya):
-    if dosya:
-        return json.loads(Path(dosya).read_text(encoding="utf-8"))
-    sys.path.insert(0, str(AI / "gecici"))
-    from gecici_adaptor import haberleri_oku
-    return haberleri_oku()
+VARSAYILAN_HABERLER = AI / "ornekler" / "gercek_haberler.json"
+
+
+def haberleri_yukle(dosya=None):
+    return json.loads(Path(dosya or VARSAYILAN_HABERLER).read_text(encoding="utf-8"))
 
 
 def main():
@@ -114,7 +113,7 @@ def main():
     p.add_argument("--limit", type=int, default=8, help="kaç haber denensin (8)")
     p.add_argument("--sicaklik", type=float, default=0.4,
                    help="model sıcaklığı; 0 = en kararlı, worker tekrar denemelerde 0.4 kullanır (0.4)")
-    p.add_argument("--dosya", help="News listesi içeren JSON dosyası (yoksa geçici adaptör)")
+    p.add_argument("--dosya", help="News listesi içeren JSON dosyası (varsayılan ai/ornekler/gercek_haberler.json)")
     a = p.parse_args()
 
     sema = sema_oku()

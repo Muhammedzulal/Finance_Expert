@@ -35,6 +35,7 @@ def sahte_chat(model, messages, options, **kwargs):
 sys.modules["ollama"] = types.SimpleNamespace(chat=sahte_chat)
 
 import analiz  # noqa: E402
+import bicim  # noqa: E402
 import grafik_yorum  # noqa: E402
 import ilgi_filtresi  # noqa: E402
 import piyasa  # noqa: E402
@@ -485,6 +486,73 @@ class IcerikDenetimiTesti(unittest.TestCase):
                       "Sermaye artırımı likiditeyi artırabilir.", "Şirket teknik servis ağını genişletti.",
                       "Satış gelirleri arttı."]:
             self.assertIsNone(analiz.yasak_ifade_bul(metin), metin)
+
+
+AKBANK_GEREKCE = ("Genel Müdür'ün fonlama maliyetlerinin net faiz marjını ve kârlılığı baskılayacağını "
+                  "belirtmesi, mevcut ekonomik aktivitedeki yavaşlamayı da ekleyerek sektör için zorluk "
+                  "yarattığını ima ediyor.")
+ORNEKLER = Path(__file__).resolve().parent / "ornekler"
+
+
+class BicimTesti(unittest.TestCase):
+    def test_metni_duzenle(self):
+        for girdi, beklenen in [
+            ("fiyat %-0,9 düşüş gösterdi", "Fiyat %0,9 düşüş gösterdi."),
+            ("Hisse % 3 yükseldi.", "Hisse %3 yükseldi."),
+            ("Bollinger bandları genişledi", "Bollinger bantları genişledi."),
+            ("Ons 3616 dolar oldu", "Ons 3616 USD oldu."),
+            ("Hisse 321 lira", "Hisse 321 TL."),
+            ("istanbul borsası  yükseldi ..", "İstanbul borsası yükseldi."),
+            ("Şirket kâr açıkladı , gelir arttı", "Şirket kâr açıkladı, gelir arttı."),
+        ]:
+            self.assertEqual(bicim.metni_duzenle(girdi), beklenen, girdi)
+
+    def test_metni_duzenle_bozmaz(self):
+        for metin in ["Satış gelirleri %12,5 arttı.", "Kur 50,60 TL seviyesinde.", ""]:
+            self.assertEqual(bicim.metni_duzenle(metin), metin)
+        self.assertIsNone(bicim.metni_duzenle(None))
+
+    def test_akbank_celiskisi_yakalanir(self):
+        self.assertIsNotNone(bicim.yon_celiskisi("positive", AKBANK_GEREKCE))
+        self.assertIsNone(bicim.yon_celiskisi("negative", AKBANK_GEREKCE))
+        self.assertIsNone(bicim.yon_celiskisi("uncertain", AKBANK_GEREKCE))
+
+    def test_karisik_gerekceye_izin_verilir(self):
+        karisik = "Satışlar arttı ancak maliyet baskısı kârlılığı zorlayabilir."
+        self.assertIsNone(bicim.yon_celiskisi("positive", karisik))
+        self.assertIsNone(bicim.yon_celiskisi("negative", karisik))
+
+    def test_olumlu_gerekce_olumsuz_yon(self):
+        self.assertIsNotNone(bicim.yon_celiskisi("negative", "Şirketin net kârı rekor seviyeye yükseldi."))
+
+    def test_uzunluk(self):
+        self.assertIsNone(bicim.uzunluk_sorunu("Kısa özet.", ["Kısa gerekçe."]))
+        self.assertIn("özet", bicim.uzunluk_sorunu("a" * (bicim.OZET_EN_FAZLA + 1), []))
+        self.assertIn("gerekçe", bicim.uzunluk_sorunu("Özet.", ["b" * (bicim.GEREKCE_EN_FAZLA + 1)]))
+
+
+class GercekVeriTesti(unittest.TestCase):
+    def test_tutarlilik_varsayilan_veri(self):
+        haberler = tutarlilik.haberleri_yukle()
+        self.assertGreaterEqual(len(haberler), 40)
+        self.assertTrue(all("news_id" in h and "symbols" in h for h in haberler))
+
+    def test_grafik_yorumu_dosyadan_ve_taslak_semaya_uygun(self):
+        from jsonschema import Draft202012Validator, FormatChecker
+        sema = json.loads((Path(__file__).resolve().parent / "sozlesme_taslagi"
+                           / "chart-commentary.schema.json").read_text(encoding="utf-8"))
+        dogrulayici = Draft202012Validator(sema, format_checker=FormatChecker())
+        veri = grafik_yorum.dosyadan_veri(ORNEKLER / "gercek_indikatorler.json")
+        self.assertEqual(set(veri), set(grafik_yorum.SEMBOLLER))
+
+        def yazdir(*a, **k):
+            return {"yorum": ""}
+        for sembol, satirlar in veri.items():
+            s = grafik_yorum.yorum_uret(sembol, satirlar, yazdir=yazdir)
+            hatalar = [h.message for h in dogrulayici.iter_errors(s)]
+            self.assertEqual(hatalar, [], sembol)
+            self.assertEqual(s["commentary"], bicim.metni_duzenle(s["commentary"]))
+            self.assertIsNone(grafik_yorum.yasak_bul(s["commentary"]), sembol)
 
 
 if __name__ == "__main__":

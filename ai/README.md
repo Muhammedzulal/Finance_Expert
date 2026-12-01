@@ -10,11 +10,12 @@ uygun sonuç üretir. Uygulama al/sat/tut önerisi üretmez; haberin olası etki
 | `worker.py` | Backend'den iş alır (`claim`), analiz eder, sonucu kaydeder ya da `fail` bildirir |
 | `ilgi_filtresi.py` | Haberi modele göndermeden ayırır: rutin, içeriksiz, pay dışı araç, toplu duyuru, ilgisiz ve hisse kodu eşleşmemiş haberler kuralla geçilir |
 | `analiz.py` | Analiz çekirdeği: prompt, model çağrısı, Türkçe cevabın sözleşmeye çevrilmesi, içerik denetimi |
+| `bicim.py` | Türkçe metin biçimi (yüzde, birim, noktalama, büyük harf) ile yön–gerekçe çelişkisi ve uzunluk denetimi |
 | `piyasa.py` | Modele verilen fiyat bağlamı (son kapanış, 1/5/20 günlük değişim, RSI, 50 günlük ortalama) |
 | `grafik_yorum.py` | Muhammed'in indikatörlerinden (SMA 50, EMA 20, RSI, Bollinger, % değişim) al/sat demeden Türkçe grafik yorumu |
 | `tutarlilik.py` | Model aynı habere aynı yorumu yapıyor mu? (gerçek modelle elle çalıştırılır) |
 | `test_worker.py` | Ollama, MySQL ve internet gerektirmeyen testler (CI'da çalışır) |
-| `gecici/` | **Silinecek.** Backend'e haber gelene kadar Muhammed'in JSON dosyalarıyla deneme |
+| `sozlesme_taslagi/chart-commentary.schema.json` | Grafik yorumu çıktısının şema taslağı (testlerde doğrulanır) |
 
 ## Kurulum
 
@@ -34,9 +35,9 @@ python ai/test_worker.py              # testler
 python ai/ilgi_filtresi.py            # 47 gerçek haberin hangi kategoriye düştüğünü gösterir (model gerekmez)
 python ai/worker.py                   # backend'e bağlı sürekli çalışma
 python ai/worker.py --bir-kez         # bekleyen işleri bitirip çık
-python ai/tutarlilik.py               # tutarlılık ölçümü (Ollama gerekir)
+python ai/tutarlilik.py               # tutarlılık ölçümü, varsayılan veri ai/ornekler/gercek_haberler.json (Ollama gerekir)
 python ai/grafik_yorum.py             # 8 sembol için grafik yorumu (Ollama + yfinance gerekir)
-python ai/gecici/cevrimdisi.py        # backend olmadan deneme (Ollama gerekir)
+python ai/grafik_yorum.py --dosya ai/ornekler/gercek_indikatorler.json   # internetsiz grafik yorumu
 ```
 
 ## Kurallar
@@ -53,6 +54,20 @@ python ai/gecici/cevrimdisi.py        # backend olmadan deneme (Ollama gerekir)
 - Sözleşme sürümü ve varsa zorunlu uyarı metni şemadan okunur.
 - Model adı `AI_MODEL` ortam değişkeninden okunur (varsayılan `qwen3.5:4b`).
 
+## Analiz JSON şablonu ve Türkçe biçim
+
+Her analiz (model ya da kural filtresi) aynı `Analysis` sözleşmesine uyar ve kaydedilmeden önce
+şemayla doğrulanır. Model, etki başına önce `gerekce`, sonra `etki` yazar; böylece yön gerekçeye
+dayanır. Kaydedilmeden önce:
+
+- Özet ve gerekçeler `bicim.metni_duzenle` ile standartlaştırılır: `% 3` → `%3`,
+  `%-0,9 düşüş` → `%0,9 düşüş`, `dolar` → `USD`, `lira` → `TL`, `bandları` → `bantları`,
+  noktalama boşlukları, Türkçe büyük harfle başlama (`i` → `İ`) ve cümle sonu noktası.
+- Gerekçe yalnız olumsuz ipuçları içerirken yön `positive` (ya da tersi) ise çıktı reddedilir
+  ve yeniden denenir. Hem olumlu hem olumsuz ipucu varsa geçer (model `uncertain` seçebilir).
+- Özet en fazla 400, gerekçe en fazla 300 karakter olabilir.
+- Grafik yorumlarına da aynı biçim düzeltmesi uygulanır.
+
 ## Grafik yorumu nasıl çalışır?
 
 1. Kod, indikatörlerden kesin "gerçek" cümleleri çıkarır (ör. "Fiyat 50 günlük ortalamanın %4,2 üzerinde").
@@ -63,11 +78,7 @@ python ai/gecici/cevrimdisi.py        # backend olmadan deneme (Ollama gerekir)
    yazılmışsa (ör. 50 günlük ortalama farkı "son gün değişimi" diye) o da reddedilir.
 4. Model 3 denemede başaramazsa gerçek cümlelerinden oluşan şablon metin kullanılır (`source: "sablon"`).
 
-Çıktı biçimi (`ChartCommentary`, `schema_version: "0.1-taslak"`) henüz sözleşmede yok;
-Berke'nin onayı ve Ensar'ın backend ucu bekleniyor. Şimdilik `ai/cikti/grafik_yorumlari.json`'a yazılır.
-
-## `gecici/` ne zaman silinir?
-
-Muhammed'in News adaptörü haberleri `POST /api/v1/internal/news` ile backend'e
-göndermeye başladığında. `worker.py`, `analiz.py` ve testler bu klasöre bağlı değildir;
-yalnız `tutarlilik.py` varsayılan veri kaynağı olarak kullanır (`--dosya` ile değiştirilebilir).
+Çıktı biçimi (`ChartCommentary`, `schema_version: "0.1-taslak"`) henüz `contracts/` içinde yok;
+taslağı `ai/sozlesme_taslagi/chart-commentary.schema.json` dosyasındadır ve testlerde gerçek
+indikatör verisiyle doğrulanır. Berke onaylayınca sözleşmeye taşınacak, Ensar backend ucunu açacak.
+Şimdilik `ai/cikti/grafik_yorumlari.json`'a yazılır.
