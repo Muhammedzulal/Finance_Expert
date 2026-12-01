@@ -206,6 +206,9 @@ def run_verification():
         print(f"       - {q['symbol']:6} : {q['price']} {q['currency']} ({q['provider']}) -> 201 OK, Tekrar 200 OK")
 
     # 5. Eksik ve Hatalı Veri Kontrolleri ve Karantina Doğrulaması
+    import tempfile
+    import data_validator as _dv
+
     corrupt_news = {
         "schema_version": "1.0",
         "news_id": "test:corrupt_url",
@@ -220,10 +223,17 @@ def run_verification():
         "matched_keywords": [],
         "disclosure_type": None
     }
-    is_valid, err = DataValidator.validate_news_item(corrupt_news, quarantine_on_failure=True)
+    original_qfile = _dv.QUARANTINE_FILE
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        _dv.QUARANTINE_FILE = Path(tmp_dir) / "quarantine_records.json"
+        try:
+            is_valid, err = DataValidator.validate_news_item(corrupt_news, quarantine_on_failure=True)
+            assert _dv.QUARANTINE_FILE.exists(), "Karantina dosyası oluşturulmalıydı"
+        finally:
+            _dv.QUARANTINE_FILE = original_qfile
     assert not is_valid, "Hatalı URL doğrulamadan geçmemeliydi"
     assert "HTTPS" in err, f"Beklenen HTTPS hatası alınamadı: {err}"
-    print(f"✅ [5/6] Hatalı Veri Karantinası Doğrulandı: Güvenli olmayan HTTP URL engellendi ve karantinaya alındı ({err})")
+    print(f"✅ [5/6] Hatalı Veri Karantinası Doğrulandı: Güvenli olmayan HTTP URL engellendi ve geçici karantinaya alındı ({err})")
 
     # 6. Kutay'a Verilen Örneklerin Kontrolü
     haber_ornek = ROOT / "ai" / "ornekler" / "gercek_haberler.json"

@@ -86,6 +86,22 @@ def create_quote(
     }
 
 
+def _timestamp_to_rfc3339(index_tarih) -> str:
+    """DataFrame indeks tarihini UTC RFC 3339 metnine çevirir."""
+    try:
+        if hasattr(index_tarih, "to_pydatetime"):
+            dt = index_tarih.to_pydatetime()
+        else:
+            dt = datetime.fromisoformat(str(index_tarih))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        else:
+            dt = dt.astimezone(timezone.utc)
+        return dt.isoformat()
+    except Exception:
+        return datetime.now(timezone.utc).isoformat()
+
+
 def quote_from_dataframe(
     symbol: str,
     df,
@@ -98,19 +114,7 @@ def quote_from_dataframe(
 
     son_satir = df.iloc[-1]
     son_fiyat = float(son_satir["Close"])
-
-    # DataFrame index tarihi (pandas Timestamp)
-    index_tarih = df.index[-1]
-    try:
-        if hasattr(index_tarih, "to_pydatetime"):
-            dt = index_tarih.to_pydatetime()
-        else:
-            dt = datetime.fromisoformat(str(index_tarih))
-        if dt.tzinfo is None:
-            dt = dt.replace(tzinfo=timezone.utc)
-        as_of_str = dt.isoformat()
-    except Exception:
-        as_of_str = datetime.now(timezone.utc).isoformat()
+    as_of_str = _timestamp_to_rfc3339(df.index[-1])
 
     return create_quote(
         symbol=symbol,
@@ -120,3 +124,46 @@ def quote_from_dataframe(
         provider=provider,
         is_delayed=is_delayed,
     )
+
+
+def quotes_from_dataframe(
+    symbol: str,
+    df,
+    provider: str = "yfinance",
+    is_delayed: bool = False,
+    limit: int | None = 30,
+) -> list[dict[str, Any]]:
+    """DataFrame satırlarından çok günlük fiyat geçmişi (Quote v1.0 listesi) üretir.
+
+    Grafik çizimi için eski tarihten yeni tarihe doğru en fazla `limit` kayıt döner.
+    """
+    if df is None or len(df) == 0:
+        raise ValueError(f"{symbol} için DataFrame boş")
+
+    subset = df.tail(limit) if limit and limit > 0 else df
+    quotes: list[dict[str, Any]] = []
+    seen_timestamps: set[str] = set()
+
+    for idx_ts, row in subset.iterrows():
+        try:
+            close_val = float(row["Close"])
+            if close_val <= 0 or close_val != close_val:  # NaN veya <= 0
+                continue
+            as_of_str = _timestamp_to_rfc3339(idx_ts)
+            if as_of_str in seen_timestamps:
+                continue
+            seen_timestamps.add(as_of_str)
+            quotes.append(
+                create_quote(
+                    symbol=symbol,
+                    price=close_val,
+                    as_of=as_of_str,
+                    currency="TRY",
+                    provider=provider,
+                    is_delayed=is_delayed,
+                )
+            )
+        except Exception:
+            continue
+
+    return quotes

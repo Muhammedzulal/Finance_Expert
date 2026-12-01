@@ -1,110 +1,263 @@
 [
     {
         "schema_version": "1.0",
-        "symbol": "EKGYO",
-        "price": "16.19",
+        "symbol": "AKBNK",
+        "price": "68.30",
         "currency": "TRY",
-        "as_of": "2026-11-30T15:16:13.019154+00:00",
-        "provider": "MYNET",
-        "is_delayed": true
-    },
-    {
-        "schema_version": "1.0",
-        "symbol": "KONTR",
-        "price": "2.00",
-        "currency": "TRY",
-        "as_of": "2026-11-30T15:16:11.457789+00:00",
-        "provider": "MYNET",
-        "is_delayed": true
-    },
-    {
-        "schema_version": "1.0",
-        "symbol": "ASTOR",
-        "price": "155.10",
-        "currency": "TRY",
-        "as_of": "2026-11-30T15:16:10.902317+00:00",
-        "provider": "MYNET",
-        "is_delayed": true
-    },
-    {
-        "schema_version": "1.0",
-        "symbol": "PETKM",
-        "price": "15.09",
-        "currency": "TRY",
-        "as_of": "2026-11-30T15:16:10.294174+00:00",
-        "provider": "MYNET",
-        "is_delayed": true
-    },
-    {
-        "schema_version": "1.0",
-        "symbol": "TOASO",
-        "price": "253.75",
-        "currency": "TRY",
-        "as_of": "2026-11-30T15:16:09.545622+00:00",
+        "as_of": "2026-10-19T21:00:00+00:00",
         "provider": "YFINANCE",
         "is_delayed": true
     },
     {
         "schema_version": "1.0",
-        "symbol": "FROTO",
-        "price": "68.45",
+        "symbol": "AKBNK",
+        "price": "67.20",
         "currency": "TRY",
-        "as_of": "2026-11-30T15:16:08.930776+00:00",
-        "provider": "MYNET",
-        "is_delayed": true
-    },
-    {
-        "schema_version": "1.0",
-        "symbol": "TTKOM",
-        "price": "46.44",
-        "currency": "TRY",
-        "as_of": "2026-11-30T15:16:07.959856+00:00",
-        "provider": "MYNET",
-        "is_delayed": true
-    },
-    {
-        "schema_version": "1.0",
-        "symbol": "TCELL",
-        "price": "88.75",
-        "currency": "TRY",
-        "as_of": "2026-11-30T15:16:06.869021+00:00",
-        "provider": "MYNET",
-        "is_delayed": true
-    },
-    {
-        "schema_version": "1.0",
-        "symbol": "PGSUS",
-        "price": "152.70",
-        "currency": "TRY",
-        "as_of": "2026-11-30T15:16:06.021162+00:00",
-        "provider": "MYNET",
-        "is_delayed": true
-    },
-    {
-        "schema_version": "1.0",
-        "symbol": "SISE",
-        "price": "31.60",
-        "currency": "TRY",
-        "as_of": "2026-11-30T15:16:05.253543+00:00",
-        "provider": "MYNET",
-        "is_delayed": true
-    },
-    {
-        "schema_version": "1.0",
-        "symbol": "YKBNK",
-        "price": "32.80",
-        "currency": "TRY",
-        "as_of": "2026-11-30T15:16:04.487975+00:00",
+        "as_of": "2026-10-20T21:00:00+00:00",
         "provider": "YFINANCE",
         "is_delayed": true
     },
     {
         "schema_version": "1.0",
-        "symbol": "ISCTR",
-        "price": "11.81",
+        "symbol": "AKBNK",
+        "price": "64.60",
         "currency": "TRY",
-        "as_of": "2026-11-30T15:16:03.901666+00:00",
-        "provider": "MYNET",
+        "as_of": "2026-10-21T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "AKBNK",
+        "price": "63.35",
+        "currency": "TRY",
+        "as_of": "2026-10-22T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "AKBNK",
+        "price": "65.00",
+        "currency": "TRY",
+        "as_of": "2026-10-25T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "AKBNK",
+        "price": "64.30",
+        "currency": "TRY",
+        "as_of": "2026-10-26T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "AKBNK",
+        "price": "63.00",
+        "currency": "TRY",
+        "as_of": "2026-10-27T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "AKBNK",
+        "price": "60.90",
+        "currency": "TRY",
+        "as_of": "2026-10-29T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "AKBNK",
+        "price": "63.30",
+        "currency": "TRY",
+        "as_of": "2026-11-01T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "AKBNK",
+        "price": "62.25",
+        "currency": "TRY",
+        "as_of": "2026-11-02T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "AKBNK",
+        "price": "66.20",
+        "currency": "TRY",
+        "as_of": "2026-11-03T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "AKBNK",
+        "price": "67.20",
+        "currency": "TRY",
+        "as_of": "2026-11-04T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "AKBNK",
+        "price": "68.65",
+        "currency": "TRY",
+        "as_of": "2026-11-05T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "AKBNK",
+        "price": "70.95",
+        "currency": "TRY",
+        "as_of": "2026-11-08T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "AKBNK",
+        "price": "70.70",
+        "currency": "TRY",
+        "as_of": "2026-11-09T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "AKBNK",
+        "price": "70.80",
+        "currency": "TRY",
+        "as_of": "2026-11-10T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "AKBNK",
+        "price": "70.10",
+        "currency": "TRY",
+        "as_of": "2026-11-11T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "AKBNK",
+        "price": "69.95",
+        "currency": "TRY",
+        "as_of": "2026-11-12T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "AKBNK",
+        "price": "69.90",
+        "currency": "TRY",
+        "as_of": "2026-11-15T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "AKBNK",
+        "price": "69.05",
+        "currency": "TRY",
+        "as_of": "2026-11-16T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "AKBNK",
+        "price": "67.10",
+        "currency": "TRY",
+        "as_of": "2026-11-17T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "AKBNK",
+        "price": "66.85",
+        "currency": "TRY",
+        "as_of": "2026-11-18T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "AKBNK",
+        "price": "65.15",
+        "currency": "TRY",
+        "as_of": "2026-11-19T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "AKBNK",
+        "price": "65.20",
+        "currency": "TRY",
+        "as_of": "2026-11-22T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "AKBNK",
+        "price": "63.95",
+        "currency": "TRY",
+        "as_of": "2026-11-23T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "AKBNK",
+        "price": "60.65",
+        "currency": "TRY",
+        "as_of": "2026-11-24T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "AKBNK",
+        "price": "60.65",
+        "currency": "TRY",
+        "as_of": "2026-11-25T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "AKBNK",
+        "price": "59.95",
+        "currency": "TRY",
+        "as_of": "2026-11-26T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "AKBNK",
+        "price": "59.45",
+        "currency": "TRY",
+        "as_of": "2026-11-29T21:00:00+00:00",
+        "provider": "YFINANCE",
         "is_delayed": true
     },
     {
@@ -118,46 +271,289 @@
     },
     {
         "schema_version": "1.0",
-        "symbol": "BIMAS",
-        "price": "371.50",
+        "symbol": "AKBNK",
+        "price": "59.45",
         "currency": "TRY",
-        "as_of": "2026-11-30T15:16:02.490223+00:00",
-        "provider": "MYNET",
-        "is_delayed": true
-    },
-    {
-        "schema_version": "1.0",
-        "symbol": "EREGL",
-        "price": "30.64",
-        "currency": "TRY",
-        "as_of": "2026-11-30T15:15:51.301910+00:00",
-        "provider": "MYNET",
-        "is_delayed": true
-    },
-    {
-        "schema_version": "1.0",
-        "symbol": "TUPRS",
-        "price": "331.75",
-        "currency": "TRY",
-        "as_of": "2026-11-30T15:15:50.404548+00:00",
+        "as_of": "2026-11-30T21:00:00+00:00",
         "provider": "YFINANCE",
         "is_delayed": true
     },
     {
         "schema_version": "1.0",
-        "symbol": "SAHOL",
-        "price": "75.05",
+        "symbol": "AKBNK",
+        "price": "59.45",
         "currency": "TRY",
-        "as_of": "2026-11-30T15:15:45.245466+00:00",
+        "as_of": "2026-12-01T11:36:54.589174+00:00",
         "provider": "MYNET",
         "is_delayed": true
     },
     {
         "schema_version": "1.0",
-        "symbol": "KCHOL",
-        "price": "190.30",
+        "symbol": "ASELS",
+        "price": "342.30",
         "currency": "TRY",
-        "as_of": "2026-11-30T15:15:44.430840+00:00",
+        "as_of": "2026-10-19T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASELS",
+        "price": "345.30",
+        "currency": "TRY",
+        "as_of": "2026-10-20T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASELS",
+        "price": "337.81",
+        "currency": "TRY",
+        "as_of": "2026-10-21T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASELS",
+        "price": "337.56",
+        "currency": "TRY",
+        "as_of": "2026-10-22T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASELS",
+        "price": "334.56",
+        "currency": "TRY",
+        "as_of": "2026-10-25T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASELS",
+        "price": "340.30",
+        "currency": "TRY",
+        "as_of": "2026-10-26T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASELS",
+        "price": "358.03",
+        "currency": "TRY",
+        "as_of": "2026-10-27T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASELS",
+        "price": "346.54",
+        "currency": "TRY",
+        "as_of": "2026-10-29T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASELS",
+        "price": "341.80",
+        "currency": "TRY",
+        "as_of": "2026-11-01T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASELS",
+        "price": "342.05",
+        "currency": "TRY",
+        "as_of": "2026-11-02T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASELS",
+        "price": "353.29",
+        "currency": "TRY",
+        "as_of": "2026-11-03T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASELS",
+        "price": "328.57",
+        "currency": "TRY",
+        "as_of": "2026-11-04T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASELS",
+        "price": "331.31",
+        "currency": "TRY",
+        "as_of": "2026-11-05T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASELS",
+        "price": "337.31",
+        "currency": "TRY",
+        "as_of": "2026-11-08T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASELS",
+        "price": "336.56",
+        "currency": "TRY",
+        "as_of": "2026-11-09T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASELS",
+        "price": "342.80",
+        "currency": "TRY",
+        "as_of": "2026-11-10T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASELS",
+        "price": "344.30",
+        "currency": "TRY",
+        "as_of": "2026-11-11T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASELS",
+        "price": "345.05",
+        "currency": "TRY",
+        "as_of": "2026-11-12T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASELS",
+        "price": "352.54",
+        "currency": "TRY",
+        "as_of": "2026-11-15T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASELS",
+        "price": "341.05",
+        "currency": "TRY",
+        "as_of": "2026-11-16T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASELS",
+        "price": "343.30",
+        "currency": "TRY",
+        "as_of": "2026-11-17T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASELS",
+        "price": "336.56",
+        "currency": "TRY",
+        "as_of": "2026-11-18T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASELS",
+        "price": "326.57",
+        "currency": "TRY",
+        "as_of": "2026-11-19T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASELS",
+        "price": "325.07",
+        "currency": "TRY",
+        "as_of": "2026-11-22T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASELS",
+        "price": "322.50",
+        "currency": "TRY",
+        "as_of": "2026-11-23T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASELS",
+        "price": "313.75",
+        "currency": "TRY",
+        "as_of": "2026-11-24T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASELS",
+        "price": "315.00",
+        "currency": "TRY",
+        "as_of": "2026-11-25T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASELS",
+        "price": "332.00",
+        "currency": "TRY",
+        "as_of": "2026-11-26T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASELS",
+        "price": "330.50",
+        "currency": "TRY",
+        "as_of": "2026-11-29T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASELS",
+        "price": "331.25",
+        "currency": "TRY",
+        "as_of": "2026-11-30T15:14:58.330176+00:00",
         "provider": "MYNET",
         "is_delayed": true
     },
@@ -172,10 +568,4330 @@
     },
     {
         "schema_version": "1.0",
+        "symbol": "ASELS",
+        "price": "333.50",
+        "currency": "TRY",
+        "as_of": "2026-11-30T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASELS",
+        "price": "333.50",
+        "currency": "TRY",
+        "as_of": "2026-12-01T11:36:49.201303+00:00",
+        "provider": "MYNET",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASTOR",
+        "price": "165.90",
+        "currency": "TRY",
+        "as_of": "2026-10-19T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASTOR",
+        "price": "156.60",
+        "currency": "TRY",
+        "as_of": "2026-10-20T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASTOR",
+        "price": "150.00",
+        "currency": "TRY",
+        "as_of": "2026-10-21T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASTOR",
+        "price": "142.60",
+        "currency": "TRY",
+        "as_of": "2026-10-22T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASTOR",
+        "price": "156.80",
+        "currency": "TRY",
+        "as_of": "2026-10-25T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASTOR",
+        "price": "172.40",
+        "currency": "TRY",
+        "as_of": "2026-10-26T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASTOR",
+        "price": "176.50",
+        "currency": "TRY",
+        "as_of": "2026-10-27T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASTOR",
+        "price": "158.90",
+        "currency": "TRY",
+        "as_of": "2026-10-29T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASTOR",
+        "price": "153.00",
+        "currency": "TRY",
+        "as_of": "2026-11-01T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASTOR",
+        "price": "155.50",
+        "currency": "TRY",
+        "as_of": "2026-11-02T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASTOR",
+        "price": "165.70",
+        "currency": "TRY",
+        "as_of": "2026-11-03T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASTOR",
+        "price": "149.30",
+        "currency": "TRY",
+        "as_of": "2026-11-04T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASTOR",
+        "price": "161.50",
+        "currency": "TRY",
+        "as_of": "2026-11-05T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASTOR",
+        "price": "155.10",
+        "currency": "TRY",
+        "as_of": "2026-11-08T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASTOR",
+        "price": "157.10",
+        "currency": "TRY",
+        "as_of": "2026-11-09T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASTOR",
+        "price": "161.10",
+        "currency": "TRY",
+        "as_of": "2026-11-10T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASTOR",
+        "price": "177.20",
+        "currency": "TRY",
+        "as_of": "2026-11-11T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASTOR",
+        "price": "163.80",
+        "currency": "TRY",
+        "as_of": "2026-11-12T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASTOR",
+        "price": "163.20",
+        "currency": "TRY",
+        "as_of": "2026-11-15T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASTOR",
+        "price": "160.00",
+        "currency": "TRY",
+        "as_of": "2026-11-16T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASTOR",
+        "price": "152.10",
+        "currency": "TRY",
+        "as_of": "2026-11-17T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASTOR",
+        "price": "152.90",
+        "currency": "TRY",
+        "as_of": "2026-11-18T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASTOR",
+        "price": "145.60",
+        "currency": "TRY",
+        "as_of": "2026-11-19T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASTOR",
+        "price": "145.90",
+        "currency": "TRY",
+        "as_of": "2026-11-22T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASTOR",
+        "price": "149.70",
+        "currency": "TRY",
+        "as_of": "2026-11-23T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASTOR",
+        "price": "152.40",
+        "currency": "TRY",
+        "as_of": "2026-11-24T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASTOR",
+        "price": "146.30",
+        "currency": "TRY",
+        "as_of": "2026-11-25T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASTOR",
+        "price": "160.90",
+        "currency": "TRY",
+        "as_of": "2026-11-26T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASTOR",
+        "price": "155.00",
+        "currency": "TRY",
+        "as_of": "2026-11-29T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASTOR",
+        "price": "155.10",
+        "currency": "TRY",
+        "as_of": "2026-11-30T15:16:10.902317+00:00",
+        "provider": "MYNET",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASTOR",
+        "price": "156.20",
+        "currency": "TRY",
+        "as_of": "2026-11-30T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ASTOR",
+        "price": "156.20",
+        "currency": "TRY",
+        "as_of": "2026-12-01T11:37:04.239743+00:00",
+        "provider": "MYNET",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "BIMAS",
+        "price": "385.50",
+        "currency": "TRY",
+        "as_of": "2026-10-19T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "BIMAS",
+        "price": "385.50",
+        "currency": "TRY",
+        "as_of": "2026-10-20T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "BIMAS",
+        "price": "369.00",
+        "currency": "TRY",
+        "as_of": "2026-10-21T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "BIMAS",
+        "price": "373.00",
+        "currency": "TRY",
+        "as_of": "2026-10-22T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "BIMAS",
+        "price": "374.50",
+        "currency": "TRY",
+        "as_of": "2026-10-25T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "BIMAS",
+        "price": "363.00",
+        "currency": "TRY",
+        "as_of": "2026-10-26T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "BIMAS",
+        "price": "364.75",
+        "currency": "TRY",
+        "as_of": "2026-10-27T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "BIMAS",
+        "price": "347.50",
+        "currency": "TRY",
+        "as_of": "2026-10-29T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "BIMAS",
+        "price": "356.00",
+        "currency": "TRY",
+        "as_of": "2026-11-01T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "BIMAS",
+        "price": "359.50",
+        "currency": "TRY",
+        "as_of": "2026-11-02T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "BIMAS",
+        "price": "372.50",
+        "currency": "TRY",
+        "as_of": "2026-11-03T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "BIMAS",
+        "price": "369.25",
+        "currency": "TRY",
+        "as_of": "2026-11-04T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "BIMAS",
+        "price": "371.75",
+        "currency": "TRY",
+        "as_of": "2026-11-05T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "BIMAS",
+        "price": "381.50",
+        "currency": "TRY",
+        "as_of": "2026-11-08T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "BIMAS",
+        "price": "381.25",
+        "currency": "TRY",
+        "as_of": "2026-11-09T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "BIMAS",
+        "price": "377.50",
+        "currency": "TRY",
+        "as_of": "2026-11-10T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "BIMAS",
+        "price": "388.00",
+        "currency": "TRY",
+        "as_of": "2026-11-11T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "BIMAS",
+        "price": "395.50",
+        "currency": "TRY",
+        "as_of": "2026-11-12T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "BIMAS",
+        "price": "394.50",
+        "currency": "TRY",
+        "as_of": "2026-11-15T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "BIMAS",
+        "price": "393.25",
+        "currency": "TRY",
+        "as_of": "2026-11-16T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "BIMAS",
+        "price": "389.75",
+        "currency": "TRY",
+        "as_of": "2026-11-17T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "BIMAS",
+        "price": "384.00",
+        "currency": "TRY",
+        "as_of": "2026-11-18T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "BIMAS",
+        "price": "374.25",
+        "currency": "TRY",
+        "as_of": "2026-11-19T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "BIMAS",
+        "price": "370.25",
+        "currency": "TRY",
+        "as_of": "2026-11-22T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "BIMAS",
+        "price": "368.00",
+        "currency": "TRY",
+        "as_of": "2026-11-23T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "BIMAS",
+        "price": "359.75",
+        "currency": "TRY",
+        "as_of": "2026-11-24T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "BIMAS",
+        "price": "360.00",
+        "currency": "TRY",
+        "as_of": "2026-11-25T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "BIMAS",
+        "price": "370.75",
+        "currency": "TRY",
+        "as_of": "2026-11-26T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "BIMAS",
+        "price": "370.75",
+        "currency": "TRY",
+        "as_of": "2026-11-29T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "BIMAS",
+        "price": "371.50",
+        "currency": "TRY",
+        "as_of": "2026-11-30T15:16:02.490223+00:00",
+        "provider": "MYNET",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "BIMAS",
+        "price": "374.25",
+        "currency": "TRY",
+        "as_of": "2026-11-30T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "BIMAS",
+        "price": "374.25",
+        "currency": "TRY",
+        "as_of": "2026-12-01T11:36:53.817218+00:00",
+        "provider": "MYNET",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EKGYO",
+        "price": "19.03",
+        "currency": "TRY",
+        "as_of": "2026-10-19T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EKGYO",
+        "price": "18.57",
+        "currency": "TRY",
+        "as_of": "2026-10-20T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EKGYO",
+        "price": "17.75",
+        "currency": "TRY",
+        "as_of": "2026-10-21T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EKGYO",
+        "price": "17.02",
+        "currency": "TRY",
+        "as_of": "2026-10-22T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EKGYO",
+        "price": "16.84",
+        "currency": "TRY",
+        "as_of": "2026-10-25T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EKGYO",
+        "price": "16.99",
+        "currency": "TRY",
+        "as_of": "2026-10-26T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EKGYO",
+        "price": "17.08",
+        "currency": "TRY",
+        "as_of": "2026-10-27T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EKGYO",
+        "price": "16.19",
+        "currency": "TRY",
+        "as_of": "2026-10-29T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EKGYO",
+        "price": "16.77",
+        "currency": "TRY",
+        "as_of": "2026-11-01T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EKGYO",
+        "price": "16.57",
+        "currency": "TRY",
+        "as_of": "2026-11-02T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EKGYO",
+        "price": "17.49",
+        "currency": "TRY",
+        "as_of": "2026-11-03T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EKGYO",
+        "price": "17.45",
+        "currency": "TRY",
+        "as_of": "2026-11-04T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EKGYO",
+        "price": "17.66",
+        "currency": "TRY",
+        "as_of": "2026-11-05T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EKGYO",
+        "price": "18.32",
+        "currency": "TRY",
+        "as_of": "2026-11-08T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EKGYO",
+        "price": "18.38",
+        "currency": "TRY",
+        "as_of": "2026-11-09T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EKGYO",
+        "price": "18.37",
+        "currency": "TRY",
+        "as_of": "2026-11-10T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EKGYO",
+        "price": "18.81",
+        "currency": "TRY",
+        "as_of": "2026-11-11T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EKGYO",
+        "price": "18.56",
+        "currency": "TRY",
+        "as_of": "2026-11-12T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EKGYO",
+        "price": "18.55",
+        "currency": "TRY",
+        "as_of": "2026-11-15T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EKGYO",
+        "price": "18.35",
+        "currency": "TRY",
+        "as_of": "2026-11-16T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EKGYO",
+        "price": "17.87",
+        "currency": "TRY",
+        "as_of": "2026-11-17T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EKGYO",
+        "price": "17.75",
+        "currency": "TRY",
+        "as_of": "2026-11-18T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EKGYO",
+        "price": "17.42",
+        "currency": "TRY",
+        "as_of": "2026-11-19T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EKGYO",
+        "price": "17.58",
+        "currency": "TRY",
+        "as_of": "2026-11-22T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EKGYO",
+        "price": "17.26",
+        "currency": "TRY",
+        "as_of": "2026-11-23T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EKGYO",
+        "price": "16.30",
+        "currency": "TRY",
+        "as_of": "2026-11-24T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EKGYO",
+        "price": "16.66",
+        "currency": "TRY",
+        "as_of": "2026-11-25T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EKGYO",
+        "price": "16.51",
+        "currency": "TRY",
+        "as_of": "2026-11-26T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EKGYO",
+        "price": "16.09",
+        "currency": "TRY",
+        "as_of": "2026-11-29T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EKGYO",
+        "price": "16.19",
+        "currency": "TRY",
+        "as_of": "2026-11-30T15:16:13.019154+00:00",
+        "provider": "MYNET",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EKGYO",
+        "price": "16.32",
+        "currency": "TRY",
+        "as_of": "2026-11-30T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EKGYO",
+        "price": "16.30",
+        "currency": "TRY",
+        "as_of": "2026-12-01T11:37:06.879084+00:00",
+        "provider": "MYNET",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EREGL",
+        "price": "37.18",
+        "currency": "TRY",
+        "as_of": "2026-10-19T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EREGL",
+        "price": "36.52",
+        "currency": "TRY",
+        "as_of": "2026-10-20T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EREGL",
+        "price": "35.10",
+        "currency": "TRY",
+        "as_of": "2026-10-21T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EREGL",
+        "price": "31.60",
+        "currency": "TRY",
+        "as_of": "2026-10-22T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EREGL",
+        "price": "30.86",
+        "currency": "TRY",
+        "as_of": "2026-10-25T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EREGL",
+        "price": "31.46",
+        "currency": "TRY",
+        "as_of": "2026-10-26T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EREGL",
+        "price": "31.22",
+        "currency": "TRY",
+        "as_of": "2026-10-27T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EREGL",
+        "price": "29.66",
+        "currency": "TRY",
+        "as_of": "2026-10-29T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EREGL",
+        "price": "30.02",
+        "currency": "TRY",
+        "as_of": "2026-11-01T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EREGL",
+        "price": "30.90",
+        "currency": "TRY",
+        "as_of": "2026-11-02T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EREGL",
+        "price": "31.84",
+        "currency": "TRY",
+        "as_of": "2026-11-03T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EREGL",
+        "price": "30.80",
+        "currency": "TRY",
+        "as_of": "2026-11-04T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EREGL",
+        "price": "31.06",
+        "currency": "TRY",
+        "as_of": "2026-11-05T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EREGL",
+        "price": "32.76",
+        "currency": "TRY",
+        "as_of": "2026-11-08T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EREGL",
+        "price": "32.52",
+        "currency": "TRY",
+        "as_of": "2026-11-09T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EREGL",
+        "price": "31.54",
+        "currency": "TRY",
+        "as_of": "2026-11-10T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EREGL",
+        "price": "32.06",
+        "currency": "TRY",
+        "as_of": "2026-11-11T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EREGL",
+        "price": "32.70",
+        "currency": "TRY",
+        "as_of": "2026-11-12T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EREGL",
+        "price": "32.22",
+        "currency": "TRY",
+        "as_of": "2026-11-15T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EREGL",
+        "price": "31.86",
+        "currency": "TRY",
+        "as_of": "2026-11-16T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EREGL",
+        "price": "31.20",
+        "currency": "TRY",
+        "as_of": "2026-11-17T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EREGL",
+        "price": "31.28",
+        "currency": "TRY",
+        "as_of": "2026-11-18T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EREGL",
+        "price": "30.26",
+        "currency": "TRY",
+        "as_of": "2026-11-19T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EREGL",
+        "price": "30.24",
+        "currency": "TRY",
+        "as_of": "2026-11-22T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EREGL",
+        "price": "29.84",
+        "currency": "TRY",
+        "as_of": "2026-11-23T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EREGL",
+        "price": "28.68",
+        "currency": "TRY",
+        "as_of": "2026-11-24T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EREGL",
+        "price": "29.58",
+        "currency": "TRY",
+        "as_of": "2026-11-25T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EREGL",
+        "price": "30.60",
+        "currency": "TRY",
+        "as_of": "2026-11-26T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EREGL",
+        "price": "32.66",
+        "currency": "TRY",
+        "as_of": "2026-11-29T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EREGL",
+        "price": "30.64",
+        "currency": "TRY",
+        "as_of": "2026-11-30T15:15:51.301910+00:00",
+        "provider": "MYNET",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EREGL",
+        "price": "30.84",
+        "currency": "TRY",
+        "as_of": "2026-11-30T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "EREGL",
+        "price": "30.82",
+        "currency": "TRY",
+        "as_of": "2026-12-01T11:36:53.004297+00:00",
+        "provider": "MYNET",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "FROTO",
+        "price": "65.31",
+        "currency": "TRY",
+        "as_of": "2026-10-19T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "FROTO",
+        "price": "63.78",
+        "currency": "TRY",
+        "as_of": "2026-10-20T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "FROTO",
+        "price": "63.50",
+        "currency": "TRY",
+        "as_of": "2026-10-21T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "FROTO",
+        "price": "62.06",
+        "currency": "TRY",
+        "as_of": "2026-10-22T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "FROTO",
+        "price": "64.83",
+        "currency": "TRY",
+        "as_of": "2026-10-25T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "FROTO",
+        "price": "66.69",
+        "currency": "TRY",
+        "as_of": "2026-10-26T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "FROTO",
+        "price": "66.02",
+        "currency": "TRY",
+        "as_of": "2026-10-27T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "FROTO",
+        "price": "62.45",
+        "currency": "TRY",
+        "as_of": "2026-10-29T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "FROTO",
+        "price": "63.73",
+        "currency": "TRY",
+        "as_of": "2026-11-01T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "FROTO",
+        "price": "63.07",
+        "currency": "TRY",
+        "as_of": "2026-11-02T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "FROTO",
+        "price": "65.50",
+        "currency": "TRY",
+        "as_of": "2026-11-03T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "FROTO",
+        "price": "64.74",
+        "currency": "TRY",
+        "as_of": "2026-11-04T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "FROTO",
+        "price": "69.79",
+        "currency": "TRY",
+        "as_of": "2026-11-05T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "FROTO",
+        "price": "71.03",
+        "currency": "TRY",
+        "as_of": "2026-11-08T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "FROTO",
+        "price": "72.42",
+        "currency": "TRY",
+        "as_of": "2026-11-09T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "FROTO",
+        "price": "69.98",
+        "currency": "TRY",
+        "as_of": "2026-11-10T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "FROTO",
+        "price": "69.98",
+        "currency": "TRY",
+        "as_of": "2026-11-11T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "FROTO",
+        "price": "70.37",
+        "currency": "TRY",
+        "as_of": "2026-11-12T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "FROTO",
+        "price": "69.65",
+        "currency": "TRY",
+        "as_of": "2026-11-15T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "FROTO",
+        "price": "68.41",
+        "currency": "TRY",
+        "as_of": "2026-11-16T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "FROTO",
+        "price": "69.27",
+        "currency": "TRY",
+        "as_of": "2026-11-17T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "FROTO",
+        "price": "68.41",
+        "currency": "TRY",
+        "as_of": "2026-11-18T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "FROTO",
+        "price": "66.98",
+        "currency": "TRY",
+        "as_of": "2026-11-19T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "FROTO",
+        "price": "67.88",
+        "currency": "TRY",
+        "as_of": "2026-11-22T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "FROTO",
+        "price": "66.69",
+        "currency": "TRY",
+        "as_of": "2026-11-23T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "FROTO",
+        "price": "63.83",
+        "currency": "TRY",
+        "as_of": "2026-11-24T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "FROTO",
+        "price": "65.80",
+        "currency": "TRY",
+        "as_of": "2026-11-25T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "FROTO",
+        "price": "68.25",
+        "currency": "TRY",
+        "as_of": "2026-11-26T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "FROTO",
+        "price": "68.35",
+        "currency": "TRY",
+        "as_of": "2026-11-29T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "FROTO",
+        "price": "68.45",
+        "currency": "TRY",
+        "as_of": "2026-11-30T15:16:08.930776+00:00",
+        "provider": "MYNET",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "FROTO",
+        "price": "70.20",
+        "currency": "TRY",
+        "as_of": "2026-11-30T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "FROTO",
+        "price": "70.20",
+        "currency": "TRY",
+        "as_of": "2026-12-01T11:37:01.705477+00:00",
+        "provider": "MYNET",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "GARAN",
+        "price": "134.60",
+        "currency": "TRY",
+        "as_of": "2026-10-19T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "GARAN",
+        "price": "132.60",
+        "currency": "TRY",
+        "as_of": "2026-10-20T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "GARAN",
+        "price": "128.50",
+        "currency": "TRY",
+        "as_of": "2026-10-21T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "GARAN",
+        "price": "126.50",
+        "currency": "TRY",
+        "as_of": "2026-10-22T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "GARAN",
+        "price": "128.80",
+        "currency": "TRY",
+        "as_of": "2026-10-25T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "GARAN",
+        "price": "127.30",
+        "currency": "TRY",
+        "as_of": "2026-10-26T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "GARAN",
+        "price": "126.70",
+        "currency": "TRY",
+        "as_of": "2026-10-27T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "GARAN",
+        "price": "125.20",
+        "currency": "TRY",
+        "as_of": "2026-10-29T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "GARAN",
+        "price": "129.30",
+        "currency": "TRY",
+        "as_of": "2026-11-01T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "GARAN",
+        "price": "128.80",
+        "currency": "TRY",
+        "as_of": "2026-11-02T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "GARAN",
+        "price": "137.50",
+        "currency": "TRY",
+        "as_of": "2026-11-03T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "GARAN",
+        "price": "142.00",
+        "currency": "TRY",
+        "as_of": "2026-11-04T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "GARAN",
+        "price": "144.30",
+        "currency": "TRY",
+        "as_of": "2026-11-05T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "GARAN",
+        "price": "153.10",
+        "currency": "TRY",
+        "as_of": "2026-11-08T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "GARAN",
+        "price": "155.40",
+        "currency": "TRY",
+        "as_of": "2026-11-09T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "GARAN",
+        "price": "154.80",
+        "currency": "TRY",
+        "as_of": "2026-11-10T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "GARAN",
+        "price": "152.60",
+        "currency": "TRY",
+        "as_of": "2026-11-11T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "GARAN",
+        "price": "150.30",
+        "currency": "TRY",
+        "as_of": "2026-11-12T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "GARAN",
+        "price": "150.10",
+        "currency": "TRY",
+        "as_of": "2026-11-15T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "GARAN",
+        "price": "148.70",
+        "currency": "TRY",
+        "as_of": "2026-11-16T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "GARAN",
+        "price": "145.70",
+        "currency": "TRY",
+        "as_of": "2026-11-17T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "GARAN",
+        "price": "146.40",
+        "currency": "TRY",
+        "as_of": "2026-11-18T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "GARAN",
+        "price": "144.20",
+        "currency": "TRY",
+        "as_of": "2026-11-19T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "GARAN",
+        "price": "145.70",
+        "currency": "TRY",
+        "as_of": "2026-11-22T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "GARAN",
+        "price": "143.30",
+        "currency": "TRY",
+        "as_of": "2026-11-23T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "GARAN",
+        "price": "137.90",
+        "currency": "TRY",
+        "as_of": "2026-11-24T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "GARAN",
+        "price": "140.10",
+        "currency": "TRY",
+        "as_of": "2026-11-25T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "GARAN",
+        "price": "138.10",
+        "currency": "TRY",
+        "as_of": "2026-11-26T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "GARAN",
+        "price": "140.20",
+        "currency": "TRY",
+        "as_of": "2026-11-29T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "GARAN",
+        "price": "140.00",
+        "currency": "TRY",
+        "as_of": "2026-11-30T15:14:56.634338+00:00",
+        "provider": "MYNET",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
         "symbol": "GARAN",
         "price": "140.10",
         "currency": "TRY",
         "as_of": "2026-11-30T15:15:42.564064+00:00",
+        "provider": "MYNET",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "GARAN",
+        "price": "141.60",
+        "currency": "TRY",
+        "as_of": "2026-11-30T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "GARAN",
+        "price": "141.60",
+        "currency": "TRY",
+        "as_of": "2026-12-01T11:36:48.629331+00:00",
+        "provider": "MYNET",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ISCTR",
+        "price": "13.08",
+        "currency": "TRY",
+        "as_of": "2026-10-19T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ISCTR",
+        "price": "12.87",
+        "currency": "TRY",
+        "as_of": "2026-10-20T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ISCTR",
+        "price": "12.42",
+        "currency": "TRY",
+        "as_of": "2026-10-21T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ISCTR",
+        "price": "12.17",
+        "currency": "TRY",
+        "as_of": "2026-10-22T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ISCTR",
+        "price": "12.26",
+        "currency": "TRY",
+        "as_of": "2026-10-25T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ISCTR",
+        "price": "12.29",
+        "currency": "TRY",
+        "as_of": "2026-10-26T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ISCTR",
+        "price": "12.12",
+        "currency": "TRY",
+        "as_of": "2026-10-27T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ISCTR",
+        "price": "11.65",
+        "currency": "TRY",
+        "as_of": "2026-10-29T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ISCTR",
+        "price": "12.32",
+        "currency": "TRY",
+        "as_of": "2026-11-01T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ISCTR",
+        "price": "12.31",
+        "currency": "TRY",
+        "as_of": "2026-11-02T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ISCTR",
+        "price": "12.87",
+        "currency": "TRY",
+        "as_of": "2026-11-03T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ISCTR",
+        "price": "13.05",
+        "currency": "TRY",
+        "as_of": "2026-11-04T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ISCTR",
+        "price": "13.29",
+        "currency": "TRY",
+        "as_of": "2026-11-05T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ISCTR",
+        "price": "13.70",
+        "currency": "TRY",
+        "as_of": "2026-11-08T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ISCTR",
+        "price": "13.66",
+        "currency": "TRY",
+        "as_of": "2026-11-09T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ISCTR",
+        "price": "13.60",
+        "currency": "TRY",
+        "as_of": "2026-11-10T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ISCTR",
+        "price": "13.63",
+        "currency": "TRY",
+        "as_of": "2026-11-11T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ISCTR",
+        "price": "13.55",
+        "currency": "TRY",
+        "as_of": "2026-11-12T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ISCTR",
+        "price": "13.34",
+        "currency": "TRY",
+        "as_of": "2026-11-15T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ISCTR",
+        "price": "13.05",
+        "currency": "TRY",
+        "as_of": "2026-11-16T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ISCTR",
+        "price": "12.64",
+        "currency": "TRY",
+        "as_of": "2026-11-17T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ISCTR",
+        "price": "12.74",
+        "currency": "TRY",
+        "as_of": "2026-11-18T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ISCTR",
+        "price": "12.56",
+        "currency": "TRY",
+        "as_of": "2026-11-19T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ISCTR",
+        "price": "12.53",
+        "currency": "TRY",
+        "as_of": "2026-11-22T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ISCTR",
+        "price": "12.30",
+        "currency": "TRY",
+        "as_of": "2026-11-23T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ISCTR",
+        "price": "11.82",
+        "currency": "TRY",
+        "as_of": "2026-11-24T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ISCTR",
+        "price": "11.81",
+        "currency": "TRY",
+        "as_of": "2026-11-25T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ISCTR",
+        "price": "11.81",
+        "currency": "TRY",
+        "as_of": "2026-11-26T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ISCTR",
+        "price": "11.78",
+        "currency": "TRY",
+        "as_of": "2026-11-29T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ISCTR",
+        "price": "11.81",
+        "currency": "TRY",
+        "as_of": "2026-11-30T15:16:03.901666+00:00",
+        "provider": "MYNET",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ISCTR",
+        "price": "11.85",
+        "currency": "TRY",
+        "as_of": "2026-11-30T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "ISCTR",
+        "price": "11.85",
+        "currency": "TRY",
+        "as_of": "2026-12-01T11:36:55.493183+00:00",
+        "provider": "MYNET",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KCHOL",
+        "price": "208.40",
+        "currency": "TRY",
+        "as_of": "2026-10-19T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KCHOL",
+        "price": "203.30",
+        "currency": "TRY",
+        "as_of": "2026-10-20T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KCHOL",
+        "price": "196.10",
+        "currency": "TRY",
+        "as_of": "2026-10-21T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KCHOL",
+        "price": "197.50",
+        "currency": "TRY",
+        "as_of": "2026-10-22T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KCHOL",
+        "price": "200.60",
+        "currency": "TRY",
+        "as_of": "2026-10-25T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KCHOL",
+        "price": "198.70",
+        "currency": "TRY",
+        "as_of": "2026-10-26T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KCHOL",
+        "price": "199.80",
+        "currency": "TRY",
+        "as_of": "2026-10-27T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KCHOL",
+        "price": "192.80",
+        "currency": "TRY",
+        "as_of": "2026-10-29T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KCHOL",
+        "price": "195.70",
+        "currency": "TRY",
+        "as_of": "2026-11-01T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KCHOL",
+        "price": "195.50",
+        "currency": "TRY",
+        "as_of": "2026-11-02T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KCHOL",
+        "price": "203.00",
+        "currency": "TRY",
+        "as_of": "2026-11-03T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KCHOL",
+        "price": "202.30",
+        "currency": "TRY",
+        "as_of": "2026-11-04T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KCHOL",
+        "price": "206.10",
+        "currency": "TRY",
+        "as_of": "2026-11-05T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KCHOL",
+        "price": "212.40",
+        "currency": "TRY",
+        "as_of": "2026-11-08T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KCHOL",
+        "price": "206.00",
+        "currency": "TRY",
+        "as_of": "2026-11-09T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KCHOL",
+        "price": "204.00",
+        "currency": "TRY",
+        "as_of": "2026-11-10T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KCHOL",
+        "price": "208.20",
+        "currency": "TRY",
+        "as_of": "2026-11-11T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KCHOL",
+        "price": "207.50",
+        "currency": "TRY",
+        "as_of": "2026-11-12T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KCHOL",
+        "price": "205.50",
+        "currency": "TRY",
+        "as_of": "2026-11-15T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KCHOL",
+        "price": "202.00",
+        "currency": "TRY",
+        "as_of": "2026-11-16T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KCHOL",
+        "price": "195.40",
+        "currency": "TRY",
+        "as_of": "2026-11-17T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KCHOL",
+        "price": "193.70",
+        "currency": "TRY",
+        "as_of": "2026-11-18T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KCHOL",
+        "price": "187.20",
+        "currency": "TRY",
+        "as_of": "2026-11-19T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KCHOL",
+        "price": "190.90",
+        "currency": "TRY",
+        "as_of": "2026-11-22T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KCHOL",
+        "price": "188.10",
+        "currency": "TRY",
+        "as_of": "2026-11-23T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KCHOL",
+        "price": "182.60",
+        "currency": "TRY",
+        "as_of": "2026-11-24T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KCHOL",
+        "price": "186.00",
+        "currency": "TRY",
+        "as_of": "2026-11-25T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KCHOL",
+        "price": "189.40",
+        "currency": "TRY",
+        "as_of": "2026-11-26T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KCHOL",
+        "price": "191.00",
+        "currency": "TRY",
+        "as_of": "2026-11-29T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KCHOL",
+        "price": "190.30",
+        "currency": "TRY",
+        "as_of": "2026-11-30T15:15:44.430840+00:00",
+        "provider": "MYNET",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KCHOL",
+        "price": "193.40",
+        "currency": "TRY",
+        "as_of": "2026-11-30T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KCHOL",
+        "price": "193.30",
+        "currency": "TRY",
+        "as_of": "2026-12-01T11:36:50.059457+00:00",
+        "provider": "MYNET",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KONTR",
+        "price": "1.55",
+        "currency": "TRY",
+        "as_of": "2026-10-19T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KONTR",
+        "price": "1.49",
+        "currency": "TRY",
+        "as_of": "2026-10-20T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KONTR",
+        "price": "1.38",
+        "currency": "TRY",
+        "as_of": "2026-10-21T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KONTR",
+        "price": "1.27",
+        "currency": "TRY",
+        "as_of": "2026-10-22T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KONTR",
+        "price": "1.39",
+        "currency": "TRY",
+        "as_of": "2026-10-25T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KONTR",
+        "price": "1.52",
+        "currency": "TRY",
+        "as_of": "2026-10-26T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KONTR",
+        "price": "1.67",
+        "currency": "TRY",
+        "as_of": "2026-10-27T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KONTR",
+        "price": "1.83",
+        "currency": "TRY",
+        "as_of": "2026-10-29T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KONTR",
+        "price": "2.01",
+        "currency": "TRY",
+        "as_of": "2026-11-01T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KONTR",
+        "price": "2.21",
+        "currency": "TRY",
+        "as_of": "2026-11-02T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KONTR",
+        "price": "2.43",
+        "currency": "TRY",
+        "as_of": "2026-11-03T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KONTR",
+        "price": "2.67",
+        "currency": "TRY",
+        "as_of": "2026-11-04T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KONTR",
+        "price": "2.68",
+        "currency": "TRY",
+        "as_of": "2026-11-05T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KONTR",
+        "price": "2.67",
+        "currency": "TRY",
+        "as_of": "2026-11-08T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KONTR",
+        "price": "2.41",
+        "currency": "TRY",
+        "as_of": "2026-11-09T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KONTR",
+        "price": "2.17",
+        "currency": "TRY",
+        "as_of": "2026-11-10T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KONTR",
+        "price": "2.38",
+        "currency": "TRY",
+        "as_of": "2026-11-11T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KONTR",
+        "price": "2.36",
+        "currency": "TRY",
+        "as_of": "2026-11-12T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KONTR",
+        "price": "2.59",
+        "currency": "TRY",
+        "as_of": "2026-11-15T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KONTR",
+        "price": "2.60",
+        "currency": "TRY",
+        "as_of": "2026-11-16T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KONTR",
+        "price": "2.75",
+        "currency": "TRY",
+        "as_of": "2026-11-17T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KONTR",
+        "price": "2.69",
+        "currency": "TRY",
+        "as_of": "2026-11-18T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KONTR",
+        "price": "2.52",
+        "currency": "TRY",
+        "as_of": "2026-11-19T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KONTR",
+        "price": "2.37",
+        "currency": "TRY",
+        "as_of": "2026-11-22T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KONTR",
+        "price": "2.18",
+        "currency": "TRY",
+        "as_of": "2026-11-23T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KONTR",
+        "price": "2.29",
+        "currency": "TRY",
+        "as_of": "2026-11-24T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KONTR",
+        "price": "2.29",
+        "currency": "TRY",
+        "as_of": "2026-11-25T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KONTR",
+        "price": "2.20",
+        "currency": "TRY",
+        "as_of": "2026-11-26T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KONTR",
+        "price": "1.98",
+        "currency": "TRY",
+        "as_of": "2026-11-29T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KONTR",
+        "price": "2.00",
+        "currency": "TRY",
+        "as_of": "2026-11-30T15:16:11.457789+00:00",
+        "provider": "MYNET",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KONTR",
+        "price": "1.82",
+        "currency": "TRY",
+        "as_of": "2026-11-30T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "KONTR",
+        "price": "1.82",
+        "currency": "TRY",
+        "as_of": "2026-12-01T11:37:04.972681+00:00",
+        "provider": "MYNET",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PETKM",
+        "price": "19.60",
+        "currency": "TRY",
+        "as_of": "2026-10-19T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PETKM",
+        "price": "19.05",
+        "currency": "TRY",
+        "as_of": "2026-10-20T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PETKM",
+        "price": "18.30",
+        "currency": "TRY",
+        "as_of": "2026-10-21T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PETKM",
+        "price": "18.06",
+        "currency": "TRY",
+        "as_of": "2026-10-22T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PETKM",
+        "price": "17.72",
+        "currency": "TRY",
+        "as_of": "2026-10-25T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PETKM",
+        "price": "17.58",
+        "currency": "TRY",
+        "as_of": "2026-10-26T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PETKM",
+        "price": "17.50",
+        "currency": "TRY",
+        "as_of": "2026-10-27T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PETKM",
+        "price": "16.24",
+        "currency": "TRY",
+        "as_of": "2026-10-29T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PETKM",
+        "price": "16.51",
+        "currency": "TRY",
+        "as_of": "2026-11-01T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PETKM",
+        "price": "17.00",
+        "currency": "TRY",
+        "as_of": "2026-11-02T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PETKM",
+        "price": "17.77",
+        "currency": "TRY",
+        "as_of": "2026-11-03T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PETKM",
+        "price": "16.88",
+        "currency": "TRY",
+        "as_of": "2026-11-04T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PETKM",
+        "price": "16.33",
+        "currency": "TRY",
+        "as_of": "2026-11-05T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PETKM",
+        "price": "16.73",
+        "currency": "TRY",
+        "as_of": "2026-11-08T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PETKM",
+        "price": "16.58",
+        "currency": "TRY",
+        "as_of": "2026-11-09T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PETKM",
+        "price": "16.61",
+        "currency": "TRY",
+        "as_of": "2026-11-10T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PETKM",
+        "price": "16.79",
+        "currency": "TRY",
+        "as_of": "2026-11-11T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PETKM",
+        "price": "16.66",
+        "currency": "TRY",
+        "as_of": "2026-11-12T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PETKM",
+        "price": "16.47",
+        "currency": "TRY",
+        "as_of": "2026-11-15T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PETKM",
+        "price": "16.18",
+        "currency": "TRY",
+        "as_of": "2026-11-16T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PETKM",
+        "price": "15.40",
+        "currency": "TRY",
+        "as_of": "2026-11-17T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PETKM",
+        "price": "15.39",
+        "currency": "TRY",
+        "as_of": "2026-11-18T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PETKM",
+        "price": "15.01",
+        "currency": "TRY",
+        "as_of": "2026-11-19T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PETKM",
+        "price": "14.76",
+        "currency": "TRY",
+        "as_of": "2026-11-22T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PETKM",
+        "price": "14.90",
+        "currency": "TRY",
+        "as_of": "2026-11-23T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PETKM",
+        "price": "14.77",
+        "currency": "TRY",
+        "as_of": "2026-11-24T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PETKM",
+        "price": "15.42",
+        "currency": "TRY",
+        "as_of": "2026-11-25T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PETKM",
+        "price": "15.51",
+        "currency": "TRY",
+        "as_of": "2026-11-26T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PETKM",
+        "price": "15.07",
+        "currency": "TRY",
+        "as_of": "2026-11-29T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PETKM",
+        "price": "15.09",
+        "currency": "TRY",
+        "as_of": "2026-11-30T15:16:10.294174+00:00",
+        "provider": "MYNET",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PETKM",
+        "price": "15.47",
+        "currency": "TRY",
+        "as_of": "2026-11-30T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PETKM",
+        "price": "15.46",
+        "currency": "TRY",
+        "as_of": "2026-12-01T11:37:03.282627+00:00",
+        "provider": "MYNET",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PGSUS",
+        "price": "132.00",
+        "currency": "TRY",
+        "as_of": "2026-10-19T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PGSUS",
+        "price": "129.30",
+        "currency": "TRY",
+        "as_of": "2026-10-20T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PGSUS",
+        "price": "126.40",
+        "currency": "TRY",
+        "as_of": "2026-10-21T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PGSUS",
+        "price": "124.70",
+        "currency": "TRY",
+        "as_of": "2026-10-22T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PGSUS",
+        "price": "124.60",
+        "currency": "TRY",
+        "as_of": "2026-10-25T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PGSUS",
+        "price": "122.10",
+        "currency": "TRY",
+        "as_of": "2026-10-26T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PGSUS",
+        "price": "121.50",
+        "currency": "TRY",
+        "as_of": "2026-10-27T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PGSUS",
+        "price": "115.00",
+        "currency": "TRY",
+        "as_of": "2026-10-29T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PGSUS",
+        "price": "122.20",
+        "currency": "TRY",
+        "as_of": "2026-11-01T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PGSUS",
+        "price": "127.20",
+        "currency": "TRY",
+        "as_of": "2026-11-02T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PGSUS",
+        "price": "134.60",
+        "currency": "TRY",
+        "as_of": "2026-11-03T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PGSUS",
+        "price": "139.90",
+        "currency": "TRY",
+        "as_of": "2026-11-04T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PGSUS",
+        "price": "141.60",
+        "currency": "TRY",
+        "as_of": "2026-11-05T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PGSUS",
+        "price": "146.50",
+        "currency": "TRY",
+        "as_of": "2026-11-08T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PGSUS",
+        "price": "154.40",
+        "currency": "TRY",
+        "as_of": "2026-11-09T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PGSUS",
+        "price": "154.80",
+        "currency": "TRY",
+        "as_of": "2026-11-10T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PGSUS",
+        "price": "158.20",
+        "currency": "TRY",
+        "as_of": "2026-11-11T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PGSUS",
+        "price": "155.30",
+        "currency": "TRY",
+        "as_of": "2026-11-12T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PGSUS",
+        "price": "157.50",
+        "currency": "TRY",
+        "as_of": "2026-11-15T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PGSUS",
+        "price": "158.80",
+        "currency": "TRY",
+        "as_of": "2026-11-16T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PGSUS",
+        "price": "155.00",
+        "currency": "TRY",
+        "as_of": "2026-11-17T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PGSUS",
+        "price": "156.60",
+        "currency": "TRY",
+        "as_of": "2026-11-18T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PGSUS",
+        "price": "156.60",
+        "currency": "TRY",
+        "as_of": "2026-11-19T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PGSUS",
+        "price": "152.40",
+        "currency": "TRY",
+        "as_of": "2026-11-22T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PGSUS",
+        "price": "154.20",
+        "currency": "TRY",
+        "as_of": "2026-11-23T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PGSUS",
+        "price": "151.00",
+        "currency": "TRY",
+        "as_of": "2026-11-24T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PGSUS",
+        "price": "151.40",
+        "currency": "TRY",
+        "as_of": "2026-11-25T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PGSUS",
+        "price": "152.60",
+        "currency": "TRY",
+        "as_of": "2026-11-26T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PGSUS",
+        "price": "151.20",
+        "currency": "TRY",
+        "as_of": "2026-11-29T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PGSUS",
+        "price": "152.70",
+        "currency": "TRY",
+        "as_of": "2026-11-30T15:16:06.021162+00:00",
+        "provider": "MYNET",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PGSUS",
+        "price": "155.50",
+        "currency": "TRY",
+        "as_of": "2026-11-30T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "PGSUS",
+        "price": "155.50",
+        "currency": "TRY",
+        "as_of": "2026-12-01T11:36:58.758964+00:00",
+        "provider": "MYNET",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SAHOL",
+        "price": "89.20",
+        "currency": "TRY",
+        "as_of": "2026-10-19T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SAHOL",
+        "price": "88.15",
+        "currency": "TRY",
+        "as_of": "2026-10-20T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SAHOL",
+        "price": "87.55",
+        "currency": "TRY",
+        "as_of": "2026-10-21T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SAHOL",
+        "price": "87.00",
+        "currency": "TRY",
+        "as_of": "2026-10-22T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SAHOL",
+        "price": "87.50",
+        "currency": "TRY",
+        "as_of": "2026-10-25T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SAHOL",
+        "price": "86.00",
+        "currency": "TRY",
+        "as_of": "2026-10-26T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SAHOL",
+        "price": "83.25",
+        "currency": "TRY",
+        "as_of": "2026-10-27T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SAHOL",
+        "price": "81.10",
+        "currency": "TRY",
+        "as_of": "2026-10-29T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SAHOL",
+        "price": "83.00",
+        "currency": "TRY",
+        "as_of": "2026-11-01T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SAHOL",
+        "price": "82.45",
+        "currency": "TRY",
+        "as_of": "2026-11-02T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SAHOL",
+        "price": "86.20",
+        "currency": "TRY",
+        "as_of": "2026-11-03T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SAHOL",
+        "price": "85.10",
+        "currency": "TRY",
+        "as_of": "2026-11-04T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SAHOL",
+        "price": "87.30",
+        "currency": "TRY",
+        "as_of": "2026-11-05T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SAHOL",
+        "price": "88.40",
+        "currency": "TRY",
+        "as_of": "2026-11-08T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SAHOL",
+        "price": "87.30",
+        "currency": "TRY",
+        "as_of": "2026-11-09T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SAHOL",
+        "price": "86.15",
+        "currency": "TRY",
+        "as_of": "2026-11-10T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SAHOL",
+        "price": "84.50",
+        "currency": "TRY",
+        "as_of": "2026-11-11T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SAHOL",
+        "price": "85.20",
+        "currency": "TRY",
+        "as_of": "2026-11-12T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SAHOL",
+        "price": "84.70",
+        "currency": "TRY",
+        "as_of": "2026-11-15T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SAHOL",
+        "price": "83.00",
+        "currency": "TRY",
+        "as_of": "2026-11-16T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SAHOL",
+        "price": "80.60",
+        "currency": "TRY",
+        "as_of": "2026-11-17T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SAHOL",
+        "price": "80.20",
+        "currency": "TRY",
+        "as_of": "2026-11-18T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SAHOL",
+        "price": "78.50",
+        "currency": "TRY",
+        "as_of": "2026-11-19T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SAHOL",
+        "price": "78.20",
+        "currency": "TRY",
+        "as_of": "2026-11-22T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SAHOL",
+        "price": "75.95",
+        "currency": "TRY",
+        "as_of": "2026-11-23T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SAHOL",
+        "price": "74.10",
+        "currency": "TRY",
+        "as_of": "2026-11-24T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SAHOL",
+        "price": "75.15",
+        "currency": "TRY",
+        "as_of": "2026-11-25T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SAHOL",
+        "price": "75.60",
+        "currency": "TRY",
+        "as_of": "2026-11-26T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SAHOL",
+        "price": "75.20",
+        "currency": "TRY",
+        "as_of": "2026-11-29T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SAHOL",
+        "price": "75.05",
+        "currency": "TRY",
+        "as_of": "2026-11-30T15:15:45.245466+00:00",
+        "provider": "MYNET",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SAHOL",
+        "price": "77.95",
+        "currency": "TRY",
+        "as_of": "2026-11-30T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SAHOL",
+        "price": "77.95",
+        "currency": "TRY",
+        "as_of": "2026-12-01T11:36:50.820869+00:00",
+        "provider": "MYNET",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SISE",
+        "price": "36.24",
+        "currency": "TRY",
+        "as_of": "2026-10-19T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SISE",
+        "price": "35.26",
+        "currency": "TRY",
+        "as_of": "2026-10-20T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SISE",
+        "price": "34.08",
+        "currency": "TRY",
+        "as_of": "2026-10-21T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SISE",
+        "price": "33.88",
+        "currency": "TRY",
+        "as_of": "2026-10-22T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SISE",
+        "price": "34.40",
+        "currency": "TRY",
+        "as_of": "2026-10-25T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SISE",
+        "price": "33.76",
+        "currency": "TRY",
+        "as_of": "2026-10-26T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SISE",
+        "price": "33.90",
+        "currency": "TRY",
+        "as_of": "2026-10-27T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SISE",
+        "price": "32.04",
+        "currency": "TRY",
+        "as_of": "2026-10-29T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SISE",
+        "price": "33.42",
+        "currency": "TRY",
+        "as_of": "2026-11-01T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SISE",
+        "price": "34.46",
+        "currency": "TRY",
+        "as_of": "2026-11-02T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SISE",
+        "price": "35.60",
+        "currency": "TRY",
+        "as_of": "2026-11-03T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SISE",
+        "price": "35.42",
+        "currency": "TRY",
+        "as_of": "2026-11-04T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SISE",
+        "price": "34.24",
+        "currency": "TRY",
+        "as_of": "2026-11-05T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SISE",
+        "price": "35.48",
+        "currency": "TRY",
+        "as_of": "2026-11-08T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SISE",
+        "price": "35.72",
+        "currency": "TRY",
+        "as_of": "2026-11-09T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SISE",
+        "price": "35.24",
+        "currency": "TRY",
+        "as_of": "2026-11-10T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SISE",
+        "price": "36.02",
+        "currency": "TRY",
+        "as_of": "2026-11-11T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SISE",
+        "price": "35.86",
+        "currency": "TRY",
+        "as_of": "2026-11-12T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SISE",
+        "price": "34.84",
+        "currency": "TRY",
+        "as_of": "2026-11-15T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SISE",
+        "price": "34.30",
+        "currency": "TRY",
+        "as_of": "2026-11-16T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SISE",
+        "price": "33.58",
+        "currency": "TRY",
+        "as_of": "2026-11-17T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SISE",
+        "price": "33.32",
+        "currency": "TRY",
+        "as_of": "2026-11-18T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SISE",
+        "price": "32.18",
+        "currency": "TRY",
+        "as_of": "2026-11-19T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SISE",
+        "price": "31.84",
+        "currency": "TRY",
+        "as_of": "2026-11-22T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SISE",
+        "price": "31.22",
+        "currency": "TRY",
+        "as_of": "2026-11-23T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SISE",
+        "price": "30.22",
+        "currency": "TRY",
+        "as_of": "2026-11-24T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SISE",
+        "price": "31.28",
+        "currency": "TRY",
+        "as_of": "2026-11-25T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SISE",
+        "price": "31.90",
+        "currency": "TRY",
+        "as_of": "2026-11-26T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SISE",
+        "price": "31.48",
+        "currency": "TRY",
+        "as_of": "2026-11-29T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SISE",
+        "price": "31.60",
+        "currency": "TRY",
+        "as_of": "2026-11-30T15:16:05.253543+00:00",
+        "provider": "MYNET",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SISE",
+        "price": "32.38",
+        "currency": "TRY",
+        "as_of": "2026-11-30T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "SISE",
+        "price": "32.38",
+        "currency": "TRY",
+        "as_of": "2026-12-01T11:36:57.993626+00:00",
+        "provider": "MYNET",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TCELL",
+        "price": "97.65",
+        "currency": "TRY",
+        "as_of": "2026-10-19T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TCELL",
+        "price": "95.00",
+        "currency": "TRY",
+        "as_of": "2026-10-20T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TCELL",
+        "price": "93.30",
+        "currency": "TRY",
+        "as_of": "2026-10-21T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TCELL",
+        "price": "90.10",
+        "currency": "TRY",
+        "as_of": "2026-10-22T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TCELL",
+        "price": "90.40",
+        "currency": "TRY",
+        "as_of": "2026-10-25T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TCELL",
+        "price": "91.10",
+        "currency": "TRY",
+        "as_of": "2026-10-26T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TCELL",
+        "price": "91.15",
+        "currency": "TRY",
+        "as_of": "2026-10-27T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TCELL",
+        "price": "90.10",
+        "currency": "TRY",
+        "as_of": "2026-10-29T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TCELL",
+        "price": "91.95",
+        "currency": "TRY",
+        "as_of": "2026-11-01T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TCELL",
+        "price": "93.80",
+        "currency": "TRY",
+        "as_of": "2026-11-02T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TCELL",
+        "price": "93.95",
+        "currency": "TRY",
+        "as_of": "2026-11-03T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TCELL",
+        "price": "91.80",
+        "currency": "TRY",
+        "as_of": "2026-11-04T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TCELL",
+        "price": "90.00",
+        "currency": "TRY",
+        "as_of": "2026-11-05T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TCELL",
+        "price": "92.10",
+        "currency": "TRY",
+        "as_of": "2026-11-08T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TCELL",
+        "price": "97.75",
+        "currency": "TRY",
+        "as_of": "2026-11-09T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TCELL",
+        "price": "95.30",
+        "currency": "TRY",
+        "as_of": "2026-11-10T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TCELL",
+        "price": "96.45",
+        "currency": "TRY",
+        "as_of": "2026-11-11T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TCELL",
+        "price": "97.00",
+        "currency": "TRY",
+        "as_of": "2026-11-12T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TCELL",
+        "price": "96.00",
+        "currency": "TRY",
+        "as_of": "2026-11-15T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TCELL",
+        "price": "96.30",
+        "currency": "TRY",
+        "as_of": "2026-11-16T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TCELL",
+        "price": "94.70",
+        "currency": "TRY",
+        "as_of": "2026-11-17T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TCELL",
+        "price": "93.05",
+        "currency": "TRY",
+        "as_of": "2026-11-18T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TCELL",
+        "price": "90.85",
+        "currency": "TRY",
+        "as_of": "2026-11-19T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TCELL",
+        "price": "91.10",
+        "currency": "TRY",
+        "as_of": "2026-11-22T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TCELL",
+        "price": "90.15",
+        "currency": "TRY",
+        "as_of": "2026-11-23T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TCELL",
+        "price": "86.95",
+        "currency": "TRY",
+        "as_of": "2026-11-24T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TCELL",
+        "price": "86.55",
+        "currency": "TRY",
+        "as_of": "2026-11-25T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TCELL",
+        "price": "89.40",
+        "currency": "TRY",
+        "as_of": "2026-11-26T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TCELL",
+        "price": "88.80",
+        "currency": "TRY",
+        "as_of": "2026-11-29T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TCELL",
+        "price": "88.75",
+        "currency": "TRY",
+        "as_of": "2026-11-30T15:16:06.869021+00:00",
+        "provider": "MYNET",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TCELL",
+        "price": "89.80",
+        "currency": "TRY",
+        "as_of": "2026-11-30T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TCELL",
+        "price": "89.75",
+        "currency": "TRY",
+        "as_of": "2026-12-01T11:36:59.438858+00:00",
+        "provider": "MYNET",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "THYAO",
+        "price": "273.50",
+        "currency": "TRY",
+        "as_of": "2026-10-19T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "THYAO",
+        "price": "265.00",
+        "currency": "TRY",
+        "as_of": "2026-10-20T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "THYAO",
+        "price": "259.00",
+        "currency": "TRY",
+        "as_of": "2026-10-21T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "THYAO",
+        "price": "258.00",
+        "currency": "TRY",
+        "as_of": "2026-10-22T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "THYAO",
+        "price": "258.25",
+        "currency": "TRY",
+        "as_of": "2026-10-25T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "THYAO",
+        "price": "253.00",
+        "currency": "TRY",
+        "as_of": "2026-10-26T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "THYAO",
+        "price": "252.50",
+        "currency": "TRY",
+        "as_of": "2026-10-27T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "THYAO",
+        "price": "242.20",
+        "currency": "TRY",
+        "as_of": "2026-10-29T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "THYAO",
+        "price": "261.00",
+        "currency": "TRY",
+        "as_of": "2026-11-01T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "THYAO",
+        "price": "265.00",
+        "currency": "TRY",
+        "as_of": "2026-11-02T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "THYAO",
+        "price": "291.25",
+        "currency": "TRY",
+        "as_of": "2026-11-03T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "THYAO",
+        "price": "297.00",
+        "currency": "TRY",
+        "as_of": "2026-11-04T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "THYAO",
+        "price": "299.25",
+        "currency": "TRY",
+        "as_of": "2026-11-05T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "THYAO",
+        "price": "310.00",
+        "currency": "TRY",
+        "as_of": "2026-11-08T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "THYAO",
+        "price": "313.75",
+        "currency": "TRY",
+        "as_of": "2026-11-09T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "THYAO",
+        "price": "314.75",
+        "currency": "TRY",
+        "as_of": "2026-11-10T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "THYAO",
+        "price": "319.00",
+        "currency": "TRY",
+        "as_of": "2026-11-11T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "THYAO",
+        "price": "320.25",
+        "currency": "TRY",
+        "as_of": "2026-11-12T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "THYAO",
+        "price": "323.50",
+        "currency": "TRY",
+        "as_of": "2026-11-15T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "THYAO",
+        "price": "322.25",
+        "currency": "TRY",
+        "as_of": "2026-11-16T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "THYAO",
+        "price": "323.75",
+        "currency": "TRY",
+        "as_of": "2026-11-17T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "THYAO",
+        "price": "328.25",
+        "currency": "TRY",
+        "as_of": "2026-11-18T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "THYAO",
+        "price": "329.00",
+        "currency": "TRY",
+        "as_of": "2026-11-19T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "THYAO",
+        "price": "321.00",
+        "currency": "TRY",
+        "as_of": "2026-11-22T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "THYAO",
+        "price": "320.50",
+        "currency": "TRY",
+        "as_of": "2026-11-23T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "THYAO",
+        "price": "311.50",
+        "currency": "TRY",
+        "as_of": "2026-11-24T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "THYAO",
+        "price": "309.75",
+        "currency": "TRY",
+        "as_of": "2026-11-25T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "THYAO",
+        "price": "314.00",
+        "currency": "TRY",
+        "as_of": "2026-11-26T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "THYAO",
+        "price": "315.50",
+        "currency": "TRY",
+        "as_of": "2026-11-29T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "THYAO",
+        "price": "316.25",
+        "currency": "TRY",
+        "as_of": "2026-11-30T15:14:56.071153+00:00",
         "provider": "MYNET",
         "is_delayed": true
     },
@@ -190,29 +4906,1145 @@
     },
     {
         "schema_version": "1.0",
-        "symbol": "ASELS",
-        "price": "331.25",
+        "symbol": "THYAO",
+        "price": "323.50",
         "currency": "TRY",
-        "as_of": "2026-11-30T15:14:58.330176+00:00",
-        "provider": "MYNET",
-        "is_delayed": true
-    },
-    {
-        "schema_version": "1.0",
-        "symbol": "GARAN",
-        "price": "140.00",
-        "currency": "TRY",
-        "as_of": "2026-11-30T15:14:56.634338+00:00",
-        "provider": "MYNET",
+        "as_of": "2026-11-30T21:00:00+00:00",
+        "provider": "YFINANCE",
         "is_delayed": true
     },
     {
         "schema_version": "1.0",
         "symbol": "THYAO",
-        "price": "316.25",
+        "price": "323.25",
         "currency": "TRY",
-        "as_of": "2026-11-30T15:14:56.071153+00:00",
+        "as_of": "2026-12-01T11:36:47.811488+00:00",
         "provider": "MYNET",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TOASO",
+        "price": "237.70",
+        "currency": "TRY",
+        "as_of": "2026-10-19T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TOASO",
+        "price": "227.90",
+        "currency": "TRY",
+        "as_of": "2026-10-20T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TOASO",
+        "price": "223.70",
+        "currency": "TRY",
+        "as_of": "2026-10-21T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TOASO",
+        "price": "222.60",
+        "currency": "TRY",
+        "as_of": "2026-10-22T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TOASO",
+        "price": "219.30",
+        "currency": "TRY",
+        "as_of": "2026-10-25T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TOASO",
+        "price": "231.50",
+        "currency": "TRY",
+        "as_of": "2026-10-26T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TOASO",
+        "price": "230.00",
+        "currency": "TRY",
+        "as_of": "2026-10-27T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TOASO",
+        "price": "211.20",
+        "currency": "TRY",
+        "as_of": "2026-10-29T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TOASO",
+        "price": "221.30",
+        "currency": "TRY",
+        "as_of": "2026-11-01T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TOASO",
+        "price": "218.50",
+        "currency": "TRY",
+        "as_of": "2026-11-02T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TOASO",
+        "price": "226.00",
+        "currency": "TRY",
+        "as_of": "2026-11-03T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TOASO",
+        "price": "222.70",
+        "currency": "TRY",
+        "as_of": "2026-11-04T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TOASO",
+        "price": "243.00",
+        "currency": "TRY",
+        "as_of": "2026-11-05T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TOASO",
+        "price": "245.60",
+        "currency": "TRY",
+        "as_of": "2026-11-08T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TOASO",
+        "price": "240.80",
+        "currency": "TRY",
+        "as_of": "2026-11-09T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TOASO",
+        "price": "232.50",
+        "currency": "TRY",
+        "as_of": "2026-11-10T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TOASO",
+        "price": "238.00",
+        "currency": "TRY",
+        "as_of": "2026-11-11T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TOASO",
+        "price": "243.00",
+        "currency": "TRY",
+        "as_of": "2026-11-12T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TOASO",
+        "price": "246.00",
+        "currency": "TRY",
+        "as_of": "2026-11-15T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TOASO",
+        "price": "245.40",
+        "currency": "TRY",
+        "as_of": "2026-11-16T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TOASO",
+        "price": "241.70",
+        "currency": "TRY",
+        "as_of": "2026-11-17T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TOASO",
+        "price": "249.30",
+        "currency": "TRY",
+        "as_of": "2026-11-18T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TOASO",
+        "price": "246.50",
+        "currency": "TRY",
+        "as_of": "2026-11-19T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TOASO",
+        "price": "251.75",
+        "currency": "TRY",
+        "as_of": "2026-11-22T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TOASO",
+        "price": "248.40",
+        "currency": "TRY",
+        "as_of": "2026-11-23T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TOASO",
+        "price": "232.80",
+        "currency": "TRY",
+        "as_of": "2026-11-24T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TOASO",
+        "price": "244.80",
+        "currency": "TRY",
+        "as_of": "2026-11-25T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TOASO",
+        "price": "255.25",
+        "currency": "TRY",
+        "as_of": "2026-11-26T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TOASO",
+        "price": "252.50",
+        "currency": "TRY",
+        "as_of": "2026-11-29T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TOASO",
+        "price": "253.75",
+        "currency": "TRY",
+        "as_of": "2026-11-30T15:16:09.545622+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TOASO",
+        "price": "257.25",
+        "currency": "TRY",
+        "as_of": "2026-11-30T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TTKOM",
+        "price": "51.20",
+        "currency": "TRY",
+        "as_of": "2026-10-19T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TTKOM",
+        "price": "49.40",
+        "currency": "TRY",
+        "as_of": "2026-10-20T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TTKOM",
+        "price": "47.38",
+        "currency": "TRY",
+        "as_of": "2026-10-21T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TTKOM",
+        "price": "46.04",
+        "currency": "TRY",
+        "as_of": "2026-10-22T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TTKOM",
+        "price": "46.80",
+        "currency": "TRY",
+        "as_of": "2026-10-25T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TTKOM",
+        "price": "47.08",
+        "currency": "TRY",
+        "as_of": "2026-10-26T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TTKOM",
+        "price": "47.30",
+        "currency": "TRY",
+        "as_of": "2026-10-27T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TTKOM",
+        "price": "46.16",
+        "currency": "TRY",
+        "as_of": "2026-10-29T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TTKOM",
+        "price": "47.22",
+        "currency": "TRY",
+        "as_of": "2026-11-01T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TTKOM",
+        "price": "47.56",
+        "currency": "TRY",
+        "as_of": "2026-11-02T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TTKOM",
+        "price": "48.90",
+        "currency": "TRY",
+        "as_of": "2026-11-03T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TTKOM",
+        "price": "49.28",
+        "currency": "TRY",
+        "as_of": "2026-11-04T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TTKOM",
+        "price": "48.16",
+        "currency": "TRY",
+        "as_of": "2026-11-05T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TTKOM",
+        "price": "49.26",
+        "currency": "TRY",
+        "as_of": "2026-11-08T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TTKOM",
+        "price": "50.45",
+        "currency": "TRY",
+        "as_of": "2026-11-09T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TTKOM",
+        "price": "49.30",
+        "currency": "TRY",
+        "as_of": "2026-11-10T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TTKOM",
+        "price": "50.55",
+        "currency": "TRY",
+        "as_of": "2026-11-11T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TTKOM",
+        "price": "51.40",
+        "currency": "TRY",
+        "as_of": "2026-11-12T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TTKOM",
+        "price": "51.20",
+        "currency": "TRY",
+        "as_of": "2026-11-15T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TTKOM",
+        "price": "51.10",
+        "currency": "TRY",
+        "as_of": "2026-11-16T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TTKOM",
+        "price": "49.30",
+        "currency": "TRY",
+        "as_of": "2026-11-17T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TTKOM",
+        "price": "48.80",
+        "currency": "TRY",
+        "as_of": "2026-11-18T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TTKOM",
+        "price": "47.48",
+        "currency": "TRY",
+        "as_of": "2026-11-19T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TTKOM",
+        "price": "47.32",
+        "currency": "TRY",
+        "as_of": "2026-11-22T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TTKOM",
+        "price": "46.30",
+        "currency": "TRY",
+        "as_of": "2026-11-23T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TTKOM",
+        "price": "44.66",
+        "currency": "TRY",
+        "as_of": "2026-11-24T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TTKOM",
+        "price": "44.76",
+        "currency": "TRY",
+        "as_of": "2026-11-25T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TTKOM",
+        "price": "45.88",
+        "currency": "TRY",
+        "as_of": "2026-11-26T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TTKOM",
+        "price": "46.36",
+        "currency": "TRY",
+        "as_of": "2026-11-29T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TTKOM",
+        "price": "46.44",
+        "currency": "TRY",
+        "as_of": "2026-11-30T15:16:07.959856+00:00",
+        "provider": "MYNET",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TTKOM",
+        "price": "47.44",
+        "currency": "TRY",
+        "as_of": "2026-11-30T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TTKOM",
+        "price": "47.44",
+        "currency": "TRY",
+        "as_of": "2026-12-01T11:37:01.054991+00:00",
+        "provider": "MYNET",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TUPRS",
+        "price": "362.00",
+        "currency": "TRY",
+        "as_of": "2026-10-19T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TUPRS",
+        "price": "359.25",
+        "currency": "TRY",
+        "as_of": "2026-10-20T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TUPRS",
+        "price": "352.25",
+        "currency": "TRY",
+        "as_of": "2026-10-21T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TUPRS",
+        "price": "360.75",
+        "currency": "TRY",
+        "as_of": "2026-10-22T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TUPRS",
+        "price": "364.50",
+        "currency": "TRY",
+        "as_of": "2026-10-25T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TUPRS",
+        "price": "361.50",
+        "currency": "TRY",
+        "as_of": "2026-10-26T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TUPRS",
+        "price": "355.00",
+        "currency": "TRY",
+        "as_of": "2026-10-27T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TUPRS",
+        "price": "343.50",
+        "currency": "TRY",
+        "as_of": "2026-10-29T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TUPRS",
+        "price": "337.00",
+        "currency": "TRY",
+        "as_of": "2026-11-01T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TUPRS",
+        "price": "338.25",
+        "currency": "TRY",
+        "as_of": "2026-11-02T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TUPRS",
+        "price": "343.25",
+        "currency": "TRY",
+        "as_of": "2026-11-03T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TUPRS",
+        "price": "331.75",
+        "currency": "TRY",
+        "as_of": "2026-11-04T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TUPRS",
+        "price": "337.50",
+        "currency": "TRY",
+        "as_of": "2026-11-05T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TUPRS",
+        "price": "332.25",
+        "currency": "TRY",
+        "as_of": "2026-11-08T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TUPRS",
+        "price": "331.25",
+        "currency": "TRY",
+        "as_of": "2026-11-09T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TUPRS",
+        "price": "348.50",
+        "currency": "TRY",
+        "as_of": "2026-11-10T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TUPRS",
+        "price": "357.00",
+        "currency": "TRY",
+        "as_of": "2026-11-11T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TUPRS",
+        "price": "359.00",
+        "currency": "TRY",
+        "as_of": "2026-11-12T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TUPRS",
+        "price": "356.00",
+        "currency": "TRY",
+        "as_of": "2026-11-15T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TUPRS",
+        "price": "345.25",
+        "currency": "TRY",
+        "as_of": "2026-11-16T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TUPRS",
+        "price": "345.75",
+        "currency": "TRY",
+        "as_of": "2026-11-17T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TUPRS",
+        "price": "334.75",
+        "currency": "TRY",
+        "as_of": "2026-11-18T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TUPRS",
+        "price": "322.75",
+        "currency": "TRY",
+        "as_of": "2026-11-19T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TUPRS",
+        "price": "324.00",
+        "currency": "TRY",
+        "as_of": "2026-11-22T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TUPRS",
+        "price": "320.00",
+        "currency": "TRY",
+        "as_of": "2026-11-23T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TUPRS",
+        "price": "318.00",
+        "currency": "TRY",
+        "as_of": "2026-11-24T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TUPRS",
+        "price": "323.25",
+        "currency": "TRY",
+        "as_of": "2026-11-25T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TUPRS",
+        "price": "330.00",
+        "currency": "TRY",
+        "as_of": "2026-11-26T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TUPRS",
+        "price": "332.00",
+        "currency": "TRY",
+        "as_of": "2026-11-29T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TUPRS",
+        "price": "331.75",
+        "currency": "TRY",
+        "as_of": "2026-11-30T15:15:50.404548+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "TUPRS",
+        "price": "342.50",
+        "currency": "TRY",
+        "as_of": "2026-11-30T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "YKBNK",
+        "price": "36.66",
+        "currency": "TRY",
+        "as_of": "2026-10-19T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "YKBNK",
+        "price": "36.42",
+        "currency": "TRY",
+        "as_of": "2026-10-20T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "YKBNK",
+        "price": "35.32",
+        "currency": "TRY",
+        "as_of": "2026-10-21T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "YKBNK",
+        "price": "34.68",
+        "currency": "TRY",
+        "as_of": "2026-10-22T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "YKBNK",
+        "price": "35.84",
+        "currency": "TRY",
+        "as_of": "2026-10-25T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "YKBNK",
+        "price": "35.38",
+        "currency": "TRY",
+        "as_of": "2026-10-26T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "YKBNK",
+        "price": "34.48",
+        "currency": "TRY",
+        "as_of": "2026-10-27T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "YKBNK",
+        "price": "33.96",
+        "currency": "TRY",
+        "as_of": "2026-10-29T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "YKBNK",
+        "price": "35.64",
+        "currency": "TRY",
+        "as_of": "2026-11-01T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "YKBNK",
+        "price": "34.70",
+        "currency": "TRY",
+        "as_of": "2026-11-02T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "YKBNK",
+        "price": "35.88",
+        "currency": "TRY",
+        "as_of": "2026-11-03T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "YKBNK",
+        "price": "36.52",
+        "currency": "TRY",
+        "as_of": "2026-11-04T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "YKBNK",
+        "price": "37.24",
+        "currency": "TRY",
+        "as_of": "2026-11-05T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "YKBNK",
+        "price": "38.74",
+        "currency": "TRY",
+        "as_of": "2026-11-08T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "YKBNK",
+        "price": "38.48",
+        "currency": "TRY",
+        "as_of": "2026-11-09T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "YKBNK",
+        "price": "38.44",
+        "currency": "TRY",
+        "as_of": "2026-11-10T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "YKBNK",
+        "price": "37.90",
+        "currency": "TRY",
+        "as_of": "2026-11-11T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "YKBNK",
+        "price": "37.78",
+        "currency": "TRY",
+        "as_of": "2026-11-12T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "YKBNK",
+        "price": "37.48",
+        "currency": "TRY",
+        "as_of": "2026-11-15T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "YKBNK",
+        "price": "37.36",
+        "currency": "TRY",
+        "as_of": "2026-11-16T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "YKBNK",
+        "price": "36.52",
+        "currency": "TRY",
+        "as_of": "2026-11-17T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "YKBNK",
+        "price": "36.76",
+        "currency": "TRY",
+        "as_of": "2026-11-18T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "YKBNK",
+        "price": "36.16",
+        "currency": "TRY",
+        "as_of": "2026-11-19T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "YKBNK",
+        "price": "36.80",
+        "currency": "TRY",
+        "as_of": "2026-11-22T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "YKBNK",
+        "price": "35.72",
+        "currency": "TRY",
+        "as_of": "2026-11-23T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "YKBNK",
+        "price": "34.04",
+        "currency": "TRY",
+        "as_of": "2026-11-24T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "YKBNK",
+        "price": "33.52",
+        "currency": "TRY",
+        "as_of": "2026-11-25T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "YKBNK",
+        "price": "32.92",
+        "currency": "TRY",
+        "as_of": "2026-11-26T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "YKBNK",
+        "price": "32.74",
+        "currency": "TRY",
+        "as_of": "2026-11-29T21:00:00+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "YKBNK",
+        "price": "32.80",
+        "currency": "TRY",
+        "as_of": "2026-11-30T15:16:04.487975+00:00",
+        "provider": "YFINANCE",
+        "is_delayed": true
+    },
+    {
+        "schema_version": "1.0",
+        "symbol": "YKBNK",
+        "price": "32.74",
+        "currency": "TRY",
+        "as_of": "2026-11-30T21:00:00+00:00",
+        "provider": "YFINANCE",
         "is_delayed": true
     }
 ]

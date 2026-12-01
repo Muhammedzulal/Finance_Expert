@@ -8,7 +8,6 @@ Kullanım:
 
 import argparse
 import json
-import os
 import sys
 from pathlib import Path
 
@@ -23,7 +22,6 @@ from news_adapter import (
     adapt_investing_news,
 )
 from backend_client import BackendClient
-from data_validator import DataValidator
 
 BLOOMBERG_JSON = ROOT / "Web_scaper" / "bloomberg_trading_news.json"
 KAP_JSON = ROOT / "Web_scaper" / "kap_today_disclosures.json"
@@ -40,16 +38,42 @@ def get_schema_validators():
         schema = json.loads(SCHEMA_FILE.read_text(encoding="utf-8"))
         news_val = Draft202012Validator(
             {"$schema": schema["$schema"], "$defs": schema["$defs"], "$ref": "#/$defs/News"},
-            format_checker=FormatChecker()
+            format_checker=FormatChecker(),
         )
         quote_val = Draft202012Validator(
             {"$schema": schema["$schema"], "$defs": schema["$defs"], "$ref": "#/$defs/Quote"},
-            format_checker=FormatChecker()
+            format_checker=FormatChecker(),
         )
         return news_val, quote_val
     except Exception as e:
         print(f"⚠️ jsonschema yüklenemedi ({e}); temel kontrollerle devam ediliyor.")
         return None, None
+
+
+def _print_failure_details(label: str, stats: dict) -> None:
+    """Başarısız gönderimlerin ve atılan sembollerin ayrıntılı nedenlerini ekrana yazar."""
+    dropped_items = [d for d in stats.get("details", []) if d.get("dropped_symbols")]
+    if dropped_items:
+        print(f"\n   ℹ️ {label} - Bilinmeyen sembolleri atılarak gönderilenler ({len(dropped_items)} kayıt):")
+        for d in dropped_items:
+            rec_id = d.get("news_id") or d.get("symbol")
+            syms = ", ".join(d["dropped_symbols"])
+            print(f"      - [{rec_id}] ({d['status']}/{d['code']}): atılan semboller = {syms}")
+
+    skipped_items = [d for d in stats.get("details", []) if d.get("status") == "skipped_unknown"]
+    if skipped_items:
+        unique_syms = sorted({d.get("symbol", "") for d in skipped_items if d.get("symbol")})
+        print(
+            f"\n   ℹ️ {label} - Backend'de kayıtlı olmadığı için atlanan {len(skipped_items)} kayıt "
+            f"(semboller: {', '.join(unique_syms)})"
+        )
+
+    failed_items = [d for d in stats.get("details", []) if d.get("status") == "failed"]
+    if failed_items:
+        print(f"\n   ❌ {label} - Başarısız kayıtların hata nedenleri ({len(failed_items)} adet):")
+        for d in failed_items:
+            rec_id = d.get("news_id") or d.get("symbol")
+            print(f"      - [{rec_id}] HTTP {d.get('code')}: {d.get('error')}")
 
 
 def sync_all_news(validate_only: bool = False, fetch_all: bool = False):
@@ -69,100 +93,81 @@ def sync_all_news(validate_only: bool = False, fetch_all: bool = False):
     all_adapted_news = []
     skipped_count = 0
 
-    # 1. Bloomberg HT Haberleri
-    if BLOOMBERG_JSON.exists():
-        raw_bb = json.loads(BLOOMBERG_JSON.read_text(encoding="utf-8"))
-        print(f"\n[+] Bloomberg HT kayıtları okunuyor ({len(raw_bb)} adet)...")
-        for idx, item in enumerate(raw_bb):
-            try:
-                adapted = adapt_bloomberg_news(item)
-                if news_validator:
-                    news_validator.validate(adapted)
-                all_adapted_news.append(adapted)
-            except Exception as e:
-                skipped_count += 1
+    sources = [
+        ("Bloomberg HT", BLOOMBERG_JSON, adapt_bloomberg_news),
+        ("KAP", KAP_JSON, adapt_kap_disclosure),
+        ("Mynet Finans", MYNET_JSON, adapt_mynet_news),
+        ("Anadolu Ajansı", AA_JSON, adapt_aa_news),
+        ("Investing.com", INVESTING_JSON, adapt_investing_news),
+    ]
 
-    # 2. KAP Bildirimleri
-    if KAP_JSON.exists():
-        raw_kap = json.loads(KAP_JSON.read_text(encoding="utf-8"))
-        print(f"\n[+] KAP bildirimleri okunuyor ({len(raw_kap)} adet)...")
-        for idx, item in enumerate(raw_kap):
-            try:
-                adapted = adapt_kap_disclosure(item)
-                if news_validator:
-                    news_validator.validate(adapted)
-                all_adapted_news.append(adapted)
-            except Exception as e:
-                skipped_count += 1
-
-    # 3. Mynet Finans Haberleri
-    if MYNET_JSON.exists():
-        raw_mynet = json.loads(MYNET_JSON.read_text(encoding="utf-8"))
-        print(f"\n[+] Mynet Finans kayıtları okunuyor ({len(raw_mynet)} adet)...")
-        for idx, item in enumerate(raw_mynet):
-            try:
-                adapted = adapt_mynet_news(item)
-                if news_validator:
-                    news_validator.validate(adapted)
-                all_adapted_news.append(adapted)
-            except Exception as e:
-                skipped_count += 1
-
-    # 4. AA Ekonomi Haberleri
-    if AA_JSON.exists():
-        raw_aa = json.loads(AA_JSON.read_text(encoding="utf-8"))
-        print(f"\n[+] Anadolu Ajansı kayıtları okunuyor ({len(raw_aa)} adet)...")
-        for idx, item in enumerate(raw_aa):
-            try:
-                adapted = adapt_aa_news(item)
-                if news_validator:
-                    news_validator.validate(adapted)
-                all_adapted_news.append(adapted)
-            except Exception as e:
-                skipped_count += 1
-
-    # 5. Investing.com Borsa Haberleri
-    if INVESTING_JSON.exists():
-        raw_inv = json.loads(INVESTING_JSON.read_text(encoding="utf-8"))
-        print(f"\n[+] Investing.com kayıtları okunuyor ({len(raw_inv)} adet)...")
-        for idx, item in enumerate(raw_inv):
-            try:
-                adapted = adapt_investing_news(item)
-                if news_validator:
-                    news_validator.validate(adapted)
-                all_adapted_news.append(adapted)
-            except Exception as e:
-                skipped_count += 1
+    for label, json_path, adapter_fn in sources:
+        if json_path.exists():
+            raw_items = json.loads(json_path.read_text(encoding="utf-8"))
+            print(f"\n[+] {label} kayıtları okunuyor ({len(raw_items)} adet)...")
+            for idx, item in enumerate(raw_items):
+                try:
+                    adapted = adapter_fn(item)
+                    if news_validator:
+                        news_validator.validate(adapted)
+                    all_adapted_news.append(adapted)
+                except Exception as e:
+                    skipped_count += 1
+                    print(f"   ⚠️ {label} #{idx} atlandı: {e}")
 
     # 6. BIST Fiyat Kayıtları (Quotes)
     all_quotes = []
     if QUOTES_JSON.exists():
         raw_quotes = json.loads(QUOTES_JSON.read_text(encoding="utf-8"))
         print(f"\n[+] BIST Fiyat kayıtları okunuyor ({len(raw_quotes)} adet)...")
-        for q in raw_quotes:
+        for idx, q in enumerate(raw_quotes):
             try:
                 if quote_validator:
                     quote_validator.validate(q)
                 all_quotes.append(q)
-            except Exception:
-                pass
+            except Exception as e:
+                print(f"   ⚠️ Quote #{idx} ({q.get('symbol')}) atlandı: {e}")
 
-    print(f"\n✅ Toplam {len(all_adapted_news)} geçerli News v1.0 kaydı, {len(all_quotes)} Quote v1.0 kaydı hazırlandı (Atlanan/Hatalı: {skipped_count}).")
+    print(
+        f"\n✅ Toplam {len(all_adapted_news)} geçerli News v1.0 kaydı, "
+        f"{len(all_quotes)} Quote v1.0 kaydı hazırlandı (Atlanan/Hatalı: {skipped_count})."
+    )
 
     if validate_only:
         print("\n🔎 '--validate-only' belirtildi, backend aktarımı yapılmadı.")
         return all_adapted_news, all_quotes
 
+    # Backend'deki aktif hisse listesini çek (bilinmeyen semboller gönderimden önce ayıklanır)
+    active_symbols = client.get_active_stocks()
+    if active_symbols is not None:
+        print(f"\n📋 Backend'de {len(active_symbols)} aktif hisse sembolü bulundu.")
+    else:
+        print("\n⚠️ Backend aktif hisse listesi alınamadı; 422 durumunda bilinmeyen semboller otomatik ayıklanacak.")
+
     # Backend'e Gönderim
     print(f"\n📡 Backend'e aktarılıyor ({client.base_url})...")
-    news_stats = client.send_news_batch(all_adapted_news)
-    quote_stats = client.send_quotes_batch(all_quotes)
+    news_stats = client.send_news_batch(
+        all_adapted_news,
+        active_symbols=active_symbols,
+        drop_unknown_symbols=True,
+    )
+    quote_stats = client.send_quotes_batch(all_quotes, active_symbols=active_symbols)
 
     print("\n------------------------------------------------------------------")
     print("   AKTARIM ÖZETİ")
     print("------------------------------------------------------------------")
-    print(f"   Haberler -> Toplam: {news_stats['total']}, Yeni (201): {news_stats['created']}, Tekrar (200): {news_stats['duplicate']}, Hata: {news_stats['failed']}")
-    print(f"   Fiyatlar -> Toplam: {quote_stats['total']}, Yeni (201): {quote_stats['created']}, Tekrar (200): {quote_stats['duplicate']}, Hata: {quote_stats['failed']}")
+    print(
+        f"   Haberler -> Toplam: {news_stats['total']}, Yeni (201): {news_stats['created']}, "
+        f"Tekrar (200): {news_stats['duplicate']}, Hata: {news_stats['failed']}, "
+        f"Atılan Bilinmeyen Sembol: {news_stats.get('dropped_symbols_count', 0)}"
+    )
+    print(
+        f"   Fiyatlar -> Toplam: {quote_stats['total']}, Yeni (201): {quote_stats['created']}, "
+        f"Tekrar (200): {quote_stats['duplicate']}, Atlanan (Kayıtsız): {quote_stats.get('skipped_unknown', 0)}, "
+        f"Hata: {quote_stats['failed']}"
+    )
+    _print_failure_details("Haberler", news_stats)
+    _print_failure_details("Fiyatlar", quote_stats)
     print("------------------------------------------------------------------")
 
     return all_adapted_news, all_quotes

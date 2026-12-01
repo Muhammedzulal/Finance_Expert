@@ -59,9 +59,9 @@ class ChartPlotter:
 
         # Alt Grafik: RSI
         ax2.plot(self.df.index, self.df["RSI"], label="RSI (14)", color="purple")
-        ax2.axhline(70, color="red", linestyle="--", alpha=0.7, label="70 (Aşırı Alım)")
+        ax2.axhline(70, color="red", linestyle="--", alpha=0.7, label="70 Eşiği")
         ax2.axhline(
-            30, color="green", linestyle="--", alpha=0.7, label="30 (Aşırı Satış)"
+            30, color="green", linestyle="--", alpha=0.7, label="30 Eşiği"
         )
         ax2.set_ylabel("RSI")
         ax2.set_ylim(0, 100)

@@ -80,6 +80,8 @@ COMPANY_SYMBOL_MAP = {
     "şişecam": "SISE",
     "sisecam": "SISE",
     "türkiye şişe ve cam": "SISE",
+    "çağdaş cam": "CGCAM",
+    "cagdas cam": "CGCAM",
     "ereğli": "EREGL",
     "eregli": "EREGL",
     "erdemir": "EREGL",
@@ -101,6 +103,24 @@ COMPANY_SYMBOL_MAP = {
     "ege endustri": "EGEEN",
     "enka inşaat": "ENKAI",
     "enka insaat": "ENKAI",
+    "akfen inşaat": "AKFIS",
+    "akfen insaat": "AKFIS",
+    "akfen gayrimenkul": "AKFGY",
+    "akfen gyo": "AKFGY",
+    "akfen yenilenebilir": "AKFYE",
+    "ekos teknoloji": "EKOS",
+    "ekos elektrik": "EKOS",
+    "europap tezol": "TEZOL",
+    "tezol kağıt": "TEZOL",
+    "tezol kagit": "TEZOL",
+    "gentaş": "GENTS",
+    "gentas": "GENTS",
+    "kartonsan": "KARTN",
+    "odine solutions": "ODINE",
+    "odine teknoloji": "ODINE",
+    "big medya": "BIGTK",
+    "besler gıda": "BESLR",
+    "besler gida": "BESLR",
 
     # Enerji, Petrol, Kimya & Madencilik
     "tüpraş": "TUPRS",
@@ -186,6 +206,14 @@ AMBIGUOUS_SYMBOLS = {
     "FED", "ECB", "TCMB", "AŞ"
 }
 
+# Parantez içi / etiketli desenlerde bile BIST hisse kodu olmayan kurum, para birimi ve genel kısaltmalar
+NON_STOCK_ABBREVS = {
+    "BIST", "KAP", "SPK", "BDDK", "TCMB", "MKK", "TSPB", "TMSF", "TUİK", "TUIK",
+    "FED", "ECB", "BOE", "BOJ", "IMF", "OECD", "OPEC", "MSCI", "UBP", "NATO", "BM",
+    "AB", "ABD", "TRY", "USD", "EUR", "GBP", "CHF", "JPY", "TL", "THY", "GSYH",
+    "TUFE", "UFE", "PPK", "YKK", "GENEL", "FAIZSIZ", "ISIN", "CEO", "CFO", "AI",
+}
+
 SYMBOL_REGEX = re.compile(r"^[A-Z][A-Z0-9]{1,9}$")
 FINANCIAL_KEYWORDS = Keywords.FINANCIAL_KEYWORDS
 
@@ -215,6 +243,29 @@ def clean_html(raw_html: str) -> str:
     # Diğer HTML etiketlerini kaldır
     text = re.sub(r"<[^>]+>", " ", text)
     # Birden fazla boşluğu teke indir
+    text = re.sub(r"\s+", " ", text)
+    return text.strip()
+
+
+def normalize_kap_title(title: str) -> str:
+    """KAP başlıklarında bitişik gelen unvan/bildirim türlerini ayırır (örn: 'A.Ş.Payların' -> 'A.Ş. Payların')."""
+    if not title:
+        return ""
+    text = clean_html(title)
+    # Şirket unvanı son ekleri ile takip eden kelime arasına boşluk ekle
+    text = re.sub(
+        r"(T\.A\.Ş\.|A\.Ş\.|A\.O\.|LTD\.ŞTİ\.|A\.S\.)(?=[A-ZÇĞİÖŞÜa-zçğıöşü0-9])",
+        r"\1 ",
+        text,
+    )
+    # "KAMUYU AYDINLATMA PLATFORMUPay..." gibi bitişik başlıkları ayır
+    text = re.sub(
+        r"(KAMUYU AYDINLATMA PLATFORMU)(?=[A-ZÇĞİÖŞÜa-zçğıöşü])",
+        r"\1 ",
+        text,
+    )
+    # "Bildirimi/ ENTRA" -> "Bildirimi / ENTRA"
+    text = re.sub(r"(?<!\s)/\s*", " / ", text)
     text = re.sub(r"\s+", " ", text)
     return text.strip()
 
@@ -267,20 +318,29 @@ def extract_symbols(text: str, explicit_symbol: str | None = None) -> list[str]:
                 found_symbols.append(cand)
 
     # 3. Belirteçli desenler: (BIST: THYAO), [THYAO], (THYAO), #THYAO, THYAO.IS
-    tagged_patterns = [
+    # Parantez/köşeli/etiket desenleri yalnızca BÜYÜK HARF sembolleri yakalar; "(Genel)", "(BoE)" gibi
+    # karışık harfli kelimelerin yanlışlıkla hisse kodu sanılmasını önler.
+    ci_tagged_patterns = [
         r"BIST\s*:\s*([A-Z0-9]{3,7})",
-        r"\(([A-Z0-9]{3,7})\)",
-        r"\[([A-Z0-9]{3,7})\]",
-        r"#([A-Z0-9]{3,7})\b",
         r"\b([A-Z0-9]{3,7})\.IS\b",
     ]
+    cs_tagged_patterns = [
+        r"\(([A-Z][A-Z0-9]{2,6})\)",
+        r"\[([A-Z][A-Z0-9]{2,6})\]",
+        r"#([A-Z][A-Z0-9]{2,6})\b",
+    ]
     all_known_symbols = set(COMPANY_SYMBOL_MAP.values())
-    for pat in tagged_patterns:
-        matches = re.findall(pat, text, flags=re.IGNORECASE)
-        for m in matches:
+    for pat in ci_tagged_patterns:
+        for m in re.findall(pat, text, flags=re.IGNORECASE):
             sym = m.strip().upper()
-            if sym in all_known_symbols or SYMBOL_REGEX.match(sym):
-                if sym not in found_symbols and sym not in ("BIST", "KAP", "TRY", "USD", "EUR", "FED", "SPK"):
+            if (sym in all_known_symbols or SYMBOL_REGEX.match(sym)) and sym not in NON_STOCK_ABBREVS:
+                if sym not in found_symbols:
+                    found_symbols.append(sym)
+    for pat in cs_tagged_patterns:
+        for m in re.findall(pat, text):
+            sym = m.strip().upper()
+            if (sym in all_known_symbols or SYMBOL_REGEX.match(sym)) and sym not in NON_STOCK_ABBREVS:
+                if sym not in found_symbols:
                     found_symbols.append(sym)
 
     # 4. Şirket isimleri tablosu üzerinden arama
@@ -343,10 +403,12 @@ def parse_rfc3339_or_none(date_str: str | None) -> str | None:
     except Exception:
         pass
 
-    # 3. Yıl-Ay-Gün Saat:Dakika:Saniye
+    # 3. Yıl-Ay-Gün / Gün.Ay.Yıl / Yıl.Ay.Gün Saat:Dakika:Saniye
     for fmt in (
         "%Y-%m-%d %H:%M:%S",
         "%Y-%m-%d %H:%M",
+        "%Y.%m.%d %H:%M:%S",
+        "%Y.%m.%d %H:%M",
         "%d.%m.%Y %H:%M:%S",
         "%d.%m.%Y %H:%M",
         "%d/%m/%Y %H:%M:%S",
@@ -358,6 +420,28 @@ def parse_rfc3339_or_none(date_str: str | None) -> str | None:
             return dt.astimezone(timezone.utc).isoformat()
         except ValueError:
             continue
+
+    # 3b. Göreli Türkçe tarihler: "Bugün 14:22" / "Dün 17:46:10"
+    rel_match = re.match(
+        r"^(bugün|bugun|dün|dun)\s+(\d{1,2}):(\d{2})(?::(\d{2}))?$",
+        tr_lower(date_str),
+    )
+    if rel_match:
+        try:
+            tz_tr = timezone(timedelta(hours=3))
+            base_date = datetime.now(tz_tr).date()
+            if rel_match.group(1) in ("dün", "dun"):
+                base_date = base_date - timedelta(days=1)
+            hour = int(rel_match.group(2))
+            minute = int(rel_match.group(3))
+            second = int(rel_match.group(4) or 0)
+            dt = datetime(
+                base_date.year, base_date.month, base_date.day,
+                hour, minute, second, tzinfo=tz_tr,
+            )
+            return dt.astimezone(timezone.utc).isoformat()
+        except Exception:
+            pass
 
     # 4. Türkçe Metin Tarih: "30 Kasım 2026 17:46" veya "30 Kasım 2026"
     try:
@@ -454,24 +538,38 @@ def adapt_kap_disclosure(raw_item: dict[str, Any]) -> dict[str, Any]:
         news_id = "kap:url:" + hashlib.sha256(norm_url.encode("utf-8")).hexdigest()
         source_id = None
 
-    title = clean_html(raw_item.get("title") or "")
+    title = normalize_kap_title(raw_item.get("title") or "")
     if not title:
         raise ValueError("KAP bildirimi başlığı boş olamaz")
 
+    disclosure_type = clean_html(raw_item.get("disclosure_type") or "") or None
     summary = clean_html(raw_item.get("summary") or "")
+    detail_text = clean_html(raw_item.get("detail_text") or "")
+
+    if detail_text:
+        if tr_lower(detail_text) in tr_lower(summary):
+            pass
+        elif not summary or tr_lower(summary) in tr_lower(detail_text) or (
+            disclosure_type and tr_lower(summary) == tr_lower(disclosure_type)
+        ):
+            summary = detail_text
+        else:
+            summary = f"{summary} — {detail_text}"
 
     # Stock code
     stock_code = raw_item.get("stock_code") or ""
     full_text = f"{title} {summary}"
     symbols = extract_symbols(full_text, explicit_symbol=stock_code)
 
-    published_raw = raw_item.get("published_at") or raw_item.get("published")
+    published_raw = (
+        raw_item.get("published_at")
+        or raw_item.get("published")
+        or raw_item.get("publish_date")
+    )
     published_at = parse_rfc3339_or_none(published_raw)
 
     fetched_raw = raw_item.get("fetched_at")
     fetched_at = parse_rfc3339_or_none(fetched_raw) or now_rfc3339()
-
-    disclosure_type = clean_html(raw_item.get("disclosure_type") or "") or None
 
     matched_keywords = raw_item.get("matched_keywords") or extract_keywords(full_text)
     matched_keywords = list(dict.fromkeys(matched_keywords))

@@ -10,7 +10,7 @@ from plotter import ChartPlotter
 # Quote adaptörü ve Backend client
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "Web_scaper"))
-from quote_adapter import quote_from_dataframe
+from quote_adapter import quotes_from_dataframe
 from backend_client import BackendClient
 
 
@@ -58,12 +58,15 @@ def main(sync_backend: bool = True):
             plotter = ChartPlotter(df, symbol=symbol)
             plotter.plot_and_save(output_filename=dosya_adi)
 
-            # 4. BIST Hisseleri için Fiyatı Backend'e Aktar
+            # 4. BIST Hisseleri için Fiyat Geçmişini (Grafik için çok günlük) Backend'e Aktar
             if sync_backend and backend_client and symbol.endswith(".IS"):
                 try:
-                    quote = quote_from_dataframe(symbol, df, provider="yfinance")
-                    status_code, msg = backend_client.send_quote(quote)
-                    print(f"[📡 Backend Quote] {symbol} -> HTTP {status_code}: {msg}")
+                    hist_quotes = quotes_from_dataframe(symbol, df, provider="yfinance", limit=30)
+                    stats = backend_client.send_quotes_batch(hist_quotes)
+                    print(
+                        f"[📡 Backend Quotes] {symbol} ({len(hist_quotes)} gün) -> "
+                        f"{stats['created']} yeni, {stats['duplicate']} tekrar, {stats['failed']} hata"
+                    )
                 except Exception as q_err:
                     print(f"[!] Quote aktarımı hatası ({symbol}): {q_err}")
 

@@ -9,9 +9,12 @@ Kapsam:
   - ai/ornekler/ örnek veri setlerinin bütünlük kontrolü
 """
 
+import io
 import json
+import tempfile
 import unittest
-from datetime import datetime, timezone
+import urllib.error
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
 from unittest.mock import patch, MagicMock
@@ -22,6 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 import sys
 sys.path.insert(0, str(ROOT / "Web_scaper"))
 sys.path.insert(0, str(ROOT / "graphics_analyzer"))
+sys.path.insert(0, str(ROOT / "ai"))
 
 from news_adapter import (
     adapt_bloomberg_news,
@@ -29,6 +33,7 @@ from news_adapter import (
     adapt_mynet_news,
     adapt_aa_news,
     adapt_investing_news,
+    normalize_kap_title,
     normalize_url,
     extract_symbols,
     extract_keywords,
@@ -36,13 +41,17 @@ from news_adapter import (
     tr_lower,
     parse_rfc3339_or_none,
 )
+from kap_scraper import parse_kap_detail_html
 from quote_adapter import (
     clean_symbol,
     format_money,
     create_quote,
+    quotes_from_dataframe,
 )
+from analyzer import TechnicalAnalyzer
 import price_scraper
 from backend_client import BackendClient
+import data_validator
 from data_validator import DataValidator
 
 SCHEMA = json.loads((ROOT / "contracts" / "finance-v1.schema.json").read_text(encoding="utf-8"))
@@ -203,8 +212,78 @@ class TestNewsAdapter(unittest.TestCase):
         with self.assertRaises(ValueError):
             adapt_bloomberg_news({"title": "   ", "link": "https://valid.com"})
 
+    def test_kap_title_spacing_and_detail_text(self):
+        self.assertEqual(
+            normalize_kap_title("ÇAĞDAŞ CAM SANAYİ VE TİCARET A.Ş.Payların Geri Alınmasına İlişkin Bildirim"),
+            "ÇAĞDAŞ CAM SANAYİ VE TİCARET A.Ş. Payların Geri Alınmasına İlişkin Bildirim",
+        )
+        self.assertEqual(
+            normalize_kap_title("KAMUYU AYDINLATMA PLATFORMUPay Alım Satım Bildirimi/ ENTRA"),
+            "KAMUYU AYDINLATMA PLATFORMU Pay Alım Satım Bildirimi / ENTRA",
+        )
+        raw = {
+            "source": "KAP",
+            "disclosure_id": "1683395",
+            "stock_code": "-",
+            "title": "ÇAĞDAŞ CAM SANAYİ VE TİCARET A.Ş.Pay Alım Satım Bildirimi",
+            "disclosure_type": "Pay Alım Satım Bildirimi",
+            "summary": "Pay Alımı Hk.",
+            "detail_text": "Sayın Raşit Pirinç'in pay alım satım işlemlerine ilişkin açıklaması ekte paylaşılmaktadır.",
+            "published_at": "2026.10.19 08:48:14",
+            "detail_url": "https://www.kap.org.tr/tr/Bildirim/1683395",
+        }
+        adapted = adapt_kap_disclosure(raw)
+        self.assertIn("A.Ş. Pay Alım", adapted["title"])
+        self.assertIn("Raşit Pirinç", adapted["summary"])
+        self.assertIsNotNone(adapted["published_at"])
+        self.assertEqual(adapted["symbols"], ["CGCAM"])
+        NEWS_VALIDATOR.validate(adapted)
+
+    def test_eight_previously_unmatched_companies(self):
+        cases = [
+            ("AKFEN İNŞAAT TURİZM VE TİCARET A.Ş. Özel Durum Açıklaması (Genel)", "AKFIS"),
+            ("BİG MEDYA TEKNOLOJİ A.Ş. Özel Durum Açıklaması (Genel)", "BIGTK"),
+            ("EKOS TEKNOLOJİ VE ELEKTRİK A.Ş. Payların Geri Alınmasına İlişkin Bildirim", "EKOS"),
+            ("EUROPAP TEZOL KAĞIT SANAYİ VE TİCARET A.Ş. Payların Geri Alınmasına İlişkin Bildirim", "TEZOL"),
+            ("GENTAŞ DEKORATİF YÜZEYLER SANAYİ VE TİCARET A.Ş. Payların Geri Alınmasına İlişkin Bildirim", "GENTS"),
+            ("KARTONSAN KARTON SANAYİ VE TİCARET A.Ş. Payların Geri Alınmasına İlişkin Bildirim", "KARTN"),
+            ("ODİNE SOLUTİONS TEKNOLOJİ TİCARET VE SANAYİ A.Ş. Özel Durum Açıklaması (Genel)", "ODINE"),
+            ("ÇAĞDAŞ CAM SANAYİ VE TİCARET A.Ş. Pay Alım Satım Bildirimi", "CGCAM"),
+        ]
+        for title, expected_symbol in cases:
+            syms = extract_symbols(title)
+            self.assertEqual(syms, [expected_symbol], f"{title} -> {syms}")
+
+    def test_non_stock_parentheticals_ignored(self):
+        syms = extract_symbols("TCMB (TCMB) ve İngiltere Merkez Bankası (BoE) faiz kararını açıkladı (Genel).")
+        self.assertEqual(syms, [])
+
+    def test_kap_detail_html_parser(self):
+        sample_html = """
+        <html><body>
+          <script>{"publishDate":"2026.10.19 08:48:14","stockCode":"CGCAM"}</script>
+          <div class="text-block-value">Şirket Ortağı Sayın Raşit Pirinç'in pay alım açıklaması.</div>
+          <div class="content-en"><div class="text-block-value">English translation text here.</div></div>
+        </body></html>
+        """
+        parsed = parse_kap_detail_html(sample_html)
+        self.assertEqual(parsed["stock_code"], "CGCAM")
+        self.assertEqual(parsed["published_at"], "2026-10-19T05:48:14+00:00")
+        self.assertIn("Raşit Pirinç", parsed["detail_text"])
+        self.assertNotIn("English translation", parsed["detail_text"])
+
 
 class TestDataValidatorAndQuarantine(unittest.TestCase):
+    def setUp(self):
+        self._tmp_dir = tempfile.TemporaryDirectory()
+        self._qfile = Path(self._tmp_dir.name) / "quarantine_records.json"
+        self._patcher = patch.object(data_validator, "QUARANTINE_FILE", self._qfile)
+        self._patcher.start()
+
+    def tearDown(self):
+        self._patcher.stop()
+        self._tmp_dir.cleanup()
+
     def test_valid_news_passes(self):
         item = {
             "schema_version": "1.0",
@@ -225,7 +304,7 @@ class TestDataValidatorAndQuarantine(unittest.TestCase):
         self.assertIsNone(err)
 
     def test_corrupt_news_quarantined(self):
-        # HTTP URL ve boş başlık
+        # HTTP URL ve boş başlık (geçici karantina dosyasına yazılır, repo kirlenmez)
         item = {
             "schema_version": "1.0",
             "news_id": "aa:bad01",
@@ -243,6 +322,7 @@ class TestDataValidatorAndQuarantine(unittest.TestCase):
         is_valid, err = DataValidator.validate_news_item(item, quarantine_on_failure=True)
         self.assertFalse(is_valid)
         self.assertIsNotNone(err)
+        self.assertTrue(self._qfile.exists())
 
     def test_corrupt_quote_rejected(self):
         # Negatif fiyat
@@ -257,6 +337,7 @@ class TestDataValidatorAndQuarantine(unittest.TestCase):
         }
         is_valid, err = DataValidator.validate_quote_item(bad_quote, quarantine_on_failure=True)
         self.assertFalse(is_valid)
+        self.assertTrue(self._qfile.exists())
 
 
 class TestQuoteAdapter(unittest.TestCase):
@@ -290,6 +371,64 @@ class TestQuoteAdapter(unittest.TestCase):
     def test_invalid_symbol_raises(self):
         with self.assertRaises(ValueError):
             create_quote(symbol="1234INVALID#", price=100.0)
+
+    def test_quotes_from_dataframe_produces_history(self):
+        class _FakeDF:
+            def __init__(self, rows):
+                self._rows = rows
+
+            def __len__(self):
+                return len(self._rows)
+
+            def tail(self, n):
+                return _FakeDF(self._rows[-n:])
+
+            def iterrows(self):
+                return iter(self._rows)
+
+        base = datetime(2026, 11, 1, 15, 0, tzinfo=timezone.utc)
+        rows = [(base + timedelta(days=i), {"Close": 300.0 + i}) for i in range(10)]
+        df = _FakeDF(rows)
+        quotes = quotes_from_dataframe("THYAO.IS", df, provider="yfinance", limit=10)
+        self.assertEqual(len(quotes), 10)
+        self.assertEqual(quotes[0]["price"], "300.00")
+        self.assertEqual(quotes[-1]["price"], "309.00")
+        for q in quotes:
+            QUOTE_VALIDATOR.validate(q)
+
+    def test_bist_stock_quotes_has_multi_point_history(self):
+        quotes_file = ROOT / "Web_scaper" / "bist_stock_quotes.json"
+        self.assertTrue(quotes_file.exists())
+        records = json.loads(quotes_file.read_text(encoding="utf-8"))
+        by_symbol: dict[str, int] = {}
+        for r in records:
+            QUOTE_VALIDATOR.validate(r)
+            by_symbol[r["symbol"]] = by_symbol.get(r["symbol"], 0) + 1
+        self.assertGreater(len(by_symbol), 0)
+        for sym, count in by_symbol.items():
+            self.assertGreaterEqual(count, 5, f"{sym} için grafik çizmeye yetecek fiyat geçmişi yok: {count}")
+
+
+class TestTechnicalAnalyzerCompliance(unittest.TestCase):
+    def test_no_prediction_language_in_template(self):
+        import grafik_yorum
+
+        class _FakeCol:
+            def __init__(self, val):
+                self.iloc = [val]
+
+        test_cases = [
+            {"Close": 321.0, "SMA_50": 288.93, "RSI": 87.58},
+            {"Close": 100.0, "SMA_50": 120.0, "RSI": 22.10},
+            {"Close": 150.0, "SMA_50": 150.0, "RSI": 50.0},
+        ]
+        for row in test_cases:
+            df = {k: _FakeCol(v) for k, v in row.items()}
+            text = TechnicalAnalyzer(df).analyze()
+            self.assertNotIn("AŞIRI ALIM", text)
+            self.assertNotIn("AŞIRI SATIŞ", text)
+            self.assertNotIn("gelebilir", text.lower())
+            self.assertIsNone(grafik_yorum.yasak_bul(text), f"Yasak ifade bulundu: {text}")
 
 
 class TestBackendClient(unittest.TestCase):
@@ -341,6 +480,42 @@ class TestBackendClient(unittest.TestCase):
         self.assertEqual(stats["created"], 1)
         self.assertEqual(stats["duplicate"], 1)
         self.assertEqual(stats["failed"], 0)
+
+    @patch("urllib.request.urlopen")
+    def test_send_news_drops_unknown_symbol_on_422_and_retries(self, mock_urlopen):
+        err_422 = urllib.error.HTTPError(
+            url="http://testbackend:8000/api/v1/internal/news",
+            code=422,
+            msg="Unprocessable Entity",
+            hdrs={},
+            fp=io.BytesIO(json.dumps({"detail": "Kayitli veya aktif olmayan hisse: UNKNOWN1"}).encode("utf-8")),
+        )
+        ok_resp = MagicMock()
+        ok_resp.status = 201
+        ok_resp.read.return_value = json.dumps({"news_id": "kap:9999"}).encode("utf-8")
+        ok_ctx = MagicMock()
+        ok_ctx.__enter__.return_value = ok_resp
+        mock_urlopen.side_effect = [err_422, ok_ctx]
+
+        item = {"news_id": "kap:9999", "symbols": ["THYAO", "UNKNOWN1"]}
+        stats = self.client.send_news_batch([item])
+        self.assertEqual(stats["created"], 1)
+        self.assertEqual(stats["failed"], 0)
+        self.assertEqual(stats["dropped_symbols_count"], 1)
+        self.assertEqual(stats["details"][0]["dropped_symbols"], ["UNKNOWN1"])
+        # Orijinal sözlük bozulmamalı
+        self.assertEqual(item["symbols"], ["THYAO", "UNKNOWN1"])
+
+    @patch("urllib.request.urlopen")
+    def test_send_news_filters_with_active_symbols(self, mock_urlopen):
+        ok_resp = MagicMock(status=201, read=lambda: b'{}')
+        mock_urlopen.return_value.__enter__.return_value = ok_resp
+
+        item = {"news_id": "kap:8888", "symbols": ["THYAO", "ENTRA", "KLRHO"]}
+        stats = self.client.send_news_batch([item], active_symbols={"THYAO", "GARAN"})
+        self.assertEqual(stats["created"], 1)
+        self.assertEqual(stats["dropped_symbols_count"], 2)
+        self.assertEqual(stats["details"][0]["dropped_symbols"], ["ENTRA", "KLRHO"])
 
 
 class TestKutaySamples(unittest.TestCase):

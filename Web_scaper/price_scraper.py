@@ -20,7 +20,6 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
-from bs4 import BeautifulSoup
 
 from backend_client import BackendClient
 from data_validator import DataValidator
@@ -126,6 +125,7 @@ class StockPriceMatcher:
             return self._symbol_slug_cache[clean_sym]
 
         try:
+            from bs4 import BeautifulSoup
             url = "https://finans.mynet.com/borsa/hisseler/"
             req = urllib.request.Request(url, headers=HEADERS)
             with urllib.request.urlopen(req, timeout=10) as r:
@@ -155,6 +155,7 @@ class StockPriceMatcher:
 
         url = f"https://finans.mynet.com/borsa/hisseler/{slug}/"
         try:
+            from bs4 import BeautifulSoup
             req = urllib.request.Request(url, headers=HEADERS)
             with urllib.request.urlopen(req, timeout=8) as resp:
                 soup = BeautifulSoup(resp.read(), "html.parser")
@@ -180,16 +181,74 @@ class StockPriceMatcher:
         try:
             import yfinance as yf
             ticker = yf.Ticker(yf_symbol)
-            hist = ticker.history(period="1d")
+            hist = ticker.history(period="5d")
             if not hist.empty:
                 last_price = hist["Close"].iloc[-1]
                 formatted = format_money(last_price)
-                now_utc = datetime.now(timezone.utc).isoformat()
-                return formatted, now_utc
+                idx_ts = hist.index[-1]
+                dt = idx_ts.to_pydatetime() if hasattr(idx_ts, "to_pydatetime") else datetime.now(timezone.utc)
+                if dt.tzinfo is None:
+                    dt = dt.replace(tzinfo=timezone.utc)
+                else:
+                    dt = dt.astimezone(timezone.utc)
+                return formatted, dt.isoformat()
         except Exception as e:
             logger.warning(f"⚠️ yfinance fiyat çekim hatası [{yf_symbol}]: {e}")
 
         return None, None
+
+    def fetch_price_history_from_yfinance(
+        self,
+        symbol: str,
+        period: str = "3mo",
+        limit: int = 30,
+    ) -> list[dict[str, Any]]:
+        """Grafik çizimi için yfinance üzerinden çok günlük kapanış fiyat geçmişini (Quote v1.0) çeker."""
+        norm_symbol = symbol.upper().strip()
+        if norm_symbol.endswith(".IS"):
+            norm_symbol = norm_symbol[:-3]
+        yf_symbol = f"{norm_symbol}.IS"
+
+        quotes: list[dict[str, Any]] = []
+        try:
+            import yfinance as yf
+            ticker = yf.Ticker(yf_symbol)
+            hist = ticker.history(period=period)
+            if hist.empty or "Close" not in hist.columns:
+                return []
+
+            hist = hist[hist["Close"].notna() & (hist["Close"] > 0)].tail(limit)
+            seen_as_of: set[str] = set()
+            for idx_ts, row in hist.iterrows():
+                try:
+                    formatted = format_money(float(row["Close"]))
+                    dt = idx_ts.to_pydatetime() if hasattr(idx_ts, "to_pydatetime") else datetime.now(timezone.utc)
+                    if dt.tzinfo is None:
+                        dt = dt.replace(tzinfo=timezone.utc)
+                    else:
+                        dt = dt.astimezone(timezone.utc)
+                    as_of_iso = dt.isoformat()
+                    if as_of_iso in seen_as_of:
+                        continue
+                    seen_as_of.add(as_of_iso)
+                    quote_item = {
+                        "schema_version": "1.0",
+                        "symbol": norm_symbol,
+                        "price": formatted,
+                        "currency": "TRY",
+                        "as_of": as_of_iso,
+                        "provider": "YFINANCE",
+                        "is_delayed": True,
+                    }
+                    is_valid, _ = DataValidator.validate_quote_item(quote_item, quarantine_on_failure=False)
+                    if is_valid:
+                        quotes.append(quote_item)
+                except Exception:
+                    continue
+        except Exception as e:
+            logger.warning(f"⚠️ yfinance geçmiş fiyat çekim hatası [{yf_symbol}]: {e}")
+
+        return quotes
 
     def get_stock_quote(self, symbol: str) -> dict[str, Any] | None:
         """Hisse kodu için doğrulanmış ve sözleşmeye uygun Quote nesnesi üretir."""
@@ -270,32 +329,65 @@ def save_quotes(quotes: list[dict]):
 
 def fetch_and_append_quotes(
     symbols: list[str] | None = None,
-    sync_backend: bool = True
+    sync_backend: bool = True,
+    include_history: bool = True,
+    history_days: int = 30,
 ) -> list[dict]:
-    """Hedef hisse sembolleri için fiyatları çeker, yerel arşivi günceller ve backend'e iletir."""
+    """Hedef hisse sembolleri için fiyatları (ve geçmiş seriyi) çeker, yerel arşivi günceller ve backend'e iletir."""
     target_symbols = symbols or DEFAULT_TRACKED_SYMBOLS
     matcher = StockPriceMatcher()
 
     logger.info(f"🔄 [{datetime.now().strftime('%H:%M:%S')}] {len(target_symbols)} hisse için piyasa fiyatları toplanıyor...")
     existing_quotes = load_existing_quotes()
-    new_quotes = []
+    existing_keys = {
+        (q.get("symbol"), q.get("provider"), q.get("as_of"))
+        for q in existing_quotes
+        if isinstance(q, dict)
+    }
+    new_quotes: list[dict] = []
 
     for sym in target_symbols:
+        # 1. Grafik için çok günlük kapanış geçmişi (yfinance)
+        if include_history and history_days > 1:
+            hist_quotes = matcher.fetch_price_history_from_yfinance(sym, period="3mo", limit=history_days)
+            added_hist = 0
+            for hq in hist_quotes:
+                key = (hq["symbol"], hq["provider"], hq["as_of"])
+                if key not in existing_keys:
+                    existing_keys.add(key)
+                    existing_quotes.append(hq)
+                    new_quotes.append(hq)
+                    added_hist += 1
+            if added_hist:
+                logger.info(f"   📊 {sym}: {added_hist} günlük geçmiş fiyat eklendi (son: {hist_quotes[-1]['price']} TRY)")
+
+        # 2. Güncel anlık/son fiyat
         q = matcher.get_stock_quote(sym)
         if q:
-            new_quotes.append(q)
-            existing_quotes.insert(0, q)
+            key = (q["symbol"], q["provider"], q["as_of"])
+            if key not in existing_keys:
+                existing_keys.add(key)
+                existing_quotes.append(q)
+                new_quotes.append(q)
             logger.info(f"   📈 {q['symbol']}: {q['price']} TRY ({q['provider']})")
 
-    # En fazla 500 fiyat kaydı sakla
-    existing_quotes = existing_quotes[:500]
+    # Tarihe göre sırala (eskiden yeniye) ve son 3000 kaydı sakla (21+ hisse x 30+ gün rahatça sığar)
+    existing_quotes.sort(key=lambda item: (item.get("symbol", ""), item.get("as_of", "")))
+    existing_quotes = existing_quotes[-3000:]
     save_quotes(existing_quotes)
 
     if sync_backend and new_quotes:
         client = BackendClient()
+        active_symbols = client.get_active_stocks()
         logger.info(f"📡 {len(new_quotes)} adet fiyat kaydı backend'e aktarılıyor ({client.base_url})...")
-        stats = client.send_quotes_batch(new_quotes)
-        logger.info(f"   Sonuç: {stats['created']} yeni, {stats['duplicate']} tekrar, {stats['failed']} hata.")
+        stats = client.send_quotes_batch(new_quotes, active_symbols=active_symbols)
+        logger.info(
+            f"   Sonuç: {stats['created']} yeni, {stats['duplicate']} tekrar, "
+            f"{stats.get('skipped_unknown', 0)} atlanan, {stats['failed']} hata."
+        )
+        for d in stats.get("details", []):
+            if d.get("status") == "failed":
+                logger.error(f"   ❌ Fiyat hatası [{d.get('symbol')}] HTTP {d.get('code')}: {d.get('error')}")
 
     return new_quotes
 
@@ -322,6 +414,8 @@ def start_loop(
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="BIST Hisse Fiyatı Çekici ve Eşleştirici")
     parser.add_argument("--symbols", type=str, help="Virgülle ayrılmış hisse kodları (Örn: THYAO,GARAN,ASELS)")
+    parser.add_argument("--history-days", type=int, default=30, help="Grafik geçmişi için gün sayısı (varsayılan: 30)")
+    parser.add_argument("--no-history", action="store_true", help="Sadece güncel tek fiyat çek, geçmişi atla")
     parser.add_argument("--bir-kez", "--once", action="store_true", help="Tek bir çekim ve aktarım yapıp sonlandır")
     parser.add_argument("--no-backend", action="store_true", help="Backend aktarımını atla, sadece JSON'a yaz")
     args = parser.parse_args()
@@ -329,6 +423,11 @@ if __name__ == "__main__":
     sym_list = [s.strip().upper() for s in args.symbols.split(",")] if args.symbols else None
 
     if args.bir_kez:
-        fetch_and_append_quotes(symbols=sym_list, sync_backend=not args.no_backend)
+        fetch_and_append_quotes(
+            symbols=sym_list,
+            sync_backend=not args.no_backend,
+            include_history=not args.no_history,
+            history_days=args.history_days,
+        )
     else:
         start_loop(symbols=sym_list, sync_backend=not args.no_backend)

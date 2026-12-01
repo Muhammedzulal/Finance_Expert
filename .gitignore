@@ -1,5 +1,6 @@
 __pycache__/
 *.py[cod]
+.pytest_cache/
 .venv/
 .env
 .env.*
@@ -7,4 +8,5 @@ __pycache__/
 .contract-deps/
 Web_scaper/*_news.json
 Web_scaper/*_disclosures.json
+Web_scaper/quarantine_records.json
 debug*.png

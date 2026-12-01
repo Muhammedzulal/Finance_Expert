@@ -1,6 +1,7 @@
 """Backend istemcisi: News ve Quote verilerini backend internal API uçlarına aktarır.
 
 Uçlar:
+  - GET  /api/v1/stocks          (Aktif BIST sembol listesi)
   - POST /api/v1/internal/news   (Haber aktarımı)
   - POST /api/v1/internal/quotes (Fiyat/Quote aktarımı)
 """
@@ -8,6 +9,7 @@ Uçlar:
 import json
 import logging
 import os
+import re
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -21,6 +23,22 @@ if not logger.handlers:
     logger.setLevel(logging.INFO)
 
 PROJE_KOKU = Path(__file__).resolve().parents[1]
+
+UNKNOWN_SYMBOL_PATTERNS = (
+    re.compile(r"Kay[ıi]tl[ıi]\s+veya\s+aktif\s+olmayan\s+hisse\s*:\s*([A-Z0-9]+)", re.IGNORECASE),
+    re.compile(r"unknown\s+symbol\s*:\s*([A-Z0-9]+)", re.IGNORECASE),
+)
+
+
+def _extract_unknown_symbol(error_message: str | None) -> str | None:
+    """Backend 422 hata mesajından kayıtlı/aktif olmayan hisse sembolünü çıkarır."""
+    if not error_message:
+        return None
+    for pat in UNKNOWN_SYMBOL_PATTERNS:
+        m = pat.search(str(error_message))
+        if m:
+            return m.group(1).strip().upper()
+    return None
 
 
 def _ortam_yukle():
@@ -53,7 +71,7 @@ class BackendClient:
         self,
         base_url: str | None = None,
         api_key: str | None = None,
-        timeout: int = 15
+        timeout: int = 15,
     ):
         self.base_url = (
             base_url
@@ -62,6 +80,25 @@ class BackendClient:
         ).rstrip("/")
         self.api_key = api_key or os.getenv("INTERNAL_API_KEY") or ""
         self.timeout = timeout
+
+    def _get(self, path: str) -> tuple[int, dict[str, Any] | None, str | None]:
+        url = self.base_url + path
+        headers = {"Accept": "application/json"}
+        req = urllib.request.Request(url, headers=headers, method="GET")
+        try:
+            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+                status_code = resp.status
+                body = resp.read().decode("utf-8")
+                res_json = json.loads(body) if body else None
+                return status_code, res_json, None
+        except urllib.error.HTTPError as e:
+            status_code = e.code
+            err_body = e.read().decode("utf-8", "replace")
+            return status_code, None, f"HTTP {status_code}: {err_body}"
+        except urllib.error.URLError as e:
+            return 0, None, f"Bağlantı hatası: {e.reason}"
+        except Exception as e:
+            return 0, None, f"Beklenmeyen hata: {str(e)}"
 
     def _post(self, path: str, payload: dict[str, Any]) -> tuple[int, dict[str, Any] | None, str | None]:
         url = self.base_url + path
@@ -85,7 +122,8 @@ class BackendClient:
             err_msg = err_body
             try:
                 parsed = json.loads(err_body)
-                err_msg = parsed.get("detail", err_body)
+                detail = parsed.get("detail", err_body)
+                err_msg = json.dumps(detail, ensure_ascii=False) if isinstance(detail, (list, dict)) else str(detail)
             except Exception:
                 pass
             return status_code, None, f"HTTP {status_code}: {err_msg}"
@@ -94,7 +132,87 @@ class BackendClient:
         except Exception as e:
             return 0, None, f"Beklenmeyen hata: {str(e)}"
 
-    def send_news(self, news_item: dict[str, Any]) -> tuple[int, str]:
+    def get_active_stocks(self) -> set[str] | None:
+        """Backend'de kayıtlı ve aktif hisse sembollerinin kümesini döner; erişilemezse None."""
+        code, resp, err = self._get("/api/v1/stocks")
+        if code != 200 or not isinstance(resp, dict):
+            logger.warning(f"⚠️ Aktif hisse listesi alınamadı ({err}); gönderim sırasında 422 fallback kullanılacak.")
+            return None
+        stocks = resp.get("stocks")
+        if not isinstance(stocks, list):
+            return None
+        active = {
+            str(s.get("symbol", "")).strip().upper()
+            for s in stocks
+            if isinstance(s, dict) and s.get("symbol") and s.get("is_active", True)
+        }
+        return active
+
+    def _send_news_with_meta(
+        self,
+        news_item: dict[str, Any],
+        active_symbols: set[str] | None = None,
+        drop_unknown_symbols: bool = True,
+    ) -> tuple[int, str, list[str]]:
+        """Haberi gönderir; backend'de olmayan sembolleri ayıklayarak 422 durumunda tekrar dener."""
+        payload = dict(news_item)
+        original_symbols = list(payload.get("symbols") or [])
+        dropped_symbols: list[str] = []
+        news_id = payload.get("news_id")
+
+        if active_symbols is not None and drop_unknown_symbols and original_symbols:
+            kept = []
+            for sym in original_symbols:
+                if sym in active_symbols:
+                    kept.append(sym)
+                else:
+                    dropped_symbols.append(sym)
+            if dropped_symbols:
+                payload["symbols"] = kept
+                logger.warning(
+                    f"⚠️ [{news_id}] Backend'de kayıtlı olmayan semboller atıldı: "
+                    f"{', '.join(dropped_symbols)} (kalan: {kept})"
+                )
+
+        max_attempts = len(payload.get("symbols") or []) + 1
+        last_code = 0
+        last_err: str | None = None
+
+        for _ in range(max_attempts):
+            code, resp, err = self._post("/api/v1/internal/news", payload)
+            last_code, last_err = code, err
+
+            if code == 201:
+                suffix = f" (atılan bilinmeyen semboller: {', '.join(dropped_symbols)})" if dropped_symbols else ""
+                return 201, f"Yeni haber kaydedildi: {news_id}{suffix}", dropped_symbols
+            if code == 200:
+                suffix = f" (atılan bilinmeyen semboller: {', '.join(dropped_symbols)})" if dropped_symbols else ""
+                return 200, f"Haber zaten kayıtlı (tekrar): {news_id}{suffix}", dropped_symbols
+
+            if code == 422 and drop_unknown_symbols and payload.get("symbols"):
+                unknown_sym = _extract_unknown_symbol(err)
+                current_syms = list(payload.get("symbols") or [])
+                if unknown_sym and unknown_sym in current_syms:
+                    current_syms.remove(unknown_sym)
+                    payload["symbols"] = current_syms
+                    dropped_symbols.append(unknown_sym)
+                    logger.warning(
+                        f"⚠️ [{news_id}] {err} -> '{unknown_sym}' sembolü atılarak tekrar gönderiliyor."
+                    )
+                    continue
+
+            logger.error(f"❌ Haber gönderim hatası [{news_id}]: {err or f'HTTP {code}'}")
+            return code, err or f"HTTP {code}", dropped_symbols
+
+        logger.error(f"❌ Haber gönderim hatası [{news_id}]: {last_err or f'HTTP {last_code}'}")
+        return last_code, last_err or f"HTTP {last_code}", dropped_symbols
+
+    def send_news(
+        self,
+        news_item: dict[str, Any],
+        active_symbols: set[str] | None = None,
+        drop_unknown_symbols: bool = True,
+    ) -> tuple[int, str]:
         """Haber kaydını POST /api/v1/internal/news ile aktarır.
 
         Döndürür: (status_code, mesaj)
@@ -102,13 +220,12 @@ class BackendClient:
           - 200: Haber zaten mevcut (tekrarlı gönderim önlendi).
           - Diğer: Hata kodu ve hata mesajı.
         """
-        code, resp, err = self._post("/api/v1/internal/news", news_item)
-        if code == 201:
-            return 201, f"Yeni haber kaydedildi: {news_item.get('news_id')}"
-        elif code == 200:
-            return 200, f"Haber zaten kayıtlı (tekrar): {news_item.get('news_id')}"
-        else:
-            return code, err or f"HTTP {code}"
+        code, msg, _ = self._send_news_with_meta(
+            news_item,
+            active_symbols=active_symbols,
+            drop_unknown_symbols=drop_unknown_symbols,
+        )
+        return code, msg
 
     def send_quote(self, quote_item: dict[str, Any]) -> tuple[int, str]:
         """Fiyat/Quote kaydını POST /api/v1/internal/quotes ile aktarır.
@@ -126,31 +243,75 @@ class BackendClient:
         elif code == 200:
             return 200, f"Fiyat zaten mevcut ({sym}: {pr} TRY)"
         else:
+            logger.error(f"❌ Fiyat gönderim hatası [{sym}]: {err or f'HTTP {code}'}")
             return code, err or f"HTTP {code}"
 
-    def send_news_batch(self, news_items: list[dict[str, Any]]) -> dict[str, Any]:
+    def send_news_batch(
+        self,
+        news_items: list[dict[str, Any]],
+        active_symbols: set[str] | None = None,
+        drop_unknown_symbols: bool = True,
+    ) -> dict[str, Any]:
         """Haber listesini topluca aktarır ve istatistik döner."""
-        stats = {"total": len(news_items), "created": 0, "duplicate": 0, "failed": 0, "details": []}
+        stats: dict[str, Any] = {
+            "total": len(news_items),
+            "created": 0,
+            "duplicate": 0,
+            "failed": 0,
+            "dropped_symbols_count": 0,
+            "details": [],
+        }
         for item in news_items:
-            code, msg = self.send_news(item)
+            code, msg, dropped = self._send_news_with_meta(
+                item,
+                active_symbols=active_symbols,
+                drop_unknown_symbols=drop_unknown_symbols,
+            )
             news_id = item.get("news_id")
+            if dropped:
+                stats["dropped_symbols_count"] += len(dropped)
+            detail_entry: dict[str, Any] = {"news_id": news_id, "code": code}
+            if dropped:
+                detail_entry["dropped_symbols"] = dropped
             if code == 201:
                 stats["created"] += 1
-                stats["details"].append({"news_id": news_id, "status": "created", "code": code})
+                detail_entry["status"] = "created"
             elif code == 200:
                 stats["duplicate"] += 1
-                stats["details"].append({"news_id": news_id, "status": "duplicate", "code": code})
+                detail_entry["status"] = "duplicate"
             else:
                 stats["failed"] += 1
-                stats["details"].append({"news_id": news_id, "status": "failed", "code": code, "error": msg})
+                detail_entry["status"] = "failed"
+                detail_entry["error"] = msg
+            stats["details"].append(detail_entry)
         return stats
 
-    def send_quotes_batch(self, quote_items: list[dict[str, Any]]) -> dict[str, Any]:
+    def send_quotes_batch(
+        self,
+        quote_items: list[dict[str, Any]],
+        active_symbols: set[str] | None = None,
+    ) -> dict[str, Any]:
         """Fiyat listesini topluca aktarır ve istatistik döner."""
-        stats = {"total": len(quote_items), "created": 0, "duplicate": 0, "failed": 0, "details": []}
+        stats: dict[str, Any] = {
+            "total": len(quote_items),
+            "created": 0,
+            "duplicate": 0,
+            "failed": 0,
+            "skipped_unknown": 0,
+            "details": [],
+        }
         for item in quote_items:
-            code, msg = self.send_quote(item)
             sym = item.get("symbol")
+            if active_symbols is not None and sym not in active_symbols:
+                stats["skipped_unknown"] += 1
+                stats["details"].append({
+                    "symbol": sym,
+                    "status": "skipped_unknown",
+                    "code": 0,
+                    "error": f"Backend'de kayıtlı veya aktif olmayan hisse: {sym}",
+                })
+                continue
+            code, msg = self.send_quote(item)
             if code == 201:
                 stats["created"] += 1
                 stats["details"].append({"symbol": sym, "status": "created", "code": code})

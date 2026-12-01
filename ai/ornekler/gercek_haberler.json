@@ -1,6 +1,455 @@
 [
   {
     "schema_version": "1.0",
+    "news_id": "bloomberg_ht:50d73975a0dca14cf581da0f95acc4e13ec4a4ebb5d703c112aedb0d0ed8ab6f",
+    "source": "BLOOMBERG_HT",
+    "source_id": null,
+    "title": "UBP'den Türkiye ekonomisine ilişkin değerlendirme",
+    "summary": "İsviçre merkezli Union Bancaire Privee (UBP) Başekonomisti Patrice Gautry, Türkiye ekonomisinin bu yıl yaklaşık yüzde 2,8 ile ılımlı bir büyüme kaydetmesi, 2027'de ise toparlanarak yaklaşık yüzde 3,5 büyümesinin beklendiğini belirterek, \"İç talep, enerji maliyetleri ve sanayi sektöründeki ekonomik döngüye ilişkin belirsizlikler nedeniyle baskı altında kalıyor\" dedi.",
+    "url": "https://www.bloomberght.com/ubp-den-turkiye-ekonomisine-iliskin-degerlendirme-3796008",
+    "published_at": "2026-11-29T08:35:56+00:00",
+    "fetched_at": "2026-11-30T15:13:16+00:00",
+    "symbols": [],
+    "matched_keywords": [
+      "büyüme"
+    ],
+    "disclosure_type": null
+  },
+  {
+    "schema_version": "1.0",
+    "news_id": "bloomberg_ht:d9c968130a235152ae5cfc822f29177ac258c9ff76516e78f9fc9a7b77faed90",
+    "source": "BLOOMBERG_HT",
+    "source_id": null,
+    "title": "TCMB Başkanı Karahan'dan Türk lirası talebine destek vurgusu",
+    "summary": "Türkiye Cumhuriyet Merkez Bankası (TCMB) Başkanı Fatih Karahan, rezerv görünümünde kendileri için en önemli olan unsurun aslında yurt içi yerleşiklerin, özellikle de hane halkının Türk lirası talebi olduğunu belirterek, \"Bu konudaki son veriler Türk lirası talebinin istikrarlı ve güçlü bir şekilde devam ettiğini bize gösteriyor. Küresel oynaklığın Türk lirası talebini etkilememesi adına biz geçen hafta içinde proaktif bir şekilde Türk lirası talebini destekleyici adımları attık\" dedi.",
+    "url": "https://www.bloomberght.com/tcmb-baskani-karahan-dan-turk-lirasi-talebine-destek-vurgusu-3796010",
+    "published_at": "2026-11-29T10:12:21+00:00",
+    "fetched_at": "2026-11-30T15:13:16+00:00",
+    "symbols": [],
+    "matched_keywords": [
+      "rezerv"
+    ],
+    "disclosure_type": null
+  },
+  {
+    "schema_version": "1.0",
+    "news_id": "bloomberg_ht:7ca3ac0cc623a6bc12a7e2c0b11a2ccfd84eec75db53ae4ebd1dedb22ce8e49f",
+    "source": "BLOOMBERG_HT",
+    "source_id": null,
+    "title": "Maliye'den vergi alacaklarının taksitlendirilmesi için faiz indirimi",
+    "summary": "Hazine ve Maliye Bakanlığı, vergi dairelerine olan borçların taksitlendirilmesi için yeni bir adım atarken yapılandırmada tecil faiz oranı yıllık yüzde 29'dan yüzde 18'e düşürülüyor ve 72 aya kadar taksit imkanı sağlanıyor.",
+    "url": "https://www.bloomberght.com/maliye-den-vergi-alacaklarinin-taksitlendirilmesi-icin-faiz-indirimi-3796011",
+    "published_at": "2026-11-29T11:19:46+00:00",
+    "fetched_at": "2026-11-30T15:13:16+00:00",
+    "symbols": [],
+    "matched_keywords": [
+      "faiz indirimi"
+    ],
+    "disclosure_type": null
+  },
+  {
+    "schema_version": "1.0",
+    "news_id": "bloomberg_ht:6afa5fac4988b6bf8a8959850fd33d5c91c3aae0cea18a4cafda3232679f3db6",
+    "source": "BLOOMBERG_HT",
+    "source_id": null,
+    "title": "TCMB'den \"Türkiye'de Makroekonomik Görünüm ve Para Politikası\" sunumu",
+    "summary": "Türkiye Cumhuriyet Merkez Bankası (TCMB) Başkanı Fatih Karahan tarafından gerçekleştirilen sunumda, yurt içi yerleşiklerin Türk lirası tercihinin güçlü seyretmeye devam ettiği belirtilerek, TCMB'nin altın rezervlerinin oynak sermaye hareketlerine karşı ek koruma sağladığı ifade edildi.",
+    "url": "https://www.bloomberght.com/tcmb-nin-turkiye-de-makroekonomik-gorunum-ve-para-politikasi-sunumu-paylasildi-3796012",
+    "published_at": "2026-11-29T13:12:56+00:00",
+    "fetched_at": "2026-11-30T15:13:16+00:00",
+    "symbols": [],
+    "matched_keywords": [
+      "para politikası",
+      "rezerv"
+    ],
+    "disclosure_type": null
+  },
+  {
+    "schema_version": "1.0",
+    "news_id": "bloomberg_ht:01a414d1dfb66829a8c1e720e18e449a51fe13630af4315da1ee21a14da3cc20",
+    "source": "BLOOMBERG_HT",
+    "source_id": null,
+    "title": "Güney Kore'nin trilyon dolarlık ihracat başarısı ve bize öğrettikleri",
+    "summary": "Dünyada yapay zekânın istihdamı, şirketleri ve iş modellerini nasıl değiştireceği tartışılırken, Güney Kore bu teknolojik dönüşümü milyarlarca dolarlık ihracat gelirine dönüştürüyor. Üstelik bu dönüşümün merkezinde bir sohbet robotu değil, yapay zekânın çalışmasını sağlayan birkaç santimetrekare büyüklüğündeki çipler var. 27 Kasım'da Reuters tarafından yayımlanan ekonomist anketine göre Güney Kore'nin kasım ayı ihracatının geçen yılın aynı dönemine kıyasla yüzde 96,8 artması bekleniyor. Beklentinin gerçekleşmesi hâlinde ülke, Ocak 1974'ten bu yana yıllık bazda en güçlü ihracat artışını kaydetmiş olacak. Açıklanan öncü veriler ise daha da...",
+    "url": "https://www.bloomberght.com/yorum/dr-ali-cinar/3796054-guney-kore-nin-trilyon-dolarlik-ihracat-basarisi-ve-bize-ogrettikleri",
+    "published_at": "2026-11-30T07:34:59+00:00",
+    "fetched_at": "2026-11-30T15:13:16+00:00",
+    "symbols": [],
+    "matched_keywords": [
+      "istihdam",
+      "ihracat"
+    ],
+    "disclosure_type": null
+  },
+  {
+    "schema_version": "1.0",
+    "news_id": "bloomberg_ht:82ef5408ed419e37d41196f7090abce18225cfadf612334624a8cc95122db9d7",
+    "source": "BLOOMBERG_HT",
+    "source_id": null,
+    "title": "Vergi borç yapılandırmasında hedef: 600 Milyar TL",
+    "summary": "Geçen haftalarda yüzde 29 olarak belirlenen tecil faizi üzerinden 11 puan indirim yapılmak suretiyle yapılandırma başvurusunda bulunulan borçlar yüzde 18 yıllık tecil faiz oranı üzerinden 72 aya kadar taksitlendirilebilecek.",
+    "url": "https://www.bloomberght.com/yorum/caner-samanci/3796057-vergi-borc-yapilandirmasinda-hedef-600-milyar-tl",
+    "published_at": "2026-11-30T08:38:14+00:00",
+    "fetched_at": "2026-11-30T15:13:16+00:00",
+    "symbols": [],
+    "matched_keywords": [
+      "borç yapılandırması"
+    ],
+    "disclosure_type": null
+  },
+  {
+    "schema_version": "1.0",
+    "news_id": "bloomberg_ht:a07ff6afde3eec4dcb04154b0457d107e326fb918b5ed1c7dee8958294f6d264",
+    "source": "BLOOMBERG_HT",
+    "source_id": null,
+    "title": "Çin'de resmi imalat göstergesinden negatif sinyaller",
+    "summary": "Çin'in imalat sanayii faaliyetleri, fiyatların yeniden aşağı yönlü baskı altına girmesiyle birlikte üst üste ikinci ayda da daralma sinyali vererek ekonomideki genel yavaşlamanın kökleştiğine yönelik işaretlerin artmasına neden oldu.",
+    "url": "https://www.bloomberght.com/cin-de-resmi-imalat-gostergesinden-negatif-sinyaller-3796017",
+    "published_at": "2026-11-30T05:03:02+00:00",
+    "fetched_at": "2026-11-30T15:13:16+00:00",
+    "symbols": [],
+    "matched_keywords": [
+      "daralma"
+    ],
+    "disclosure_type": null
+  },
+  {
+    "schema_version": "1.0",
+    "news_id": "bloomberg_ht:a53ee307b60dc19f8ab4718155d5e2ee799a14f4d223d1d0538c5a402bc58266",
+    "source": "BLOOMBERG_HT",
+    "source_id": null,
+    "title": "Güncel altın fiyatları: 30 Kasım 2026 Pazartesi gram ve çeyrek altın ne kadar oldu?",
+    "summary": "Gram altın 5.975,98 liradan, çeyrek altın 9.770,73 liradan satılıyor. Altının ons fiyatı ise 3,657 dolardan işlem görüyor. Güncel gram altın ve çeyrek altın fiyatları ile diğer altın fiyatlarındaki anlık gelişmeler ve diğer tüm merak edilenler bu sayfada....",
+    "url": "https://www.bloomberght.com/guncel-altin-fiyatlari-30-kasim-2026-pazartesi-gram-ve-ceyrek-altin-ne-kadar-oldu-pkh1-3796030",
+    "published_at": "2026-11-30T07:00:01+00:00",
+    "fetched_at": "2026-11-30T15:13:16+00:00",
+    "symbols": [],
+    "matched_keywords": [
+      "gram altın",
+      "çeyrek altın"
+    ],
+    "disclosure_type": null
+  },
+  {
+    "schema_version": "1.0",
+    "news_id": "bloomberg_ht:1dddbc04274ceb3d43981a0d9e27bf4a4cbbf4d93110c9dd9bd52edd0ef9d238",
+    "source": "BLOOMBERG_HT",
+    "source_id": null,
+    "title": "Petrolde arz fazlası fiyatları baskılıyor",
+    "summary": "Petrol fiyatları, Orta Doğu'dan yapılan ihracattaki süregelen toparlanmanın küresel bir arz fazlası ihtimalini gündeme getirmesiyle Haziran ayından bu yana ilk aylık düşüşünü kaydetmeye yöneldi.",
+    "url": "https://www.bloomberght.com/petrolde-arz-fazlasi-fiyatlari-baskiliyor-3796018",
+    "published_at": "2026-11-30T05:28:50+00:00",
+    "fetched_at": "2026-11-30T15:13:16+00:00",
+    "symbols": [],
+    "matched_keywords": [
+      "ihracat"
+    ],
+    "disclosure_type": null
+  },
+  {
+    "schema_version": "1.0",
+    "news_id": "bloomberg_ht:69443f31c191dbdcf8ed331d0777d58b911f707317d81258ca8df39f8fe7d935",
+    "source": "BLOOMBERG_HT",
+    "source_id": null,
+    "title": "Küresel piyasalarda toparlanma çabası",
+    "summary": "Haftalardır yapay zeka yatırımlarının getirisine ilişkin endişelerle satış gören teknoloji hisselerine yatırımcıların yeniden yönelmesiyle risk iştahı toparlandı.",
+    "url": "https://www.bloomberght.com/kuresel-piyasalarda-toparlanma-cabasi-3796020",
+    "published_at": "2026-11-30T05:47:17+00:00",
+    "fetched_at": "2026-11-30T15:13:16+00:00",
+    "symbols": [],
+    "matched_keywords": [
+      "küresel piyasalar",
+      "risk iştahı"
+    ],
+    "disclosure_type": null
+  },
+  {
+    "schema_version": "1.0",
+    "news_id": "bloomberg_ht:32d5908256482cfc78bdfbbd77c5254a7876dcfe054bc4d99e0e67a50211c598",
+    "source": "BLOOMBERG_HT",
+    "source_id": null,
+    "title": "Manşet işsizlik geriledi, geniş tanımlı işsizlik arttı",
+    "summary": "Türkiye'de Ekim'de işsizlik oranı 0,1 puan azalarak yüzde 8,3'e, genç işsizlik oranı 0,5 puan düşerek yüzde 14,4'e geriledi.",
+    "url": "https://www.bloomberght.com/issizlik-ekim-3796028",
+    "published_at": "2026-11-30T06:53:42+00:00",
+    "fetched_at": "2026-11-30T15:13:16+00:00",
+    "symbols": [],
+    "matched_keywords": [
+      "işsizlik"
+    ],
+    "disclosure_type": null
+  },
+  {
+    "schema_version": "1.0",
+    "news_id": "bloomberg_ht:bd0a45c8f37535cf9d6005eb5447491da365658a17262e12e7cda66685d71ecf",
+    "source": "BLOOMBERG_HT",
+    "source_id": null,
+    "title": "İran'dan veri merkezlerine saldırı uyarısı",
+    "summary": "İran Ulusal Güvenlik Yüksek Konseyi Genel Sekreteri Muhsin Rızai, ABD'nin ülkesine yönelik saldırıları yeniden başlatması halinde Tahran'ın ABD şirketlerine ait veri merkezlerini hedef alacağı uyarısında bulunarak, Washington yönetimine \"yüzyılın en büyük ekonomik krizini\" yaşatacaklarını söyledi.",
+    "url": "https://www.bloomberght.com/iran-dan-veri-merkezlerine-saldiri-uyarisi-3796033",
+    "published_at": "2026-11-30T07:01:04+00:00",
+    "fetched_at": "2026-11-30T15:13:16+00:00",
+    "symbols": [],
+    "matched_keywords": [
+      "ekonomik kriz"
+    ],
+    "disclosure_type": null
+  },
+  {
+    "schema_version": "1.0",
+    "news_id": "bloomberg_ht:d4c0077e9b0837a2b20b17cd14f416b5e748ec88428c74455a9846aece9481aa",
+    "source": "BLOOMBERG_HT",
+    "source_id": null,
+    "title": "Dış ticaret açığı Ekim'de geriledi",
+    "summary": "Ekim ayında dış ticaret açığı bir önceki yılın aynı ayına göre yüzde 11,3 azalarak 6,7 milyar dolara geriledi.",
+    "url": "https://www.bloomberght.com/dis-ticaret-acigi-ekim-de-geriledi-3796042",
+    "published_at": "2026-11-30T07:04:24+00:00",
+    "fetched_at": "2026-11-30T15:13:16+00:00",
+    "symbols": [],
+    "matched_keywords": [
+      "dış ticaret açığı"
+    ],
+    "disclosure_type": null
+  },
+  {
+    "schema_version": "1.0",
+    "news_id": "bloomberg_ht:a4a49623f9e654fda85c82e84714d62b45c22dc941ee43cca8fde29f124d6871",
+    "source": "BLOOMBERG_HT",
+    "source_id": null,
+    "title": "Hizmet üretici fiyatlarında yıllık artış 2026 zirvesinde",
+    "summary": "Hizmet Üretici Fiyat Endeksi (H-ÜFE), Ekim'de aylık bazda yüzde 1,07, yıllık bazda yüzde 34,40 arttı.",
+    "url": "https://www.bloomberght.com/hizmet-uretici-fiyatlarinda-yillik-artis-2026-zirvesinde-3796046",
+    "published_at": "2026-11-30T07:09:32+00:00",
+    "fetched_at": "2026-11-30T15:13:16+00:00",
+    "symbols": [],
+    "matched_keywords": [
+      "üretici fiyat endeksi",
+      "endeks"
+    ],
+    "disclosure_type": null
+  },
+  {
+    "schema_version": "1.0",
+    "news_id": "bloomberg_ht:627b260f518e0f5a0a3e5e917e34131e4ca4218b07e97605518fcf4294eb2c28",
+    "source": "BLOOMBERG_HT",
+    "source_id": null,
+    "title": "Altın, risk iştahının toparlanmasıyla istikrar kazandı",
+    "summary": "Altın, faiz kararlarını şekillendirecek ABD istihdam verileri öncesinde risk iştahındaki canlanmanın likidite baskılarını hafifletmesiyle istikrar kazandı.",
+    "url": "https://www.bloomberght.com/altin-risk-istahinin-toparlanmasiyla-istikrar-kazandi-3796055",
+    "published_at": "2026-11-30T07:42:35+00:00",
+    "fetched_at": "2026-11-30T15:13:16+00:00",
+    "symbols": [],
+    "matched_keywords": [
+      "istihdam",
+      "likidite",
+      "risk iştahı"
+    ],
+    "disclosure_type": null
+  },
+  {
+    "schema_version": "1.0",
+    "news_id": "bloomberg_ht:dd03edc16b8db56cdfaaf7ed33c196af8a4e092593f134e55c8c5f581c050998",
+    "source": "BLOOMBERG_HT",
+    "source_id": null,
+    "title": "Kimyada 250 milyon euroluk ihracat risk altında",
+    "summary": "Avrupa Komisyonu'nun 23 Kasım'da kompozit girdilerine yönelik başlattığı önlem soruşturması, Türk kimya sektöründe endişe yarattı.",
+    "url": "https://www.bloomberght.com/kimyada-250-milyon-euroluk-ihracat-risk-altinda-3796056",
+    "published_at": "2026-11-30T08:00:09+00:00",
+    "fetched_at": "2026-11-30T15:13:16+00:00",
+    "symbols": [],
+    "matched_keywords": [
+      "ihracat"
+    ],
+    "disclosure_type": null
+  },
+  {
+    "schema_version": "1.0",
+    "news_id": "bloomberg_ht:f7af4c65b61a6b16ec2746f90ae2dd3644ec99cedf445d5db9e39aea8c67885a",
+    "source": "BLOOMBERG_HT",
+    "source_id": null,
+    "title": "Bakan Şimşek Londra'da MSCI yetkilileriyle bir araya gelecek",
+    "summary": "Hazine ve Maliye Bakanı Mehmet Şimşek, Londra'da bugün başlayacak temasları kapsamında uluslararası yatırımcılar ve küresel endeks sağlayıcısı MSCI yetkilileriyle görüşecek.",
+    "url": "https://www.bloomberght.com/bakan-simsek-londra-da-msci-yetkilileriyle-bir-araya-gelecek-3796058",
+    "published_at": "2026-11-30T09:05:20+00:00",
+    "fetched_at": "2026-11-30T15:13:16+00:00",
+    "symbols": [],
+    "matched_keywords": [
+      "endeks"
+    ],
+    "disclosure_type": null
+  },
+  {
+    "schema_version": "1.0",
+    "news_id": "bloomberg_ht:de32f8dc223801361bd76909465a888463b274c0790f658864bfb7d8cb74c10f",
+    "source": "BLOOMBERG_HT",
+    "source_id": null,
+    "title": "Almanya'da ithalat fiyatları 4 yılın zirvesinde",
+    "summary": "Almanya'da ithalat fiyat endeksi, Orta Doğu'daki çatışmaların tetiklediği enerji maliyetlerindeki sert tırmanışın etkisiyle Ekim'de yıllık bazda yüzde 12,2 artarak Kasım 2022'den bu yana en yüksek seviyesine ulaştı.",
+    "url": "https://www.bloomberght.com/almanyada-ithalat-fiyatlari-4-yilin-zirvesinde-3796060",
+    "published_at": "2026-11-30T09:29:17+00:00",
+    "fetched_at": "2026-11-30T15:13:16+00:00",
+    "symbols": [],
+    "matched_keywords": [
+      "ithalat",
+      "endeks"
+    ],
+    "disclosure_type": null
+  },
+  {
+    "schema_version": "1.0",
+    "news_id": "bloomberg_ht:88eef8158352275275565832798c91fed4fee6d8a8f462f8c53379c6422a793f",
+    "source": "BLOOMBERG_HT",
+    "source_id": null,
+    "title": "\"Tüketici ürünlerinde büyüme fırsatı niş pazarlarda\"",
+    "summary": "EY'nin Oxford Economics işbirliğiyle hazırladığı \"Tüketici Ürünleri Sektör Dinamikleri Raporu\", büyüme fırsatlarının giderek daha küçük, hızlı gelişen ve farklılaşan talep segmentlerinde ortaya çıktığını gösterdi.",
+    "url": "https://www.bloomberght.com/tuketici-urunlerinde-buyume-firsati-nis-pazarlarda-3796061",
+    "published_at": "2026-11-30T09:31:42+00:00",
+    "fetched_at": "2026-11-30T15:13:16+00:00",
+    "symbols": [],
+    "matched_keywords": [
+      "büyüme"
+    ],
+    "disclosure_type": null
+  },
+  {
+    "schema_version": "1.0",
+    "news_id": "bloomberg_ht:883a17321c1ea37347aca9c084d8331b2d3e52208c3e4e80fa080ba178db976d",
+    "source": "BLOOMBERG_HT",
+    "source_id": null,
+    "title": "Akbank Genel Müdürü Gür: Fonlama maliyetleri net faiz marjı ve kârlılık baskısı yarattı",
+    "summary": "Akbank Genel Müdürü Kaan Gür, küresel gelişmeler ve sıkı finansal koşulların, 2026 yılında bankacılık sektörünün faaliyet ortamını zorlaştırdığını belirterek, \"Yükselen fonlama maliyetleri net faiz marjları ve karlılık üzerinde baskı yaratırken, ekonomik aktivitedeki yavaşlamanın aktif kalitesine yansımaları da daha belirgin hale geldi\" dedi.",
+    "url": "https://www.bloomberght.com/akbank-genel-muduru-gur-fonlama-maliyetleri-net-faiz-marji-ve-krlilik-baskisi-yaratti-3796071",
+    "published_at": "2026-11-30T11:21:57+00:00",
+    "fetched_at": "2026-11-30T15:13:16+00:00",
+    "symbols": [
+      "AKBNK"
+    ],
+    "matched_keywords": [
+      "kârlılık",
+      "bankacılık sektörü",
+      "net faiz marjı"
+    ],
+    "disclosure_type": null
+  },
+  {
+    "schema_version": "1.0",
+    "news_id": "bloomberg_ht:876f86bfc2149cc027ff3e9aab48e64bed583af4f39120c77c9f2958e16b24ad",
+    "source": "BLOOMBERG_HT",
+    "source_id": null,
+    "title": "Bankacılık sektörünün net kârı Ekim'de 77,5 milyar lira oldu",
+    "summary": "BDDK verilerine göre bankacılık sektörünün net kârı Ekim'de 77,5 milyar lira oldu.",
+    "url": "https://www.bloomberght.com/bankacilik-sektorunun-net-kri-ekim-de-77-5-milyar-lira-oldu-3796075",
+    "published_at": "2026-11-30T11:48:30+00:00",
+    "fetched_at": "2026-11-30T15:13:16+00:00",
+    "symbols": [],
+    "matched_keywords": [
+      "net kâr",
+      "bankacılık sektörü"
+    ],
+    "disclosure_type": null
+  },
+  {
+    "schema_version": "1.0",
+    "news_id": "bloomberg_ht:d81dee7e68c68e685d08c6593496951163dccd1389e173d8fce5243c7dcc9367",
+    "source": "BLOOMBERG_HT",
+    "source_id": null,
+    "title": "Bakırda 15 yılın en kötü aylık performansı",
+    "summary": "Bakır fiyatları, Eylül 2011'den bu yana en büyük aylık düşüşe ilerliyor.",
+    "url": "https://www.bloomberght.com/bakirda-15-yilin-en-kotu-aylik-performansi-3796076",
+    "published_at": "2026-11-30T11:59:33+00:00",
+    "fetched_at": "2026-11-30T15:13:16+00:00",
+    "symbols": [],
+    "matched_keywords": [
+      "bakır"
+    ],
+    "disclosure_type": null
+  },
+  {
+    "schema_version": "1.0",
+    "news_id": "bloomberg_ht:778d83be7d414b983431fa59e64dfb48881bf20addd7e3c2b5991f41f10bd2a2",
+    "source": "BLOOMBERG_HT",
+    "source_id": null,
+    "title": "Almanya'da enflasyon yavaşlasa da hedefin üzerinde kaldı",
+    "summary": "Almanya'da enflasyon Kasım ayında yavaşlasa da Avrupa Merkez Bankası'nın yüzde 2'lik hedefinin oldukça üzerinde kalmaya devam etti; bu durum, bu ay bir faiz artışına daha gidilmesi yönündeki görüşü destekliyor.",
+    "url": "https://www.bloomberght.com/almanyada-enflasyon-yavaslasa-da-hedefin-uzerinde-kaldi-3796080",
+    "published_at": "2026-11-30T13:10:53+00:00",
+    "fetched_at": "2026-11-30T15:13:16+00:00",
+    "symbols": [],
+    "matched_keywords": [
+      "faiz artışı"
+    ],
+    "disclosure_type": null
+  },
+  {
+    "schema_version": "1.0",
+    "news_id": "bloomberg_ht:1e89b5f6f233feba164c0003c2fb8fbb969cf396a5ca4434cc21d1c85f22647c",
+    "source": "BLOOMBERG_HT",
+    "source_id": null,
+    "title": "Hazine 1,46 trilyon liralık iç borçlanmaya gidecek",
+    "summary": "Hazine, Aralık 2026–Şubat 2027 döneminde 1 trilyon 543,5 milyar TL'lik iç borç servisine karşılık 1 trilyon 459,2 milyar TL'lik iç borçlanma programladı.",
+    "url": "https://www.bloomberght.com/hazine-1-46-trilyon-liralik-ic-borclanmaya-gidecek-3796100",
+    "published_at": "2026-11-30T14:07:53+00:00",
+    "fetched_at": "2026-11-30T15:13:16+00:00",
+    "symbols": [],
+    "matched_keywords": [
+      "iç borç"
+    ],
+    "disclosure_type": null
+  },
+  {
+    "schema_version": "1.0",
+    "news_id": "bloomberg_ht:26f2eccd5634e69d862b1156094eb13e4ff71c8f44002fbd95dbc8ede28f86e0",
+    "source": "BLOOMBERG_HT",
+    "source_id": null,
+    "title": "THY Genel Müdürü Olmuştur'dan Bloomberg HT'ye özel açıklamalar",
+    "summary": "Türk Hava Yolları (THY) Genel Müdürü Ahmet Olmuştur, Bloomberg HT ekranlarında yayınlanan Finans Merkezi programında şirketin operasyonel performansını, yakıt maliyeti yönetimi stratejilerini, rekor kıran bilançosunu ve gelecek 10 yıllık küresel hedeflerini açıkladı.",
+    "url": "https://www.bloomberght.com/thy-genel-muduru-olmustur-dan-bloomberg-ht-ye-ozel-aciklamalar-3796101",
+    "published_at": "2026-11-30T14:09:38+00:00",
+    "fetched_at": "2026-11-30T15:13:16+00:00",
+    "symbols": [
+      "THYAO"
+    ],
+    "matched_keywords": [
+      "bilanço"
+    ],
+    "disclosure_type": null
+  },
+  {
+    "schema_version": "1.0",
+    "news_id": "bloomberg_ht:25511b062f9401c4ec407e22a595dd2060ade46614d91a5aa33257bd1f347860",
+    "source": "BLOOMBERG_HT",
+    "source_id": null,
+    "title": "Nvidia, ulusal güvenlik ve ihracat kontrol programını genişletiyor",
+    "summary": "Nvidia, teknolojisinin dünya çapında nasıl satıldığı, kullanıldığı ve erişildiğine ilişkin denetimi güçlendirmek amacıyla ulusal güvenlik ve ihracat kontrolü uyum programlarını genişletiyor.",
+    "url": "https://www.bloomberght.com/nvidia-ulusal-guvenlik-ve-ihracat-kontrol-programini-genisletiyor-3796102",
+    "published_at": "2026-11-30T14:13:47+00:00",
+    "fetched_at": "2026-11-30T15:13:16+00:00",
+    "symbols": [],
+    "matched_keywords": [
+      "ihracat"
+    ],
+    "disclosure_type": null
+  },
+  {
+    "schema_version": "1.0",
+    "news_id": "bloomberg_ht:3867e31c78e6c69cfd2a5e6a6d3a063fe185793a2eab83c420cd2548fe0a1b92",
+    "source": "BLOOMBERG_HT",
+    "source_id": null,
+    "title": "Emlak Konut GYO: Faiz indirimi sinyallerini net şekilde görüyoruz",
+    "summary": "Emlak Konut GYO Genel Müdürü Yasir Yılmaz, Bloomberg HT'ye yaptığı açıklamada, görüşmelerde ve toplantılarda faiz indirimine yönelik sinyalleri net şekilde gördüklerini belirtti.",
+    "url": "https://www.bloomberght.com/emlak-konut-gyo-faiz-indirimi-sinyallerini-net-sekilde-goruyoruz-3796104",
+    "published_at": "2026-11-30T14:32:05+00:00",
+    "fetched_at": "2026-11-30T15:13:16+00:00",
+    "symbols": [
+      "EKGYO"
+    ],
+    "matched_keywords": [
+      "faiz indirimi"
+    ],
+    "disclosure_type": null
+  },
+  {
+    "schema_version": "1.0",
     "news_id": "bloomberg_ht:84d973beda70297fa18da4e05ac47b95189f897985877cec674aee17a3c30de8",
     "source": "BLOOMBERG_HT",
     "source_id": null,
@@ -8,7 +457,7 @@
     "summary": "SPK, Mercan Kimya Sanayi ve Ticaret A.Ş. ve Şekerbank T.A.Ş.'nin sermaye artırımına onay verdi.",
     "url": "https://www.bloomberght.com/spk-iki-sirketin-sermaye-artirimini-onayladi-3791715",
     "published_at": "2026-10-16T21:04:41+00:00",
-    "fetched_at": "2026-10-19T09:53:19+00:00",
+    "fetched_at": "2026-10-19T06:53:19+00:00",
     "symbols": [
       "SKBNK",
       "MERCN"
@@ -27,7 +476,7 @@
     "summary": "Ticaret Bakanlığının düzenlemesiyle, sermayeleri yeni asgari tutarların altında kalan anonim ve limited şirketlerin sermaye artırımı için tanınan süre 31 Aralık 2027'ye kadar uzatıldı.",
     "url": "https://www.bloomberght.com/sirketlerin-asgari-sermaye-uyum-suresi-uzatildi-3791716",
     "published_at": "2026-10-16T21:26:34+00:00",
-    "fetched_at": "2026-10-19T09:53:19+00:00",
+    "fetched_at": "2026-10-19T06:53:19+00:00",
     "symbols": [],
     "matched_keywords": [
       "sermaye artırımı"
@@ -43,7 +492,7 @@
     "summary": "Resmi Gazete'de yayımlanan kararla, 2027 yılında 31 bin 54 sözleşmeli sağlık personelinin istihdam edileceği hizmet birimleri belirlendi. Personelin 31 bin 40'ı yataklı tedavi hizmetlerinde görevlendirilecek.",
     "url": "https://www.bloomberght.com/2027-de-31-bin-54-sozlesmeli-saglik-personeli-istihdam-edilecek-3791717",
     "published_at": "2026-10-16T21:33:10+00:00",
-    "fetched_at": "2026-10-19T09:53:19+00:00",
+    "fetched_at": "2026-10-19T06:53:19+00:00",
     "symbols": [],
     "matched_keywords": [
       "istihdam"
@@ -59,7 +508,7 @@
     "summary": "Küresel piyasalarda geçen hafta Fed Bej kitap, yetkililerden gelen mesajlar ve enflasyon verisi öne çıkarken, yurt içi piyasalarda fon piyasasında yaşanan gelişmeler yakından takip edildi.",
     "url": "https://www.bloomberght.com/7-baslikla-gecen-hafta-3791723",
     "published_at": "2026-10-17T07:34:11+00:00",
-    "fetched_at": "2026-10-19T09:53:19+00:00",
+    "fetched_at": "2026-10-19T06:53:19+00:00",
     "symbols": [],
     "matched_keywords": [
       "küresel piyasalar"
@@ -75,7 +524,7 @@
     "summary": "Enerji ve Tabii Kaynaklar Bakanı Alparslan Bayraktar, Türkiye'nin petrol ve doğalgaz arama çalışmalarını sürdürdüğünü belirterek, yakın zamanda Gabar'daki petrol üretim sahasından yeni keşif müjdesi verebileceklerini söyledi.",
     "url": "https://www.bloomberght.com/bakan-bayraktar-gabar-dan-yakinda-yeni-petrol-mujdesi-verebiliriz-3791724",
     "published_at": "2026-10-17T08:08:05+00:00",
-    "fetched_at": "2026-10-19T09:53:19+00:00",
+    "fetched_at": "2026-10-19T06:53:19+00:00",
     "symbols": [],
     "matched_keywords": [
       "doğalgaz"
@@ -91,7 +540,7 @@
     "summary": "ABD'de tahminleri aşan enflasyon verisi sonrası ABD Merkez Bankasının (Fed) gelecek dönemde faiz artışına gidebileceği beklentisi güç kazandı. Para piyasalarında, Fed'in gelecek yılın sonuna kadar toplam 3 kez faiz artırımına gidebileceği fiyatlanmasına rağmen tahvil faizleri ve dolar endeksi haftayı düşüşle tamamladı.",
     "url": "https://www.bloomberght.com/piyasalar-yogun-veri-gundemine-odaklandi-3791725",
     "published_at": "2026-10-17T09:42:56+00:00",
-    "fetched_at": "2026-10-19T09:53:19+00:00",
+    "fetched_at": "2026-10-19T06:53:19+00:00",
     "symbols": [],
     "matched_keywords": [
       "faiz artırımı",
@@ -111,7 +560,7 @@
     "summary": "Borsa İstanbul'da fon krizi ile birlikte yaşanan sert düşüşler karşısında birçok şirket birbiri ardına hisse geri alım programı açıkladı. Hisse geri alımına toplamda 3 milyar lira harcayan şirketlerin yarısından fazlası hisselerindeki düşüşün önüne geçemedi.",
     "url": "https://www.bloomberght.com/hisse-geri-alimlari-dususlere-care-olur-mu-3791726",
     "published_at": "2026-10-17T09:54:34+00:00",
-    "fetched_at": "2026-10-19T09:53:19+00:00",
+    "fetched_at": "2026-10-19T06:53:19+00:00",
     "symbols": [],
     "matched_keywords": [
       "borsa",
@@ -130,7 +579,7 @@
     "summary": "ABD'nin net faiz giderleri, 2026 mali yılında 1,05 trilyon dolara yükselerek rekor kırdı. Artan borç stoku ve yükselen faiz oranları, federal bütçe üzerindeki baskıyı artırırken ülkenin ekonomik şoklara karşı kırılganlığını da büyütüyor. Ekonomistler, mevcut tablonun henüz bir krize işaret etmediğini ancak ABD'nin mali hareket alanının giderek daraldığını belirtiyor.",
     "url": "https://www.bloomberght.com/abd-de-faiz-maliyetleri-rekor-seviyeye-ulasti-3791727",
     "published_at": "2026-10-17T12:37:50+00:00",
-    "fetched_at": "2026-10-19T09:53:19+00:00",
+    "fetched_at": "2026-10-19T06:53:19+00:00",
     "symbols": [],
     "matched_keywords": [
       "rekor seviye"
@@ -146,7 +595,7 @@
     "summary": "Cumhurbaşkanı Recep Tayyip Erdoğan, \"Karadeniz'deki doğalgaz üretimimiz günlük 20 milyon metreküpe çıkarak ikiye katlanacak, 2027 yılı başından itibaren her 3 haneden 1'i yerli doğalgazımızı kullanacak\" dedi.",
     "url": "https://www.bloomberght.com/cumhurbaskani-erdogan-gaz-uretimi-ikiye-katlanacak-3791729",
     "published_at": "2026-10-17T13:00:22+00:00",
-    "fetched_at": "2026-10-19T09:53:19+00:00",
+    "fetched_at": "2026-10-19T06:53:19+00:00",
     "symbols": [],
     "matched_keywords": [
       "doğalgaz"
@@ -162,7 +611,7 @@
     "summary": "Saint-Gobain Yapı Kimyasalları Türkiye ve Orta Asya Başkan Yardımcısı Osman İlgen, Bloomberg HT'ye yaptığı değerlendirmede, inşaat sektöründe uzun süredir devam eden büyümenin ardından ikinci çeyrekte görülen daralmanın bir dengelenme sürecine işaret edebileceğini söyledi.",
     "url": "https://www.bloomberght.com/insaat-sektorunde-dengelenme-sinyalleri-goruluyor-3791730",
     "published_at": "2026-10-17T15:28:48+00:00",
-    "fetched_at": "2026-10-19T09:53:19+00:00",
+    "fetched_at": "2026-10-19T06:53:19+00:00",
     "symbols": [],
     "matched_keywords": [
       "büyüme",
@@ -180,7 +629,7 @@
     "summary": "Takasbank, TPP ve TEFAS işlemlerine ilişkin iddialara yanıt verdi. TPP'de yaklaşık 240 milyar liralık işleme karşılık 450 milyar lira tutarında teminat bulunduğunu açıklayan Takasbank, piyasada bugüne kadar herhangi bir temerrüt yaşanmadığını ve kaynak sağlayan hiçbir kurumun zarara uğramadığını bildirdi.",
     "url": "https://www.bloomberght.com/takasbanktan-finansman-iddialarina-yanit-3791742",
     "published_at": "2026-10-18T10:58:40+00:00",
-    "fetched_at": "2026-10-19T09:53:19+00:00",
+    "fetched_at": "2026-10-19T06:53:19+00:00",
     "symbols": [],
     "matched_keywords": [
       "temerrüt"
@@ -196,7 +645,7 @@
     "summary": "İngiltere'de enflasyonun Eylül'de yüzde 3,4'e yükselerek dokuz ayın zirvesine çıkması beklenirken, açıklanacak verilerin İngiltere Merkez Bankası'nın (BoE) 5 Kasım'daki toplantısında faiz artırımı kararı almasına zemin hazırlayabileceği değerlendiriliyor.",
     "url": "https://www.bloomberght.com/ingilterede-enflasyon-faiz-artiriminin-onunu-acabilir-3791746",
     "published_at": "2026-10-18T13:52:18+00:00",
-    "fetched_at": "2026-10-19T09:53:19+00:00",
+    "fetched_at": "2026-10-19T06:53:19+00:00",
     "symbols": [],
     "matched_keywords": [
       "faiz artırımı"
@@ -212,7 +661,7 @@
     "summary": "Enerji ve Tabii Kaynaklar Bakanı Alparslan Bayraktar, Osman Gazi Yüzer Üretim Platformu ile Türk petrol ve doğalgaz üretiminde bir ilki gerçekleştirdiklerini belirterek, \"Filyos'ta gazı karaya getirerek karada işleme faaliyetlerini yapmıştık. Şimdi artık işlemeyi yerinde, denizin üzerinde yapacağız.",
     "url": "https://www.bloomberght.com/bakan-bayraktar-dan-dogalgazda-zam-ve-elektrikte-limit-acilamasi-3791747",
     "published_at": "2026-10-18T14:13:59+00:00",
-    "fetched_at": "2026-10-19T09:53:19+00:00",
+    "fetched_at": "2026-10-19T06:53:19+00:00",
     "symbols": [],
     "matched_keywords": [
       "doğalgaz"
@@ -228,7 +677,7 @@
     "summary": "Petrol, ABD Başkanı Donald Trump'ın Rusya'ya yönelik bazı yaptırım ve tarifeleri askıya alarak Rus yakıtı ihracatının artabileceği beklentisini güçlendirmesinin ardından pazartesi günü düştü.",
     "url": "https://www.bloomberght.com/petrol-rusyaya-yonelik-yaptirimlarin-hafifletilmesiyle-geriledi-3791753",
     "published_at": "2026-10-19T03:30:43+00:00",
-    "fetched_at": "2026-10-19T09:53:19+00:00",
+    "fetched_at": "2026-10-19T06:53:19+00:00",
     "symbols": [],
     "matched_keywords": [
       "ihracat"
@@ -244,7 +693,7 @@
     "summary": "Ukrayna Devlet Başkanı Volodimir Zelenskiy, Karadeniz'de sivil deniz taşımacılığının, özellikle tarım ürünleri ihracatı amacıyla yeniden başlatılması için Türkiye, Mısır ve Hindistan ile görüşmeler yürütüldüğünü açıkladı.",
     "url": "https://www.bloomberght.com/ukrayna-tahil-koridoru-icin-turkiye-hindistan-ve-misirla-gorusuyor-3791759",
     "published_at": "2026-10-19T04:35:48+00:00",
-    "fetched_at": "2026-10-19T09:53:19+00:00",
+    "fetched_at": "2026-10-19T06:53:19+00:00",
     "symbols": [],
     "matched_keywords": [
       "ihracat"
@@ -260,7 +709,7 @@
     "summary": "Yapay zeka yatırımlarının hisse piyasasında balon oluşturduğuna ilişkin endişeler artarken, Oaktree Capital Management Eş Başkanı Howard Marks henüz böyle bir oluşumun kesinleşmediğini düşünüyor.",
     "url": "https://www.bloomberght.com/unlu-yatirimci-marks-yapay-zeka-balonu-endiseleri-icin-henuz-erken-3791760",
     "published_at": "2026-10-19T04:44:59+00:00",
-    "fetched_at": "2026-10-19T09:53:19+00:00",
+    "fetched_at": "2026-10-19T06:53:19+00:00",
     "symbols": [],
     "matched_keywords": [
       "balon"
@@ -276,7 +725,7 @@
     "summary": "Yapay zeka hisselerindeki satışlar ABD tahvillerine güvenli liman talebini artırırken, yatırımcılar volatilitenin daha geniş piyasalara yayılmasına karşı pozisyon alıyor.",
     "url": "https://www.bloomberght.com/kuresel-piyasalarda-bilanco-gundemi-3791761",
     "published_at": "2026-10-19T05:33:29+00:00",
-    "fetched_at": "2026-10-19T09:53:19+00:00",
+    "fetched_at": "2026-10-19T06:53:19+00:00",
     "symbols": [],
     "matched_keywords": [
       "küresel piyasalar",
@@ -296,7 +745,7 @@
     "summary": "ABD'de hızlanan enflasyon ve yapay zeka sektöründeki sarsıntılar son günlerde hisse senetlerini etkilerken, bazı yatırımcılar teknoloji hisselerindeki daha büyük dalgalanmaların sonunda daha geniş piyasalara yayılacağına yönelik pozisyon almaya başladı.",
     "url": "https://www.bloomberght.com/piyasalarda-volatilite-endisesi-3791762",
     "published_at": "2026-10-19T05:33:51+00:00",
-    "fetched_at": "2026-10-19T09:53:19+00:00",
+    "fetched_at": "2026-10-19T06:53:19+00:00",
     "symbols": [],
     "matched_keywords": [
       "volatilite"
@@ -308,12 +757,14 @@
     "news_id": "kap:1683423",
     "source": "KAP",
     "source_id": "1683423",
-    "title": "AKFEN İNŞAAT TURİZM VE TİCARET A.Ş.Özel Durum Açıklaması (Genel)",
-    "summary": "Yönetim Kurulu Başkanımıza İlişkin Açıklama",
+    "title": "AKFEN İNŞAAT TURİZM VE TİCARET A.Ş. Özel Durum Açıklaması (Genel)",
+    "summary": "Yönetim Kurulu Başkanımıza İlişkin Açıklama — Şirketimiz Yönetim Kurulu Başkanı Sayın Selim AKIN hakkında yürütülen hukuki sürece ilişkin kamuoyuna yansıyan haberler nedeniyle, yatırımcılarımızın doğru bilgilendirilmesi amacıyla işbu açıklamanın yapılması gerekli görülmüştür. Sayın Selim AKIN'ın Yönetim Kurulu Başkanlığı sıfatında ve Şirketimiz nezdindeki hukuki statüsünde herhangi bir değişiklik bulunmamaktadır. Şirketimizin yönetim ve karar alma süreçleri ile faaliyetleri, Yönetim Kurulu Başkanımız Sayın Selim AKIN, Yönetim Kurulu Başkan Vekilimiz Sayın Pelin AKIN ÖZALP ve diğer Yönetim Kurulu üyelerimizle, mevcut kurumsal yönetim yapımız ve yetki düzenlemelerimiz çerçevesinde olağan şekilde sürdürülmektedir. Kamuoyuna ve yatırımcılarımıza saygıyla duyurulur.",
     "url": "https://www.kap.org.tr/tr/Bildirim/1683423",
-    "published_at": null,
-    "fetched_at": "2026-11-23T13:58:26.298718+00:00",
-    "symbols": [],
+    "published_at": "2026-10-19T06:30:50+00:00",
+    "fetched_at": "2026-12-01T11:37:47.659883+00:00",
+    "symbols": [
+      "AKFIS"
+    ],
     "matched_keywords": [],
     "disclosure_type": "Özel Durum Açıklaması (Genel)"
   },
@@ -322,11 +773,11 @@
     "news_id": "kap:1683422",
     "source": "KAP",
     "source_id": "1683422",
-    "title": "ENERJİSA ENERJİ A.Ş.Pay Dışında Sermaye Piyasası Aracı İşlemlerine İlişkin Bildirim (Faiz İçeren)",
-    "summary": "TRSENSAE2619 ISIN Kodlu Tahvilin 8. Kupon Oranının Belirlenmesi.",
+    "title": "ENERJİSA ENERJİ A.Ş. Pay Dışında Sermaye Piyasası Aracı İşlemlerine İlişkin Bildirim (Faiz İçeren)",
+    "summary": "TRSENSAE2619 ISIN Kodlu Tahvilin 8. Kupon Oranının Belirlenmesi. — Şirketimiz tarafından ihraç edilen TRSENSAE2619 ISIN kodlu tahvilin 8. kupon faiz oranı %10,1806 olarak belirlenmiştir.",
     "url": "https://www.kap.org.tr/tr/Bildirim/1683422",
-    "published_at": null,
-    "fetched_at": "2026-11-23T13:58:26.298718+00:00",
+    "published_at": "2026-10-19T06:27:57+00:00",
+    "fetched_at": "2026-12-01T11:37:47.661895+00:00",
     "symbols": [
       "ENJSA"
     ],
@@ -340,13 +791,17 @@
     "news_id": "kap:1683421",
     "source": "KAP",
     "source_id": "1683421",
-    "title": "BESLER GIDA VE KİMYA SANAYİ VE TİCARET A.Ş.Finansal Takvim",
-    "summary": "2026 3. Çeyrek Finansal Takvim",
+    "title": "BESLER GIDA VE KİMYA SANAYİ VE TİCARET A.Ş. Finansal Takvim",
+    "summary": "2026 3. Çeyrek Finansal Takvim — Şirketimizin 1 Ocak - 30 Eylül 2026 ara hesap dönemine ilişkin konsolide finansal raporlarının 9 Kasım 2026 tarihinde kamuya açıklanması planlanmaktadır.",
     "url": "https://www.kap.org.tr/tr/Bildirim/1683421",
-    "published_at": null,
-    "fetched_at": "2026-11-23T13:58:26.298718+00:00",
-    "symbols": [],
-    "matched_keywords": [],
+    "published_at": "2026-10-19T06:26:19+00:00",
+    "fetched_at": "2026-12-01T11:37:47.663895+00:00",
+    "symbols": [
+      "BESLR"
+    ],
+    "matched_keywords": [
+      "finansal rapor"
+    ],
     "disclosure_type": "Finansal Takvim"
   },
   {
@@ -354,11 +809,11 @@
     "news_id": "kap:1683420",
     "source": "KAP",
     "source_id": "1683420",
-    "title": "KAMUYU AYDINLATMA PLATFORMUKamuyu Aydınlatma Platformu Duyurusu/ BAHKM, BBN, BIK, BLA, BSN, BULGS, CGCAM, DAGI, DHI, DHS, ECILC, EMKEL, ERCB, ETYAT, EUYO, FRIGO, GRTHO, IZENR, KLRHO, KOPOL, LYDYE, PETKM, POB, PRZMA, PSR, TGSAS",
-    "summary": "Özel Durumlar Tebliği'nin 12-(4). maddesi gereğince yapılan açıklama",
+    "title": "KAMUYU AYDINLATMA PLATFORMU Kamuyu Aydınlatma Platformu Duyurusu / BAHKM, BBN, BIK, BLA, BSN, BULGS, CGCAM, DAGI, DHI, DHS, ECILC, EMKEL, ERCB, ETYAT, EUYO, FRIGO, GRTHO, IZENR, KLRHO, KOPOL, LYDYE, PETKM, POB, PRZMA, PSR, TGSAS",
+    "summary": "Özel Durumlar Tebliği'nin 12-(4). maddesi gereğince yapılan açıklama — Sermaye Piyasası Kurulu'nun Seri:II, No 15.1 Sayılı Özel Durumlar Tebliği'nin 12-(4). maddesi gereğince yapılan açıklama ekte yer almaktadır. B u açıklamanın MKK tarafından yapılıyor olması ilgili kişilerin, Tebliğ'in 12. Maddesi kapsamındaki diğer açıklama yükümlülüklerini ve sorumluluklarını ortadan kaldırmamaktadır.",
     "url": "https://www.kap.org.tr/tr/Bildirim/1683420",
-    "published_at": null,
-    "fetched_at": "2026-11-23T13:58:26.298718+00:00",
+    "published_at": "2026-10-19T06:21:51+00:00",
+    "fetched_at": "2026-12-01T11:37:47.667895+00:00",
     "symbols": [
       "BAHKM",
       "BBN",
@@ -394,15 +849,17 @@
     "news_id": "kap:1683417",
     "source": "KAP",
     "source_id": "1683417",
-    "title": "IŞIKLAR ENERJİ VE YAPI HOLDİNG A.Ş.Özel Durum Açıklaması (Genel)/ CEMAS",
-    "summary": "İştirakimiz in Çemaş Pay Alışı",
+    "title": "IŞIKLAR ENERJİ VE YAPI HOLDİNG A.Ş. Özel Durum Açıklaması (Genel) / CEMAS",
+    "summary": "İştirakimiz in Çemaş Pay Alışı — İştirakimiz Işıklar Holding A.Ş. (Işıklar Holding) 16.10.2026 tarihinde 150.000 Adet Çemaş Döküm Sanayi A.Ş. (CEMAS) payını 434.695 TL'ye Borsa İstanbul'dan satın almıştır. Alım sonrası Işıklar Holding'in 'in Çemaş'taki Pay oranı % 11,59 ' d an , % 11,60 'a yükselmiştir. Kamuoyu ve yatırımcıların bilgisine sunulur. Saygılarımızla",
     "url": "https://www.kap.org.tr/tr/Bildirim/1683417",
-    "published_at": null,
-    "fetched_at": "2026-11-23T13:58:26.298718+00:00",
+    "published_at": "2026-10-19T06:19:52+00:00",
+    "fetched_at": "2026-12-01T11:37:47.671434+00:00",
     "symbols": [
       "CEMAS"
     ],
-    "matched_keywords": [],
+    "matched_keywords": [
+      "borsa"
+    ],
     "disclosure_type": "Özel Durum Açıklaması (Genel)"
   },
   {
@@ -410,13 +867,17 @@
     "news_id": "kap:1683415",
     "source": "KAP",
     "source_id": "1683415",
-    "title": "EKOS TEKNOLOJİ VE ELEKTRİK A.Ş.Payların Geri Alınmasına İlişkin Bildirim",
-    "summary": "Payların Geri Alınmasına İlişkin Bildirim",
+    "title": "EKOS TEKNOLOJİ VE ELEKTRİK A.Ş. Payların Geri Alınmasına İlişkin Bildirim",
+    "summary": "Şirketimiz tarafından, 30/09/2026 tarihli yönetim kurulu kararı ile başlatılan pay geri alım işlemleri kapsamında, 16/10/2026 tarihinde; Borsa İstanbul'da pay başına 3,01 TL - 3,03 TL fiyat aralığından (ortalama 3,0221) toplam 190.000 TL nominal değerli EKOS B Grubu pay senedi geri alınmıştır. Bu işlemle birlikte, bugüne kadar geri alınan toplam B Grubu pay sayısı 630.000 adet olup, bu payların sermayeye oranı yaklaşık %0,05625'dir. Kamuoyunun ve yatırımcılarımızın bilgisine sunarız.",
     "url": "https://www.kap.org.tr/tr/Bildirim/1683415",
-    "published_at": null,
-    "fetched_at": "2026-11-23T13:58:26.312996+00:00",
-    "symbols": [],
-    "matched_keywords": [],
+    "published_at": "2026-10-19T06:19:38+00:00",
+    "fetched_at": "2026-12-01T11:37:47.675423+00:00",
+    "symbols": [
+      "EKOS"
+    ],
+    "matched_keywords": [
+      "borsa"
+    ],
     "disclosure_type": "Payların Geri Alınmasına İlişkin Bildirim"
   },
   {
@@ -424,11 +885,11 @@
     "news_id": "kap:1683414",
     "source": "KAP",
     "source_id": "1683414",
-    "title": "KAMUYU AYDINLATMA PLATFORMUPay Alım Satım Bildirimi/ ENTRA",
-    "summary": "Pay Alım Satım Bildirimi",
+    "title": "KAMUYU AYDINLATMA PLATFORMU Pay Alım Satım Bildirimi / ENTRA",
+    "summary": "Sermaye Piyasası Kurulu'nun Seri: II, No:15.1 Sayılı Tebliği kapsamında IC İçtaş İnşaat Sanayi ve Ticaret A.Ş. tarafından Kuruluşumuza gönderilen pay alım satım işlemlerine ilişkin açıklama ekte yer almaktadır.",
     "url": "https://www.kap.org.tr/tr/Bildirim/1683414",
-    "published_at": null,
-    "fetched_at": "2026-11-23T13:58:26.314015+00:00",
+    "published_at": "2026-10-19T06:18:52+00:00",
+    "fetched_at": "2026-12-01T11:37:47.677423+00:00",
     "symbols": [
       "ENTRA"
     ],
@@ -440,11 +901,11 @@
     "news_id": "kap:1683413",
     "source": "KAP",
     "source_id": "1683413",
-    "title": "KAMUYU AYDINLATMA PLATFORMUPay Alım Satım Bildirimi/ AHSGY",
-    "summary": "Pay Alım Satım Bildirimi",
+    "title": "KAMUYU AYDINLATMA PLATFORMU Pay Alım Satım Bildirimi / AHSGY",
+    "summary": "Sermaye Piyasası Kurulu'nun Seri: II, No:15.1 Sayılı Tebliği kapsamında Ahes İnşaat Ticaret ve Sanayi A.Ş. tarafından Kuruluşumuza gönderilen pay alım satım işlemlerine ilişkin açıklama ekte yer almaktadır.",
     "url": "https://www.kap.org.tr/tr/Bildirim/1683413",
-    "published_at": null,
-    "fetched_at": "2026-11-23T13:58:26.316028+00:00",
+    "published_at": "2026-10-19T06:18:07+00:00",
+    "fetched_at": "2026-12-01T11:37:47.678425+00:00",
     "symbols": [
       "AHSGY"
     ],
@@ -456,11 +917,11 @@
     "news_id": "kap:1683412",
     "source": "KAP",
     "source_id": "1683412",
-    "title": "KAMUYU AYDINLATMA PLATFORMUPay Alım Satım Bildirimi/ BEGYO",
-    "summary": "Pay Alım Satım Bildirimi",
+    "title": "KAMUYU AYDINLATMA PLATFORMU Pay Alım Satım Bildirimi / BEGYO",
+    "summary": "Sermaye Piyasası Kurulu'nun Seri: II, No:15.1 Sayılı Tebliği kapsamında Hürsan Havlu Üretim Sanayi ve Ticaret A.Ş. tarafından Kuruluşumuza gönderilen pay alım satım işlemlerine ilişkin açıklama ekte yer almaktadır.",
     "url": "https://www.kap.org.tr/tr/Bildirim/1683412",
-    "published_at": null,
-    "fetched_at": "2026-11-23T13:58:26.316028+00:00",
+    "published_at": "2026-10-19T06:17:21+00:00",
+    "fetched_at": "2026-12-01T11:37:47.680959+00:00",
     "symbols": [
       "BEGYO"
     ],
@@ -472,11 +933,11 @@
     "news_id": "kap:1683411",
     "source": "KAP",
     "source_id": "1683411",
-    "title": "KAMUYU AYDINLATMA PLATFORMUPay Alım Satım Bildirimi/ INVEO",
-    "summary": "Pay Alım Satım Bildirimi",
+    "title": "KAMUYU AYDINLATMA PLATFORMU Pay Alım Satım Bildirimi / INVEO",
+    "summary": "Sermaye Piyasası Kurulu'nun Seri: II, No:15.1 Sayılı Tebliği kapsamında Erhan Topaç tarafından Kuruluşumuza gönderilen pay alım satım işlemlerine ilişkin açıklama ekte yer almaktadır.",
     "url": "https://www.kap.org.tr/tr/Bildirim/1683411",
-    "published_at": null,
-    "fetched_at": "2026-11-23T13:58:26.316028+00:00",
+    "published_at": "2026-10-19T06:16:41+00:00",
+    "fetched_at": "2026-12-01T11:37:47.682960+00:00",
     "symbols": [
       "INVEO"
     ],
@@ -488,11 +949,11 @@
     "news_id": "kap:1683409",
     "source": "KAP",
     "source_id": "1683409",
-    "title": "KAMUYU AYDINLATMA PLATFORMUPay Alım Satım Bildirimi/ RUZYE",
-    "summary": "Pay Alım Satım Bildirimi",
+    "title": "KAMUYU AYDINLATMA PLATFORMU Pay Alım Satım Bildirimi / RUZYE",
+    "summary": "Sermaye Piyasası Kurulu'nun Seri: II, No:15.1 Sayılı Tebliği kapsamında Mehmed Nureddin Çevik tarafından Kuruluşumuza gönderilen pay alım satım işlemlerine ilişkin açıklama ekte yer almaktadır.",
     "url": "https://www.kap.org.tr/tr/Bildirim/1683409",
-    "published_at": null,
-    "fetched_at": "2026-11-23T13:58:26.318482+00:00",
+    "published_at": "2026-10-19T06:16:05+00:00",
+    "fetched_at": "2026-12-01T11:37:47.684946+00:00",
     "symbols": [
       "RUZYE"
     ],
@@ -504,11 +965,11 @@
     "news_id": "kap:1683408",
     "source": "KAP",
     "source_id": "1683408",
-    "title": "KAMUYU AYDINLATMA PLATFORMUPay Alım Satım Bildirimi/ ARSAN",
-    "summary": "Pay Alım Satım Bildirimi",
+    "title": "KAMUYU AYDINLATMA PLATFORMU Pay Alım Satım Bildirimi / ARSAN",
+    "summary": "Sermaye Piyasası Kurulu'nun Seri: II, No:15.1 Sayılı Tebliği kapsamında Farsan İnşaat Tekstil Sanayi ve Ticaret A.Ş. tarafından Kuruluşumuza gönderilen pay alım satım işlemlerine ilişkin açıklama ekte yer almaktadır.",
     "url": "https://www.kap.org.tr/tr/Bildirim/1683408",
-    "published_at": null,
-    "fetched_at": "2026-11-23T13:58:26.318482+00:00",
+    "published_at": "2026-10-19T06:15:12+00:00",
+    "fetched_at": "2026-12-01T11:37:47.686959+00:00",
     "symbols": [
       "ARSAN"
     ],
@@ -520,12 +981,14 @@
     "news_id": "kap:1683407",
     "source": "KAP",
     "source_id": "1683407",
-    "title": "BİG MEDYA TEKNOLOJİ A.Ş.Özel Durum Açıklaması (Genel)",
-    "summary": "Big Medya Teknoloji A.Ş. Paylarında Gerçekleştirilen Satış İşlemleri Hakkında",
+    "title": "BİG MEDYA TEKNOLOJİ A.Ş. Özel Durum Açıklaması (Genel)",
+    "summary": "Big Medya Teknoloji A.Ş. Paylarında Gerçekleştirilen Satış İşlemleri Hakkında — Şirketimizin pay sahiplerinden Re-Pie Yatırım Holding A.Ş.'nin 23.09.2026–15.10.2026 tarihleri arasında gerçekleştirdiği pay satış işlemleri sonucunda, Şirketimizin sermayesindeki payı ve oy hakkı oranı %14,18'den %11,18'e gerilemiştir. Kamuoyu ve yatırımcılarımızın bilgisine saygıyla sunarız.",
     "url": "https://www.kap.org.tr/tr/Bildirim/1683407",
-    "published_at": null,
-    "fetched_at": "2026-11-23T13:58:26.319667+00:00",
-    "symbols": [],
+    "published_at": "2026-10-19T06:11:07+00:00",
+    "fetched_at": "2026-12-01T11:37:47.689949+00:00",
+    "symbols": [
+      "BIGTK"
+    ],
     "matched_keywords": [],
     "disclosure_type": "Özel Durum Açıklaması (Genel)"
   },
@@ -534,11 +997,11 @@
     "news_id": "kap:1683406",
     "source": "KAP",
     "source_id": "1683406",
-    "title": "KAMUYU AYDINLATMA PLATFORMUPay Alım Satım Bildirimi/ KLRHO",
-    "summary": "Pay Alım Satım Bildirimi",
+    "title": "KAMUYU AYDINLATMA PLATFORMU Pay Alım Satım Bildirimi / KLRHO",
+    "summary": "Sermaye Piyasası Kurulu'nun Seri: II, No:15.1 Sayılı Tebliği kapsamında Nahit Kiler tarafından Kuruluşumuza gönderilen pay alım satım işlemlerine ilişkin açıklama ekte yer almaktadır.",
     "url": "https://www.kap.org.tr/tr/Bildirim/1683406",
-    "published_at": null,
-    "fetched_at": "2026-11-23T13:58:26.319667+00:00",
+    "published_at": "2026-10-19T06:10:45+00:00",
+    "fetched_at": "2026-12-01T11:37:47.692267+00:00",
     "symbols": [
       "KLRHO"
     ],
@@ -550,11 +1013,11 @@
     "news_id": "kap:1683405",
     "source": "KAP",
     "source_id": "1683405",
-    "title": "KAMUYU AYDINLATMA PLATFORMUPay Alım Satım Bildirimi/ KLRHO",
-    "summary": "Pay Alım Satım Bildirimi",
+    "title": "KAMUYU AYDINLATMA PLATFORMU Pay Alım Satım Bildirimi / KLRHO",
+    "summary": "Sermaye Piyasası Kurulu'nun Seri: II, No:15.1 Sayılı Tebliği kapsamında Ümit Kiler tarafından Kuruluşumuza gönderilen pay alım satım işlemlerine ilişkin açıklama ekte yer almaktadır.",
     "url": "https://www.kap.org.tr/tr/Bildirim/1683405",
-    "published_at": null,
-    "fetched_at": "2026-11-23T13:58:26.319667+00:00",
+    "published_at": "2026-10-19T06:10:36+00:00",
+    "fetched_at": "2026-12-01T11:37:47.694263+00:00",
     "symbols": [
       "KLRHO"
     ],
@@ -566,11 +1029,11 @@
     "news_id": "kap:1683404",
     "source": "KAP",
     "source_id": "1683404",
-    "title": "KAMUYU AYDINLATMA PLATFORMUPay Alım Satım Bildirimi/ CEMAS",
-    "summary": "Pay Alım Satım Bildirimi",
+    "title": "KAMUYU AYDINLATMA PLATFORMU Pay Alım Satım Bildirimi / CEMAS",
+    "summary": "Sermaye Piyasası Kurulu'nun Seri: II, No:15.1 Sayılı Tebliği kapsamında Işıklar Holding A.Ş. tarafından Kuruluşumuza gönderilen pay alım satım işlemlerine ilişkin açıklama ekte yer almaktadır.",
     "url": "https://www.kap.org.tr/tr/Bildirim/1683404",
-    "published_at": null,
-    "fetched_at": "2026-11-23T13:58:26.322006+00:00",
+    "published_at": "2026-10-19T06:10:27+00:00",
+    "fetched_at": "2026-12-01T11:37:47.695265+00:00",
     "symbols": [
       "CEMAS"
     ],
@@ -582,11 +1045,11 @@
     "news_id": "kap:1683403",
     "source": "KAP",
     "source_id": "1683403",
-    "title": "KAMUYU AYDINLATMA PLATFORMUPay Alım Satım Bildirimi/ KLRHO",
-    "summary": "Pay Alım Satım Bildirimi",
+    "title": "KAMUYU AYDINLATMA PLATFORMU Pay Alım Satım Bildirimi / KLRHO",
+    "summary": "Sermaye Piyasası Kurulu'nun Seri: II, No:15.1 Sayılı Tebliği kapsamında Vahit Kiler tarafından Kuruluşumuza gönderilen pay alım satım işlemlerine ilişkin açıklama ekte yer almaktadır.",
     "url": "https://www.kap.org.tr/tr/Bildirim/1683403",
-    "published_at": null,
-    "fetched_at": "2026-11-23T13:58:26.322006+00:00",
+    "published_at": "2026-10-19T06:10:18+00:00",
+    "fetched_at": "2026-12-01T11:37:47.697265+00:00",
     "symbols": [
       "KLRHO"
     ],
@@ -598,11 +1061,11 @@
     "news_id": "kap:1683402",
     "source": "KAP",
     "source_id": "1683402",
-    "title": "EMLAK KATILIM VARLIK KİRALAMA A.Ş.Pay Dışında Sermaye Piyasası Aracı İşlemlerine İlişkin Bildirim (Faizsiz)/ EKT",
+    "title": "EMLAK KATILIM VARLIK KİRALAMA A.Ş. Pay Dışında Sermaye Piyasası Aracı İşlemlerine İlişkin Bildirim (Faizsiz) / EKT",
     "summary": "TRDEVKS127B0 ISIN Kodlu Kira Sertifikası İhracının Nitelikli Yatırımcıya Satışının Tamamlanması Hk.",
     "url": "https://www.kap.org.tr/tr/Bildirim/1683402",
-    "published_at": null,
-    "fetched_at": "2026-11-23T13:58:26.322006+00:00",
+    "published_at": "2026-10-19T06:07:47+00:00",
+    "fetched_at": "2026-12-01T11:37:47.699276+00:00",
     "symbols": [
       "EKT"
     ],
@@ -614,15 +1077,17 @@
     "news_id": "kap:1683401",
     "source": "KAP",
     "source_id": "1683401",
-    "title": "TEB YATIRIM MENKUL DEĞERLER A.Ş.Yatırım Kuruluşu Varant - Sertifika - Senetlerine İlişkin Bildirim/ BNPPI",
-    "summary": "BNP Paribas Issuance B.V. 16/10/2026 Vadeli Yatırım Kuruluşu Varantları İtfa Fiyatları",
+    "title": "TEB YATIRIM MENKUL DEĞERLER A.Ş. Yatırım Kuruluşu Varant - Sertifika - Senetlerine İlişkin Bildirim / BNPPI",
+    "summary": "BNP Paribas Issuance B.V. 16/10/2026 Vadeli Yatırım Kuruluşu Varantları İtfa Fiyatları — BNP Paribas Issuance B.V. – 16/10/2026 Vadeli Yatırım Kuruluşu Varantları İtfa Fiyatları BNP Paribas Issuance B.V. tarafından ihraç edilen ve Borsa İstanbul A.Ş.'de işlem gören 16/10/2026 vadeli yabancı paylara dayalı yatırım kuruluşu varantlarının vade sonu itfa fiyatlarını içeren tablo ekte yer almaktadır. Söz konusu varantlara ilişkin ödeme işlemleri 21/10/2026 tarihinde Merkezi Kayıt Kuruluşu A.Ş. tarafından gerçekleştirilecektir. TEB Yatırım Menkul Değerler A.Ş.",
     "url": "https://www.kap.org.tr/tr/Bildirim/1683401",
-    "published_at": null,
-    "fetched_at": "2026-11-23T13:58:26.324245+00:00",
+    "published_at": "2026-10-19T06:04:50+00:00",
+    "fetched_at": "2026-12-01T11:37:47.703799+00:00",
     "symbols": [
       "BNPPI"
     ],
-    "matched_keywords": [],
+    "matched_keywords": [
+      "borsa"
+    ],
     "disclosure_type": "Yatırım Kuruluşu Varant - Sertifika - Senetlerine İlişkin Bildirim"
   },
   {
@@ -630,13 +1095,17 @@
     "news_id": "kap:1683400",
     "source": "KAP",
     "source_id": "1683400",
-    "title": "KARTONSAN KARTON SANAYİ VE TİCARET A.Ş.Payların Geri Alınmasına İlişkin Bildirim",
-    "summary": "16.10.2026 Tarihli Pay Geri Alım İşlemleri",
+    "title": "KARTONSAN KARTON SANAYİ VE TİCARET A.Ş. Payların Geri Alınmasına İlişkin Bildirim",
+    "summary": "16.10.2026 Tarihli Pay Geri Alım İşlemleri — Şirketimiz tarafından, 01.10.2026 tarihli yönetim kurulu kararı ile başlatılan pay geri alım işlemleri kapsamında, 16/10/2026 tarihinde; Borsa İstanbul'da pay başına ortalama 100,00 tl fiyatından toplam 7.500 B Grubu pay senedi geri alınmıştır. Bu işlemle birlikte, bugüne kadar geri alınan toplam B grubu pay sayısı 180.552 adet olup, bu payların sermayeye oranı yaklaşık %0,2407 dır. Kamaoyuna saygıyla duyurulur.",
     "url": "https://www.kap.org.tr/tr/Bildirim/1683400",
-    "published_at": null,
-    "fetched_at": "2026-11-23T13:58:26.324245+00:00",
-    "symbols": [],
-    "matched_keywords": [],
+    "published_at": "2026-10-19T06:01:19+00:00",
+    "fetched_at": "2026-12-01T11:37:47.707322+00:00",
+    "symbols": [
+      "KARTN"
+    ],
+    "matched_keywords": [
+      "borsa"
+    ],
     "disclosure_type": "Payların Geri Alınmasına İlişkin Bildirim"
   },
   {
@@ -644,12 +1113,14 @@
     "news_id": "kap:1683399",
     "source": "KAP",
     "source_id": "1683399",
-    "title": "ODİNE SOLUTİONS TEKNOLOJİ TİCARET VE SANAYİ A.Ş.Kurumsal Yönetim Bilgi Formu (Güncelleme) - Yönetim Kurulu-1",
+    "title": "ODİNE SOLUTİONS TEKNOLOJİ TİCARET VE SANAYİ A.Ş. Kurumsal Yönetim Bilgi Formu (Güncelleme) - Yönetim Kurulu-1",
     "summary": "Kurumsal Yönetim Bilgi Formu (Yönetici Sorumluluk Sigortası Bilgisinde Güncelleme)",
     "url": "https://www.kap.org.tr/tr/Bildirim/1683399",
-    "published_at": null,
-    "fetched_at": "2026-11-23T13:58:26.326503+00:00",
-    "symbols": [],
+    "published_at": "2026-10-19T05:55:04+00:00",
+    "fetched_at": "2026-12-01T11:37:47.709322+00:00",
+    "symbols": [
+      "ODINE"
+    ],
     "matched_keywords": [],
     "disclosure_type": "Kurumsal Yönetim Bilgi Formu (Güncelleme) - Yönetim Kurulu-1"
   },
@@ -658,12 +1129,14 @@
     "news_id": "kap:1683398",
     "source": "KAP",
     "source_id": "1683398",
-    "title": "ODİNE SOLUTİONS TEKNOLOJİ TİCARET VE SANAYİ A.Ş.Özel Durum Açıklaması (Genel)",
-    "summary": "Yönetici Sorumluluk Sigortası",
+    "title": "ODİNE SOLUTİONS TEKNOLOJİ TİCARET VE SANAYİ A.Ş. Özel Durum Açıklaması (Genel)",
+    "summary": "Yönetici Sorumluluk Sigortası — Sermaye Piyasası Kurulu Kurumsal Yönetim Tebliği'nin 4.2.8 sayılı ilkesi uyarınca Şirketimizce, Yönetim Kurulu Üyeleri ve Üst Düzey Yöneticilerimiz için Şirket sermayesinin %25'ini aşan bir bedel ile bir yıl süreli \"Yönetici Sorumluluk Sigortası\" yaptırılmıştır.",
     "url": "https://www.kap.org.tr/tr/Bildirim/1683398",
-    "published_at": null,
-    "fetched_at": "2026-11-23T13:58:26.326503+00:00",
-    "symbols": [],
+    "published_at": "2026-10-19T05:50:30+00:00",
+    "fetched_at": "2026-12-01T11:37:47.711322+00:00",
+    "symbols": [
+      "ODINE"
+    ],
     "matched_keywords": [],
     "disclosure_type": "Özel Durum Açıklaması (Genel)"
   },
@@ -672,13 +1145,18 @@
     "news_id": "kap:1683397",
     "source": "KAP",
     "source_id": "1683397",
-    "title": "GENTAŞ DEKORATİF YÜZEYLER SANAYİ VE TİCARET A.Ş.Payların Geri Alınmasına İlişkin Bildirim",
-    "summary": "16 Ekim 2026 Tarihli Pay Geri Alım İşlemleri",
+    "title": "GENTAŞ DEKORATİF YÜZEYLER SANAYİ VE TİCARET A.Ş. Payların Geri Alınmasına İlişkin Bildirim",
+    "summary": "16 Ekim 2026 Tarihli Pay Geri Alım İşlemleri — Şirketimizin 05.10.2026 tarihli Yönetim Kurulu kararı ile başlatılan pay geri alım programı kapsamında; Borsa İstanbul A.Ş. nezdinde GENTS kodu ile işlem gören şirket paylarımızdan 16.10.2026 tarihinde 3,68 TL - 3,71 TL fiyat aralığında toplam 275.000 adet pay geri alınmıştır. Böylece Şirketimizin geri alım programı çerçevesinde sahip olduğu kendi payları toplamı 1.985.272 adet paya ve şirket sermayesinin %0,2647 oranına ulaşmıştır. Kamuya saygıyla duyurulur. GENTAŞ DEKORATİF YÜZEYLER SAN.VE TİC.A.Ş.",
     "url": "https://www.kap.org.tr/tr/Bildirim/1683397",
-    "published_at": null,
-    "fetched_at": "2026-11-23T13:58:26.329295+00:00",
-    "symbols": [],
-    "matched_keywords": [],
+    "published_at": "2026-10-19T05:50:04+00:00",
+    "fetched_at": "2026-12-01T11:37:47.715673+00:00",
+    "symbols": [
+      "GENTS"
+    ],
+    "matched_keywords": [
+      "borsa",
+      "geri alım programı"
+    ],
     "disclosure_type": "Payların Geri Alınmasına İlişkin Bildirim"
   },
   {
@@ -686,12 +1164,14 @@
     "news_id": "kap:1683396",
     "source": "KAP",
     "source_id": "1683396",
-    "title": "ÇAĞDAŞ CAM SANAYİ VE TİCARET A.Ş.Şirket Genel Bilgi Formu",
+    "title": "ÇAĞDAŞ CAM SANAYİ VE TİCARET A.Ş. Şirket Genel Bilgi Formu",
     "summary": "",
     "url": "https://www.kap.org.tr/tr/Bildirim/1683396",
-    "published_at": null,
-    "fetched_at": "2026-11-23T13:58:26.329295+00:00",
-    "symbols": [],
+    "published_at": "2026-10-19T05:48:32+00:00",
+    "fetched_at": "2026-12-01T11:37:47.716673+00:00",
+    "symbols": [
+      "CGCAM"
+    ],
     "matched_keywords": [],
     "disclosure_type": "Şirket Genel Bilgi Formu"
   },
@@ -700,12 +1180,14 @@
     "news_id": "kap:1683395",
     "source": "KAP",
     "source_id": "1683395",
-    "title": "ÇAĞDAŞ CAM SANAYİ VE TİCARET A.Ş.Pay Alım Satım Bildirimi",
-    "summary": "Pay Alımı Hk.",
+    "title": "ÇAĞDAŞ CAM SANAYİ VE TİCARET A.Ş. Pay Alım Satım Bildirimi",
+    "summary": "SPK'nın Seri: II, N 15.1 sayılı \"Özel Durumlar Tebliği\"nin 11. ve 12. maddeleri kapsamında Şirket Ortağı ve Yönetim Kurulu Üyesi Sayın Raşit Pirinç'in şirketimize ulaşan pay alım satım işlemlerine ilişkin açıklaması ekte paylaşılmaktadır. Kamuoyunun ve yatırımcılarımızın bilgilerine sunarız.",
     "url": "https://www.kap.org.tr/tr/Bildirim/1683395",
-    "published_at": null,
-    "fetched_at": "2026-11-23T13:58:26.329295+00:00",
-    "symbols": [],
+    "published_at": "2026-10-19T05:48:14+00:00",
+    "fetched_at": "2026-12-01T11:37:47.719662+00:00",
+    "symbols": [
+      "CGCAM"
+    ],
     "matched_keywords": [],
     "disclosure_type": "Pay Alım Satım Bildirimi"
   },
@@ -714,12 +1196,14 @@
     "news_id": "kap:1683394",
     "source": "KAP",
     "source_id": "1683394",
-    "title": "ÇAĞDAŞ CAM SANAYİ VE TİCARET A.Ş.Pay Alım Satım Bildirimi",
-    "summary": "Pay Alımı Hk.",
+    "title": "ÇAĞDAŞ CAM SANAYİ VE TİCARET A.Ş. Pay Alım Satım Bildirimi",
+    "summary": "SPK'nın Seri: II, N 15.1 sayılı \"Özel Durumlar Tebliği\"nin 11. ve 12. maddeleri kapsamında Şirket Ortağı ve Yönetim Kurulu Üyesi Sayın Ömer Seyfetdin Pirinç'in şirketimize ulaşan pay alım satım işlemlerine ilişkin açıklaması ekte paylaşılmaktadır. Kamuoyunun ve yatırımcılarımızın bilgilerine sunarız.",
     "url": "https://www.kap.org.tr/tr/Bildirim/1683394",
-    "published_at": null,
-    "fetched_at": "2026-11-23T13:58:26.331307+00:00",
-    "symbols": [],
+    "published_at": "2026-10-19T05:48:00+00:00",
+    "fetched_at": "2026-12-01T11:37:47.722660+00:00",
+    "symbols": [
+      "CGCAM"
+    ],
     "matched_keywords": [],
     "disclosure_type": "Pay Alım Satım Bildirimi"
   },
@@ -728,12 +1212,14 @@
     "news_id": "kap:1683393",
     "source": "KAP",
     "source_id": "1683393",
-    "title": "ÇAĞDAŞ CAM SANAYİ VE TİCARET A.Ş.Pay Alım Satım Bildirimi",
-    "summary": "Pay Alımı Hk.",
+    "title": "ÇAĞDAŞ CAM SANAYİ VE TİCARET A.Ş. Pay Alım Satım Bildirimi",
+    "summary": "SPK'nın Seri: II, N 15.1 sayılı \"Özel Durumlar Tebliği\"nin 11. ve 12. maddeleri kapsamında Şirket Ortağı ve Yönetim Kurulu Üyesi Sayın Betül Pirinç Yıldız'ın şirketimize ulaşan pay alım satım işlemlerine ilişkin açıklaması ekte paylaşılmaktadır. Kamuoyunun ve yatırımcılarımızın bilgilerine sunarız.",
     "url": "https://www.kap.org.tr/tr/Bildirim/1683393",
-    "published_at": null,
-    "fetched_at": "2026-11-23T13:58:26.331307+00:00",
-    "symbols": [],
+    "published_at": "2026-10-19T05:47:47+00:00",
+    "fetched_at": "2026-12-01T11:37:47.724853+00:00",
+    "symbols": [
+      "CGCAM"
+    ],
     "matched_keywords": [],
     "disclosure_type": "Pay Alım Satım Bildirimi"
   },
@@ -742,12 +1228,14 @@
     "news_id": "kap:1683392",
     "source": "KAP",
     "source_id": "1683392",
-    "title": "ÇAĞDAŞ CAM SANAYİ VE TİCARET A.Ş.Pay Alım Satım Bildirimi",
-    "summary": "Pay Alımı Hk.",
+    "title": "ÇAĞDAŞ CAM SANAYİ VE TİCARET A.Ş. Pay Alım Satım Bildirimi",
+    "summary": "SPK'nın Seri: II, N 15.1 sayılı \"Özel Durumlar Tebliği\"nin 11. ve 12. maddeleri kapsamında Şirket Ortağı ve Yönetim Kurulu Üyesi Sayın Serdar Raşit Pirinç'in şirketimize ulaşan pay alım satım işlemlerine ilişkin açıklaması ekte paylaşılmaktadır. Kamuoyunun ve yatırımcılarımızın bilgilerine sunarız.",
     "url": "https://www.kap.org.tr/tr/Bildirim/1683392",
-    "published_at": null,
-    "fetched_at": "2026-11-23T13:58:26.331307+00:00",
-    "symbols": [],
+    "published_at": "2026-10-19T05:47:30+00:00",
+    "fetched_at": "2026-12-01T11:37:47.727856+00:00",
+    "symbols": [
+      "CGCAM"
+    ],
     "matched_keywords": [],
     "disclosure_type": "Pay Alım Satım Bildirimi"
   },
@@ -756,13 +1244,18 @@
     "news_id": "kap:1683391",
     "source": "KAP",
     "source_id": "1683391",
-    "title": "EUROPAP TEZOL KAĞIT SANAYİ VE TİCARET A.Ş.Payların Geri Alınmasına İlişkin Bildirim",
-    "summary": "Pay Geri Alım İşlemleri",
+    "title": "EUROPAP TEZOL KAĞIT SANAYİ VE TİCARET A.Ş. Payların Geri Alınmasına İlişkin Bildirim",
+    "summary": "Şirketimiz Yönetim Kurulu'nun 02.09.2026 tarihli kararı ile başlatılan pay geri alım işlemleri kapsamında; Şirketimizce 16.10.2026 tarihinde Borsa İstanbul'da pay başına 7,14 TL fiyatından toplam 42.102 adet TEZOL payı geri alınmıştır. Geçerli geri alım programı süresince Şirketimize geri alınan payların nominal değeri 1.619.646 TL'ye, geri alınan payların sermayeye oranı ise %0,3239 'a ulaşmıştır .",
     "url": "https://www.kap.org.tr/tr/Bildirim/1683391",
-    "published_at": null,
-    "fetched_at": "2026-11-23T13:58:26.333343+00:00",
-    "symbols": [],
-    "matched_keywords": [],
+    "published_at": "2026-10-19T04:56:26+00:00",
+    "fetched_at": "2026-12-01T11:37:47.730856+00:00",
+    "symbols": [
+      "TEZOL"
+    ],
+    "matched_keywords": [
+      "borsa",
+      "geri alım programı"
+    ],
     "disclosure_type": "Payların Geri Alınmasına İlişkin Bildirim"
   }
 ]

@@ -15,6 +15,23 @@ class DataLoader:
         rs = gain / loss
         return 100 - (100 / (1 + rs))
 
+    def get_price_history(self, period: str | None = None):
+        """İndikatör penceresi yüzünden satır kaybetmeden ham kapanış fiyat geçmişini döner."""
+        target_period = period or self.period
+        print(f"[+] {self.symbol} için fiyat geçmişi indiriliyor (period={target_period})...")
+        ticker = yf.Ticker(self.symbol)
+        df = ticker.history(period=target_period)
+
+        if df.empty or "Close" not in df.columns:
+            raise ValueError(
+                f"'{self.symbol}' için fiyat geçmişi bulunamadı! Sembolü kontrol edin."
+            )
+
+        df = df[df["Close"].notna() & (df["Close"] > 0)].copy()
+        if df.empty:
+            raise ValueError(f"'{self.symbol}' için geçerli kapanış fiyatı bulunamadı!")
+        return df
+
     def get_data(self):
         """Veriyi çeker, indikatörleri ekler ve temizlenmiş DataFrame döner."""
         print(f"[+] {self.symbol} için veri indiriliyor...")

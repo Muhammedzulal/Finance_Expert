@@ -466,9 +466,9 @@ class IlgiFiltresiTesti(unittest.TestCase):
                     for h in json.loads(dosya.read_text(encoding="utf-8"))}
         self.assertEqual(kararlar["SPK, iki şirketin sermaye artırımını ona"], "hisse")
         self.assertEqual(kararlar["2027'de 31 bin 54 sözleşmeli sağlık pers"], "ilgisiz")
-        self.assertEqual(kararlar["KAMUYU AYDINLATMA PLATFORMUKamuyu Aydınl"], "toplu")
-        self.assertEqual(kararlar["TEB YATIRIM MENKUL DEĞERLER A.Ş.Yatırım "], "hisse_disi")
-        self.assertEqual(kararlar["EKOS TEKNOLOJİ VE ELEKTRİK A.Ş.Payların "], "eslesmemis")
+        self.assertEqual(kararlar["KAMUYU AYDINLATMA PLATFORMU Kamuyu Aydın"], "toplu")
+        self.assertEqual(kararlar["TEB YATIRIM MENKUL DEĞERLER A.Ş. Yatırım"], "hisse_disi")
+        self.assertEqual(kararlar["EKOS TEKNOLOJİ VE ELEKTRİK A.Ş. Payların"], "hisse")
 
 
 class IcerikDenetimiTesti(unittest.TestCase):
