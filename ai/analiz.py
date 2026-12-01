@@ -1,7 +1,7 @@
 """Haber analizi çekirdeği: yerel LLM ile Analysis nesnesi üretir.
 
 Backend'e bağlı çalıştırma: python ai/worker.py
-Çevrimdışı deneme:          python ai/gecici/cevrimdisi.py
+Gerçek veriyle tutarlılık:  python ai/tutarlilik.py
 
 Akış: News -> model (Türkçe cevap) -> çeviri katmanı -> içerik denetimi
       -> şema doğrulaması -> kayıt
@@ -17,7 +17,8 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 
-import ollama
+
+from bicim import metni_duzenle, uzunluk_sorunu, yon_celiskisi
 from jsonschema import Draft202012Validator, FormatChecker
 
 # Docker Compose AI_MODEL ile değiştirir (docker-compose.yml); varsayılan yerel model
@@ -59,11 +60,14 @@ SADECE şu JSON'u döndür:
 {{"ozet": "haberin tek cümlelik özeti",
   "etkiler": [
     {{"hisse": "listedeki kod",
-      "etki": "olumlu, olumsuz, notr veya belirsiz",
-      "guven": "dusuk, orta veya yuksek",
-      "gerekce": "tek kısa cümle"}}
+      "gerekce": "tek kısa cümle: haber bu hisseyi nasıl etkileyebilir",
+      "etki": "olumlu, olumsuz, notr veya belirsiz (gerekçeyle AYNI yönde)",
+      "guven": "dusuk, orta veya yuksek"}}
   ]}}
 
+Önce gerekçeyi yaz, sonra etkiyi gerekçene bakarak seç. Gerekçe baskı, düşüş, zarar
+ya da zorluk anlatıyorsa etki "olumlu" OLAMAZ; artış, büyüme ya da iyileşme anlatıyorsa
+"olumsuz" OLAMAZ. Hem olumlu hem olumsuz yön varsa "belirsiz" seç.
 "hisse" alanına şirket adını değil, listedeki KODU harfi harfine aynen yaz.
 Listedeki her kod için "etkiler" içinde tam olarak bir kayıt olmalı.
 
@@ -168,6 +172,7 @@ def modele_sor(haber, sicaklik=0):
                                baslik=haber["title"], ozet=ozet)
     else:
         icerik = OZET_PROMPT.format(baslik=haber["title"], ozet=ozet)
+    import ollama  # yalnız model çağrısında gerekir; filtre ve testler ollama olmadan çalışır
     cevap = ollama.chat(
         model=MODEL,
         messages=[
@@ -210,7 +215,7 @@ def analysis_olustur(haber, model_cevabi, surum, uyari):
         kalan.remove(hisse)
         yon = YON.get(str(e.get("etki", "")).strip().lower(), "uncertain")
         guven = GUVEN.get(str(e.get("guven", "")).strip().lower(), 0.3)
-        gerekce = str(e.get("gerekce", "")).strip() or "Gerekçe belirtilmedi."
+        gerekce = metni_duzenle(str(e.get("gerekce", "")).strip() or "Gerekçe belirtilmedi.")
         impacts.append({"symbol": hisse, "direction": yon, "confidence": guven, "reason": gerekce})
 
     analiz = {
@@ -220,7 +225,7 @@ def analysis_olustur(haber, model_cevabi, surum, uyari):
         "model": MODEL,
         "prompt_version": PROMPT_VERSION,
         "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "summary": str(model_cevabi.get("ozet", "")).strip() or haber["title"],
+        "summary": metni_duzenle(str(model_cevabi.get("ozet", "")).strip() or haber["title"]),
         "impacts": impacts,
     }
     if uyari:
@@ -237,6 +242,13 @@ def kontrol_et(haber, analiz, dogrulayici):
         ifade = yasak_ifade_bul(metin)
         if ifade:
             return f"içerik: işlem yönlendirmesi ya da teknik sinyal ('{ifade}')"
+    for imp in analiz["impacts"]:
+        celiski = yon_celiskisi(imp["direction"], imp["reason"])
+        if celiski:
+            return f"tutarsızlık ({imp['symbol']}): {celiski}"
+    sorun = uzunluk_sorunu(analiz["summary"], [imp["reason"] for imp in analiz["impacts"]])
+    if sorun:
+        return f"biçim: {sorun}"
     hatalar = list(dogrulayici.iter_errors(analiz))
     if hatalar:
         return f"şema: {hatalar[0].message}"

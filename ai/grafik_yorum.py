@@ -12,6 +12,7 @@ Akış:
 Kullanım:
   python ai/grafik_yorum.py                        # Muhammed'in 8 sembolü
   python ai/grafik_yorum.py --sembol THYAO.IS GARAN.IS
+  python ai/grafik_yorum.py --dosya ai/ornekler/gercek_indikatorler.json   # internetsiz, tekrarlanabilir
 
 Sonuç ekrana ve ai/cikti/grafik_yorumlari.json dosyasına yazılır.
 Çıktı biçimi bir sözleşme TASLAĞIDIR (ChartCommentary); Berke'nin onayı bekleniyor.
@@ -29,6 +30,7 @@ PROJE = AI.parent
 sys.path.insert(0, str(AI))
 
 from analiz import MAKS_DENEME, MODEL, tr_kucuk  # noqa: E402
+from bicim import metni_duzenle  # noqa: E402
 
 PROMPT_VERSION = "chart-commentary-v1-tr"
 TASLAK_SURUM = "0.1-taslak"
@@ -372,7 +374,7 @@ def yorum_uret(sembol, satirlar, yazdir=modele_yazdir):
     for deneme in range(1, MAKS_DENEME + 1):
         try:
             aday = yazdir(ad, sembol, g["tarih"], gercekler, sicaklik=0 if deneme == 1 else 0.4)
-            aday = str(aday.get("yorum", "")).strip()
+            aday = metni_duzenle(str(aday.get("yorum", "")).strip())
         except Exception as hata:
             son_hata = f"model: {hata}"
             continue
@@ -381,7 +383,7 @@ def yorum_uret(sembol, satirlar, yazdir=modele_yazdir):
             yorum, kaynak = aday, "model"
             break
     if yorum is None:
-        yorum = sablon_yorum(ad, gercekler)
+        yorum = metni_duzenle(sablon_yorum(ad, gercekler))
 
     son = satirlar[-1]
     return {
@@ -405,14 +407,24 @@ def yorum_uret(sembol, satirlar, yazdir=modele_yazdir):
     }
 
 
+def dosyadan_veri(dosya):
+    """Muhammed'in gercek_indikatorler.json dosyası: {sembol: son_25_gun_serisi}."""
+    veri = json.loads(Path(dosya).read_text(encoding="utf-8"))
+    return {sembol: d["son_25_gun_serisi"] for sembol, d in veri["semboller"].items()
+            if d.get("son_25_gun_serisi")}
+
+
 def main():
     p = argparse.ArgumentParser(description="Grafik göstergelerinden Türkçe yorum üretir.")
     p.add_argument("--sembol", nargs="+", default=list(SEMBOLLER), help="Yahoo sembolleri")
+    p.add_argument("--dosya", help="Canlı veri yerine indikatör dosyası "
+                                    "(ör. ai/ornekler/gercek_indikatorler.json)")
     a = p.parse_args()
 
+    dosya_verisi = dosyadan_veri(a.dosya) if a.dosya else None
     sonuclar = []
     for sembol in a.sembol:
-        satirlar = muhammed_verisi(sembol)
+        satirlar = dosya_verisi.get(sembol) if dosya_verisi is not None else muhammed_verisi(sembol)
         if not satirlar:
             continue
         s = yorum_uret(sembol, satirlar)

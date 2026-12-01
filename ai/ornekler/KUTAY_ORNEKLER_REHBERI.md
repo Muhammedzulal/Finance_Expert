@@ -42,8 +42,7 @@ Tüm örnekler `ai/ornekler/` dizini altına yerleştirilmiştir:
    ```sh
    python ai/tutarlilik.py --dosya ai/ornekler/gercek_haberler.json --limit 8 --tekrar 5
    ```
-2. **`ai/gecici/` Klasöründen Geçiş:**
-   `ai/README.md` dosyasında belirtilen geçici dönüştürücü yerine doğrudan bu JSON verisini kullanabilir ya da backend üzerinden canlı işleri alabilirsin.
+2. **`ai/gecici/` kaldırıldı:** `tutarlilik.py` artık varsayılan olarak bu dosyayı okur; canlı işler backend üzerinden alınır.
 
 ---
 
