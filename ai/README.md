@@ -8,6 +8,7 @@ uygun sonuç üretir. Uygulama al/sat/tut önerisi üretmez; haberin olası etki
 | Dosya | Görevi |
 | --- | --- |
 | `worker.py` | Backend'den iş alır (`claim`), analiz eder, sonucu kaydeder ya da `fail` bildirir |
+| `ilgi_filtresi.py` | Haberi modele göndermeden ayırır: rutin, içeriksiz, pay dışı araç, toplu duyuru, ilgisiz ve hisse kodu eşleşmemiş haberler kuralla geçilir |
 | `analiz.py` | Analiz çekirdeği: prompt, model çağrısı, Türkçe cevabın sözleşmeye çevrilmesi, içerik denetimi |
 | `piyasa.py` | Modele verilen fiyat bağlamı (son kapanış, 1/5/20 günlük değişim, RSI, 50 günlük ortalama) |
 | `grafik_yorum.py` | Muhammed'in indikatörlerinden (SMA 50, EMA 20, RSI, Bollinger, % değişim) al/sat demeden Türkçe grafik yorumu |
@@ -30,6 +31,7 @@ ollama pull qwen3.5:4b
 
 ```sh
 python ai/test_worker.py              # testler
+python ai/ilgi_filtresi.py            # 47 gerçek haberin hangi kategoriye düştüğünü gösterir (model gerekmez)
 python ai/worker.py                   # backend'e bağlı sürekli çalışma
 python ai/worker.py --bir-kez         # bekleyen işleri bitirip çık
 python ai/tutarlilik.py               # tutarlılık ölçümü (Ollama gerekir)
@@ -42,7 +44,10 @@ python ai/gecici/cevrimdisi.py        # backend olmadan deneme (Ollama gerekir)
 - Model hisse kodu belirlemez; yalnız haberle gelen semboller değerlendirilir.
 - Eksik, şemaya uymayan ya da al/sat, hedef fiyat, kesin kazanç içeren çıktı kaydedilmez;
   en fazla 3 deneme yapılır, sonra iş `fail` olarak bildirilir.
-- Hisse eşleşmeyen haberlerde yalnız özet üretilir, `impacts: []` kaydedilir.
+- Hisse eşleşmeyen piyasa haberlerinde yalnız özet üretilir, `impacts: []` kaydedilir.
+- İlgi filtresinin elediği haberler modele gitmez; `model: "kural-filtresi"` ile açıklayıcı bir
+  özet kaydedilir. İçeriği boş hisseli KAP bildirimlerinde her hisse `uncertain` (0.3) işaretlenir.
+  Hisse kodu bulunamayan KAP bildirimleri "ilgisiz" sayılmaz, ayrıca listelenir.
 - Fiyat verisi yalnız bağlamdır; etki yönünü haberin içeriği belirler. Fiyat verisi
   alınamazsa analiz bağlamsız yapılır.
 - Sözleşme sürümü ve varsa zorunlu uyarı metni şemadan okunur.
