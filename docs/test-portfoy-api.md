@@ -4,7 +4,7 @@ Görev: fiyat geçmişi, işlem geçmişi ve portföy API'lerini mobil uygulaman
 kullanacağı akışla test etmek; her işlemden sonra API yanıtını ve veritabanı
 kaydını kontrol etmek.
 
-Test dosyası: `tests/test_portfoy_api_e2e.py` (12 test).
+Test dosyası: `tests/test_portfoy_api_e2e.py` (16 test). API'nin ayrıntılı dokümanı: `docs/api-cuzdan-islem.md`.
 
 ## Neyi test ediyor?
 
@@ -22,6 +22,10 @@ Test dosyası: `tests/test_portfoy_api_e2e.py` (12 test).
 | 10 | Tüm pozisyonu satmak | Değerlemede pozisyon kalmıyor | Pozisyon satırı silindi, `realized_pnl = 45.30` |
 | 11 | Eşzamanlı iki alış (2 × 60.000 TL) | Biri 201, diğeri 409 | Tek trade, bakiye `40000.00` |
 | 12 | Aynı anahtarla eşzamanlı 3 istek | Bir 201, iki 200, tek `trade_id` | Tek trade |
+| 13 | Hata yanıtları | Her hatada sabit `code` (ör. `INVALID_WALLET_ID`, `INSUFFICIENT_FUNDS`) | Başarısız isteklerde trade yok |
+| 14 | Hatalı doğrudan yazma | — | Eksi bakiye, 0 adetli pozisyon, çift pozisyon, alışta K/Z, anahtarsız işlem reddedilir |
+| 15 | Denetim aracı | — | `tools/check_wallet_consistency.py` bütün cüzdanları tutarlı bulur |
+| 16 | 8 kanaldan 40 karışık eşzamanlı işlem | Yalnızca 201 veya 409 | Trade sayısı ve denetim tutarlı |
 
 Beklenen tutarlar elle hesaplandı. Testler backend'in kendi hesabını değil,
 bu bağımsız hesabı esas alıyor.
@@ -51,7 +55,12 @@ Ortam değişkenleri tanımlı değilse testler atlanır, CI'daki sözleşme iş
 bozmaz. Testler her çalıştırmada yeni kullanıcı açar; tekrar tekrar
 çalıştırılabilir.
 
-## Sonuç (23.11.2026, MySQL 8.0)
+## Sonuç
+
+**02.12.2026:** Hata yanıtları ve veritabanı tutarlılığı çalışmasından sonra 16 testin 16'sı geçti
+(üç ardışık çalıştırma). CI'daki birim testleri de 101/101 geçti.
+
+**23.11.2026 (MySQL 8.0):**
 
 - 12 testin 12'si geçti, üç ardışık çalıştırmada da sonuç aynı.
 - Kontrol amaçlı, backend'in bir kopyasına bilerek iki hata konuldu: satışta

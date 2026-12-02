@@ -137,8 +137,8 @@ CREATE TABLE `positions` (
   KEY `symbol` (`symbol`),
   CONSTRAINT `positions_ibfk_1` FOREIGN KEY (`wallet_id`) REFERENCES `wallets` (`wallet_id`),
   CONSTRAINT `positions_ibfk_2` FOREIGN KEY (`symbol`) REFERENCES `stocks` (`symbol`),
-  CONSTRAINT `chk_position_cost` CHECK ((`average_cost` >= 0)),
-  CONSTRAINT `chk_position_quantity` CHECK ((`quantity` >= 0))
+  CONSTRAINT `chk_position_cost` CHECK ((`average_cost` > 0)),
+  CONSTRAINT `chk_position_quantity` CHECK ((`quantity` > 0))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -198,7 +198,7 @@ CREATE TABLE `trades` (
   `total_amount` decimal(18,2) NOT NULL,
   `realized_pnl` decimal(18,2) NOT NULL DEFAULT '0.00',
   `executed_at` datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
-  `idempotency_key` char(36) DEFAULT NULL,
+  `idempotency_key` char(36) NOT NULL,
   `currency` char(3) NOT NULL DEFAULT 'TRY',
   `quote_as_of` datetime(6) DEFAULT NULL,
   PRIMARY KEY (`trade_id`),
@@ -208,7 +208,8 @@ CREATE TABLE `trades` (
   CONSTRAINT `trades_ibfk_2` FOREIGN KEY (`symbol`) REFERENCES `stocks` (`symbol`),
   CONSTRAINT `chk_trade_price` CHECK ((`price` > 0)),
   CONSTRAINT `chk_trade_quantity` CHECK ((`quantity` > 0)),
-  CONSTRAINT `chk_trade_total` CHECK ((`total_amount` > 0))
+  CONSTRAINT `chk_trade_total` CHECK ((`total_amount` > 0)),
+  CONSTRAINT `chk_trade_buy_pnl` CHECK (((`side` = _utf8mb4'SELL') or (`realized_pnl` = 0)))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 

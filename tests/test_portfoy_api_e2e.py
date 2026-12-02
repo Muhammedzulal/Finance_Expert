@@ -479,3 +479,120 @@ def test_12_eszamanli_ayni_anahtar_tek_islem(db):
     assert len({r[1]["trade_id"] for r in results}) == 1
     assert trade_count(db, nwid) == 1
     assert wallet_row(db, nwid)["cash_balance"] == Decimal("97000.00")
+
+
+# --------------------------------------------------
+# Hata yanitlari ve veritabani tutarliligi
+# --------------------------------------------------
+
+def assert_error(status_body, status, code):
+    status_code, body = status_body
+    assert status_code == status, body
+    assert body["code"] == code, body
+    assert "detail" in body
+    return body
+
+
+def test_13_hata_yanitlari_kod_tasir(db):
+    token, wid, nwid = new_user(db)
+    other_token, other_wid, _ = new_user(db)
+
+    assert_error(api("GET", "/api/v1/wallets/1abc", token=token), 400, "INVALID_WALLET_ID")
+    assert_error(api("GET", f"/api/v1/wallets/{other_wid}/valuation", token=token), 404, "WALLET_NOT_FOUND")
+    assert_error(api("GET", f"/api/v1/wallets/{wid}/trades"), 401, "UNAUTHORIZED")
+    assert_error(api("GET", "/api/v1/stocks/ZZZZZ/history"), 404, "STOCK_NOT_FOUND")
+    assert_error(api("GET", "/api/v1/stocks/thyao/history"), 422, "INVALID_SYMBOL")
+    body = assert_error(api("GET", f"/api/v1/wallets/{wid}/trades?limit=0", token=token), 422, "VALIDATION_ERROR")
+    assert isinstance(body["detail"], list)
+
+    post_quote(SYMBOL, "300.00")
+    status, body, _ = trade(wid, token, "buy", 1000)
+    assert (status, body["code"], body["detail"]) == (409, "INSUFFICIENT_FUNDS", "INSUFFICIENT_FUNDS")
+    status, body, _ = trade(wid, token, "sell", 1)
+    assert (status, body["code"]) == (409, "INSUFFICIENT_POSITION")
+    status, body, _ = trade(wid, token, "buy", 1, symbol="ZZZZZ")
+    assert (status, body["code"]) == (400, "UNKNOWN_SYMBOL")
+    status, body, _ = trade(wid, token, "buy", 10_000_001)
+    assert (status, body["code"]) == (422, "VALIDATION_ERROR")
+    assert trade_count(db, nwid) == 0
+
+
+def test_14_veritabani_hatali_yazmayi_reddeder(db):
+    """Kod hatasi olsa bile veritabani tutarsiz satira izin vermemeli."""
+    pymysql = pytest.importorskip("pymysql")
+    token, wid, nwid = new_user(db)
+    post_quote(SYMBOL, "300.00")
+    status, body, _ = trade(wid, token, "buy", 2)
+    assert status == 201, body
+    snapshot = (wallet_row(db, nwid), position_row(db, nwid), trade_count(db, nwid))
+
+    bad_writes = [
+        ("UPDATE wallets SET cash_balance = -0.01 WHERE wallet_id = %s", (nwid,)),
+        ("UPDATE positions SET quantity = 0 WHERE wallet_id = %s", (nwid,)),
+        ("UPDATE positions SET average_cost = 0 WHERE wallet_id = %s", (nwid,)),
+        ("INSERT INTO positions (wallet_id, symbol, quantity, average_cost) VALUES (%s, %s, 1, 1)",
+         (nwid, SYMBOL)),  # ayni hisse icin ikinci satir
+        ("""INSERT INTO trades (wallet_id, symbol, side, quantity, price, total_amount,
+                               realized_pnl, idempotency_key, currency)
+            VALUES (%s, %s, 'BUY', 1, 1, 1, 5.00, %s, 'TRY')""", (nwid, SYMBOL, str(uuid.uuid4()))),
+        ("""INSERT INTO trades (wallet_id, symbol, side, quantity, price, total_amount,
+                               realized_pnl, idempotency_key, currency)
+            VALUES (%s, %s, 'BUY', 1, 1, 1, 0, NULL, 'TRY')""", (nwid, SYMBOL)),
+        ("""INSERT INTO trades (wallet_id, symbol, side, quantity, price, total_amount,
+                               realized_pnl, idempotency_key, currency)
+            VALUES (%s, %s, 'SELL', 0, 1, 1, 0, %s, 'TRY')""", (nwid, SYMBOL, str(uuid.uuid4()))),
+    ]
+    for sql, params in bad_writes:
+        with pytest.raises((pymysql.err.IntegrityError, pymysql.err.OperationalError)), db.cursor() as cur:
+            cur.execute(sql, params)
+
+    assert (wallet_row(db, nwid), position_row(db, nwid), trade_count(db, nwid)) == snapshot
+
+
+def test_15_denetim_araci_tum_cuzdanlari_tutarli_bulur(db, user):
+    import importlib.util
+    from pathlib import Path
+    spec = importlib.util.spec_from_file_location(
+        "wallet_audit", Path(__file__).resolve().parents[1] / "tools/check_wallet_consistency.py")
+    audit = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(audit)
+
+    # Ana senaryodaki cuzdan: 4 islem (alis, alis, kismi satis, tam satis)
+    _, _, nwid = user
+    [report] = audit.load_and_audit(db, nwid)
+    assert report.ok, report.problems
+    assert report.trade_count == 3 + 1
+
+    # Veritabanindaki butun cuzdanlar
+    reports = audit.load_and_audit(db)
+    bad = {r.wallet_id: r.problems for r in reports if not r.ok}
+    assert not bad, bad
+
+
+def test_16_eszamanli_karisik_islemler_tutarli_kalir(db):
+    """Ayni cuzdana 8 paralel kanaldan 40 karisik alis/satis."""
+    import importlib.util
+    import random
+    from pathlib import Path
+    spec = importlib.util.spec_from_file_location(
+        "wallet_audit", Path(__file__).resolve().parents[1] / "tools/check_wallet_consistency.py")
+    audit = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(audit)
+
+    token, wid, nwid = new_user(db)
+    post_quote(SYMBOL, "250.00")
+    status, body, _ = trade(wid, token, "buy", 50)   # satislar icin baslangic pozisyonu
+    assert status == 201, body
+
+    rng = random.Random(42)
+    orders = [("buy" if rng.random() < 0.5 else "sell", rng.randint(1, 5)) for _ in range(40)]
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        results = list(pool.map(lambda o: trade(wid, token, o[0], o[1]), orders))
+
+    statuses = [r[0] for r in results]
+    assert set(statuses) <= {201, 409}, [r for r in results if r[0] not in (201, 409)]
+    assert all(r[1]["code"] == "INSUFFICIENT_POSITION" for r in results if r[0] == 409)
+    assert trade_count(db, nwid) == 1 + statuses.count(201)
+
+    [report] = audit.load_and_audit(db, nwid)
+    assert report.ok, report.problems
