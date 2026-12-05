@@ -644,13 +644,14 @@ def get_news(
         )
         AND (
             :cursor_time IS NULL
-            OR n.fetched_at < :cursor_time
+            OR COALESCE(n.published_at, n.fetched_at) < :cursor_time
             OR (
-                n.fetched_at = :cursor_time
+                COALESCE(n.published_at, n.fetched_at) = :cursor_time
                 AND n.news_id < :cursor_id
             )
         )
         ORDER BY
+            COALESCE(n.published_at, n.fetched_at) DESC,
             n.fetched_at DESC,
             n.news_id DESC
         LIMIT :limit
@@ -684,7 +685,7 @@ def get_news(
                 last_row = selected_rows[-1]
 
                 next_cursor = create_cursor(
-                    last_row["fetched_at"],
+                    last_row["published_at"] or last_row["fetched_at"],
                     last_row["news_id"]
                 )
 
@@ -1327,23 +1328,26 @@ def claim_analysis_job(
             )
 
             # Bekleyen veya kilit suresi dolmus gorevleri sec.
-            # Biten isler ve maksimum deneme sayisina
-            # ulasan isler tekrar verilmez.
+            # En guncel yayin tarihli haberler once analiz edilir ki
+            # kullanici ekranindaki ust haberler hizla AI yorumu alsin.
             job = connection.execute(
                 text("""
-                    SELECT news_id, status, attempts
-                    FROM analysis_jobs
-                    WHERE attempts < :max_attempts
+                    SELECT aj.news_id, aj.status, aj.attempts
+                    FROM analysis_jobs aj
+                    INNER JOIN news n ON n.news_id = aj.news_id
+                    WHERE aj.attempts < :max_attempts
                       AND (
-                          status = 'pending'
+                          aj.status = 'pending'
                           OR (
-                              status = 'processing'
-                              AND locked_until < UTC_TIMESTAMP(6)
+                              aj.status = 'processing'
+                              AND aj.locked_until < UTC_TIMESTAMP(6)
                           )
                       )
-                    ORDER BY created_at ASC, news_id ASC
+                    ORDER BY COALESCE(n.published_at, n.fetched_at) DESC,
+                             aj.created_at DESC,
+                             aj.news_id DESC
                     LIMIT 1
-                    FOR UPDATE SKIP LOCKED
+                    FOR UPDATE OF aj SKIP LOCKED
                 """),
                 {"max_attempts": MAX_ANALYSIS_ATTEMPTS}
             ).mappings().first()

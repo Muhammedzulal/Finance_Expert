@@ -495,7 +495,7 @@ def adapt_bloomberg_news(raw_item: dict[str, Any]) -> dict[str, Any]:
     published_at = parse_rfc3339_or_none(published_raw)
 
     fetched_raw = raw_item.get("fetched_at")
-    fetched_at = parse_rfc3339_or_none(fetched_raw) or now_rfc3339()
+    fetched_at = parse_rfc3339_or_none(fetched_raw) or published_at or now_rfc3339()
 
     # Semboller ve anahtar kelimeler
     full_text = f"{title} {summary}"
@@ -571,7 +571,7 @@ def adapt_kap_disclosure(raw_item: dict[str, Any]) -> dict[str, Any]:
     published_at = parse_rfc3339_or_none(published_raw)
 
     fetched_raw = raw_item.get("fetched_at")
-    fetched_at = parse_rfc3339_or_none(fetched_raw) or now_rfc3339()
+    fetched_at = parse_rfc3339_or_none(fetched_raw) or published_at or now_rfc3339()
 
     matched_keywords = raw_item.get("matched_keywords") or extract_keywords(full_text)
     matched_keywords = list(dict.fromkeys(matched_keywords))
@@ -611,7 +611,7 @@ def adapt_mynet_news(raw_item: dict[str, Any]) -> dict[str, Any]:
     published_at = parse_rfc3339_or_none(published_raw)
 
     fetched_raw = raw_item.get("fetched_at")
-    fetched_at = parse_rfc3339_or_none(fetched_raw) or now_rfc3339()
+    fetched_at = parse_rfc3339_or_none(fetched_raw) or published_at or now_rfc3339()
 
     full_text = f"{title} {summary}"
     symbols = extract_symbols(full_text)
@@ -653,7 +653,7 @@ def adapt_aa_news(raw_item: dict[str, Any]) -> dict[str, Any]:
     published_at = parse_rfc3339_or_none(published_raw)
 
     fetched_raw = raw_item.get("fetched_at")
-    fetched_at = parse_rfc3339_or_none(fetched_raw) or now_rfc3339()
+    fetched_at = parse_rfc3339_or_none(fetched_raw) or published_at or now_rfc3339()
 
     full_text = f"{title} {summary}"
     symbols = extract_symbols(full_text)
@@ -695,7 +695,7 @@ def adapt_investing_news(raw_item: dict[str, Any]) -> dict[str, Any]:
     published_at = parse_rfc3339_or_none(published_raw)
 
     fetched_raw = raw_item.get("fetched_at")
-    fetched_at = parse_rfc3339_or_none(fetched_raw) or now_rfc3339()
+    fetched_at = parse_rfc3339_or_none(fetched_raw) or published_at or now_rfc3339()
 
     full_text = f"{title} {summary}"
     symbols = extract_symbols(full_text)
