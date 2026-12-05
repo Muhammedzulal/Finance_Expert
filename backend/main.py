@@ -22,6 +22,7 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Header, Query, Depends, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -43,6 +44,14 @@ app = FastAPI(
     title="Finance Expert API",
     description="Finance Expert mobil uygulamasinin REST API servisi",
     version="1.0.0"
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 
@@ -2101,7 +2110,8 @@ def run_trade_transaction(numeric_wallet_id: int, user_id: int, body: TradeReque
         ).scalar_one().replace(tzinfo=timezone.utc)
         quote_time = quote["as_of"].replace(tzinfo=timezone.utc)
         age_seconds = (db_utc_now - quote_time).total_seconds()
-        if bool(quote["is_delayed"]) or not (0 <= age_seconds <= MAX_QUOTE_AGE_SECONDS):
+        allow_delayed_demo = os.getenv("TRADE_DEMO_ALLOW_DELAYED", "").strip().lower() in ("1", "true", "yes")
+        if not allow_delayed_demo and (bool(quote["is_delayed"]) or not (0 <= age_seconds <= MAX_QUOTE_AGE_SECONDS)):
             raise HTTPException(status_code=409, detail="STALE_QUOTE")
         if quote["currency"] != wallet["currency"]:
             raise HTTPException(status_code=409, detail="VALIDATION_ERROR: Para birimi uyusmuyor")

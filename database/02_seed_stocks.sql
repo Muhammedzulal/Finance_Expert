@@ -55,4 +55,5 @@ INSERT IGNORE INTO stocks (symbol, company_name, market, is_active) VALUES
   ('ULKER', 'Ülker Bisküvi', 'BIST', TRUE),
   ('VESTL', 'Vestel Elektronik', 'BIST', TRUE),
   ('MAVI', 'Mavi Giyim', 'BIST', TRUE),
-  ('OTKAR', 'Otokar Otomotiv ve Savunma', 'BIST', TRUE);
+  ('OTKAR', 'Otokar Otomotiv ve Savunma', 'BIST', TRUE),
+  ('EKGYO', 'Emlak Konut GYO', 'BIST', TRUE);

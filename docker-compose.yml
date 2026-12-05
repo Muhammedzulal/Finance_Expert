@@ -43,6 +43,7 @@ services:
       INTERNAL_API_KEY: ${INTERNAL_API_KEY:?INTERNAL_API_KEY ayarlanmali}
       # TEST ancak lokal testlerde bilincli olarak acilabilir.
       TRADE_ALLOWED_QUOTE_PROVIDERS: ${TRADE_ALLOWED_QUOTE_PROVIDERS:-}
+      TRADE_DEMO_ALLOW_DELAYED: ${TRADE_DEMO_ALLOW_DELAYED:-false}
     ports:
       - "127.0.0.1:${HOST_BACKEND_PORT:-8001}:8000"
     depends_on:

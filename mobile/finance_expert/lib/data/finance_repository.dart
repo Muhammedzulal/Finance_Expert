@@ -26,7 +26,7 @@ class FinanceRepository {
   static final FinanceRepository instance = FinanceRepository._();
 
   final ApiClient _api = ApiClient.instance;
-  CacheDatabase get _cache => LocalCache.db;
+  LocalCacheStore get _cache => LocalCache.db;
 
   Future<Loaded<T>> _load<T>(
     String cacheKey,

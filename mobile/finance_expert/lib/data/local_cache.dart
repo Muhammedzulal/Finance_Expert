@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 /// Önbellekten okunan bir API yanıtı.
 class CachedPayload {
@@ -11,11 +12,8 @@ class CachedPayload {
   const CachedPayload(this.payload, this.updatedAt);
 }
 
-/// Offline-first önbellek: her başarılı API yanıtı Drift (SQLite) tablosuna
-/// yazılır, internet yokken ekranlar buradan beslenir.
-///
-/// Tek bir anahtar-değer tablosu kullandığımız için kod üretimi
-/// (build_runner) gerekmez; tablo SQL ile oluşturulur.
+/// Offline-first önbellek: mobil cihazlarda Drift (SQLite), Web tarayıcıda
+/// ek WASM dosyası gerektirmemesi için bellek içi önbellek kullanır.
 class CacheDatabase extends GeneratedDatabase {
   CacheDatabase() : super(driftDatabase(name: 'finance_expert_cache'));
 
@@ -64,9 +62,44 @@ class CacheDatabase extends GeneratedDatabase {
   Future<void> clear() => customStatement('DELETE FROM api_cache');
 }
 
+/// Web platformunda Drift/WASM olmadan çalışan hafif bellek önbelleği.
+class _WebMemoryCache {
+  final Map<String, CachedPayload> _store = <String, CachedPayload>{};
+
+  Future<void> put(String key, Object? data) async {
+    _store[key] = CachedPayload(
+      jsonDecode(jsonEncode(data)),
+      DateTime.now(),
+    );
+  }
+
+  Future<CachedPayload?> read(String key) async => _store[key];
+
+  Future<void> clear() async => _store.clear();
+}
+
+/// Uygulama boyunca tek önbellek arayüzü.
+class LocalCacheStore {
+  LocalCacheStore._();
+
+  CacheDatabase? _nativeDb;
+  final _WebMemoryCache _webCache = _WebMemoryCache();
+
+  CacheDatabase get _native => _nativeDb ??= CacheDatabase();
+
+  Future<void> put(String key, Object? data) =>
+      kIsWeb ? _webCache.put(key, data) : _native.put(key, data);
+
+  Future<CachedPayload?> read(String key) =>
+      kIsWeb ? _webCache.read(key) : _native.read(key);
+
+  Future<void> clear() =>
+      kIsWeb ? _webCache.clear() : _native.clear();
+}
+
 /// Uygulama boyunca tek veritabanı bağlantısı.
 class LocalCache {
   LocalCache._();
 
-  static final CacheDatabase db = CacheDatabase();
+  static final LocalCacheStore db = LocalCacheStore._();
 }
