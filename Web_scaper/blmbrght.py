@@ -6,7 +6,7 @@ from datetime import datetime
 import feedparser
 
 from keywords import Keywords
-from news_adapter import adapt_bloomberg_news
+from news_adapter import adapt_bloomberg_news, extract_keywords
 from backend_client import BackendClient
 from data_validator import DataValidator
 
@@ -61,8 +61,7 @@ def fetch_and_append_news(sync_backend: bool = True):
         summary = entry.get("summary", "")
         published = entry.get("published", "")
 
-        content_text = f"{title} {summary}".lower()
-        matched_keywords = [kw for kw in FINANCIAL_KEYWORDS if kw in content_text]
+        matched_keywords = extract_keywords(f"{title} {summary}")
 
         if matched_keywords:
             news_item = {
@@ -99,8 +98,9 @@ def fetch_and_append_news(sync_backend: bool = True):
         # 4. Backend'e otomatik aktarım
         if sync_backend and new_adapted_items:
             client = BackendClient()
+            active_symbols = client.get_active_stocks()
             print(f"📡 {len(new_adapted_items)} adet haber backend'e aktarılıyor ({client.base_url})...")
-            stats = client.send_news_batch(new_adapted_items)
+            stats = client.send_news_batch(new_adapted_items, active_symbols=active_symbols)
             print(f"   Sonuç: {stats['created']} yeni kaydedildi, {stats['duplicate']} tekrar, {stats['failed']} hata.")
     else:
         print("💤 Yeni bir finansal haber bulunamadı.")

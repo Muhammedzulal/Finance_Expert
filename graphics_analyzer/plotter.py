@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 import matplotlib.pyplot as plt
 
 
@@ -69,10 +70,11 @@ class ChartPlotter:
         ax2.grid(True, linestyle=":", alpha=0.6)
 
         plt.tight_layout()
-        target_dir = "graphics_analyzer/graphics"
-        os.makedirs(target_dir, exist_ok=True)
-        file_path = os.path.join(target_dir, output_filename)
+        target_dir = Path(__file__).resolve().parent / "graphics"
+        target_dir.mkdir(parents=True, exist_ok=True)
+        file_path = target_dir / output_filename
         plt.savefig(file_path, dpi=300)
-        print(f"[+] Grafik kaydedildi: {os.path.abspath(file_path)}")
+        plt.close(fig)
+        print(f"[+] Grafik kaydedildi: {file_path.resolve()}")
 
         # plt.show()

@@ -11,6 +11,7 @@ Kapsam:
 
 import io
 import json
+import os
 import tempfile
 import unittest
 import urllib.error
@@ -258,6 +259,27 @@ class TestNewsAdapter(unittest.TestCase):
         syms = extract_symbols("TCMB (TCMB) ve İngiltere Merkez Bankası (BoE) faiz kararını açıkladı (Genel).")
         self.assertEqual(syms, [])
 
+    def test_uppercase_turkish_keywords_matched(self):
+        from news_adapter import extract_keywords
+        kws = extract_keywords("TÜFE verisi ve GSYH büyümesi sonrası BIST 100 ile PPK kararı gündemde.")
+        self.assertIn("TÜFE", kws)
+        self.assertIn("GSYH", kws)
+        self.assertIn("BIST 100", kws)
+        self.assertIn("PPK", kws)
+
+    def test_kap_disclosure_type_truncated_to_100(self):
+        raw = {
+            "disclosure_id": "1234567",
+            "title": "THYAO Bildirimi",
+            "disclosure_type": "A" * 150,
+            "summary": "Özet metin",
+            "detail_url": "https://www.kap.org.tr/tr/Bildirim/1234567",
+            "published_at": "2026-12-01T10:00:00Z",
+        }
+        adapted = adapt_kap_disclosure(raw)
+        self.assertLessEqual(len(adapted["disclosure_type"]), 100)
+        NEWS_VALIDATOR.validate(adapted)
+
     def test_kap_detail_html_parser(self):
         sample_html = """
         <html><body>
@@ -364,8 +386,9 @@ class TestQuoteAdapter(unittest.TestCase):
         self.assertEqual(quote["symbol"], "THYAO")
         self.assertEqual(quote["price"], "328.75")
         self.assertEqual(quote["currency"], "TRY")
-        self.assertEqual(quote["provider"], "yfinance")
-        self.assertFalse(quote["is_delayed"])
+        # provider standart büyük harfe normalize edilir (price_scraper ile 409 çakışmasını önler)
+        self.assertEqual(quote["provider"], "YFINANCE")
+        self.assertTrue(quote["is_delayed"])
         QUOTE_VALIDATOR.validate(quote)
 
     def test_invalid_symbol_raises(self):
@@ -505,6 +528,16 @@ class TestBackendClient(unittest.TestCase):
         self.assertEqual(stats["details"][0]["dropped_symbols"], ["UNKNOWN1"])
         # Orijinal sözlük bozulmamalı
         self.assertEqual(item["symbols"], ["THYAO", "UNKNOWN1"])
+
+    def test_default_url_uses_host_backend_port(self):
+        with patch.dict(os.environ, {"HOST_BACKEND_PORT": "8001"}, clear=False):
+            env_backup = os.environ.pop("BACKEND_URL", None)
+            try:
+                client = BackendClient()
+                self.assertEqual(client.base_url, "http://127.0.0.1:8001")
+            finally:
+                if env_backup is not None:
+                    os.environ["BACKEND_URL"] = env_backup
 
     @patch("urllib.request.urlopen")
     def test_send_news_filters_with_active_symbols(self, mock_urlopen):

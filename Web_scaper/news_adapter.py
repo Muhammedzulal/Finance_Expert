@@ -366,7 +366,7 @@ def extract_keywords(text: str) -> list[str]:
     if not text:
         return []
     lower_text = tr_lower(text)
-    matched = [kw for kw in FINANCIAL_KEYWORDS if kw in lower_text]
+    matched = [kw for kw in FINANCIAL_KEYWORDS if tr_lower(kw) in lower_text]
     # Tekilleştir ve sıralamayı koru
     seen = set()
     result = []
@@ -543,6 +543,8 @@ def adapt_kap_disclosure(raw_item: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("KAP bildirimi başlığı boş olamaz")
 
     disclosure_type = clean_html(raw_item.get("disclosure_type") or "") or None
+    if disclosure_type and len(disclosure_type) > 100:
+        disclosure_type = disclosure_type[:100].rstrip()
     summary = clean_html(raw_item.get("summary") or "")
     detail_text = clean_html(raw_item.get("detail_text") or "")
 

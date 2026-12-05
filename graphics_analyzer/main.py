@@ -61,8 +61,18 @@ def main(sync_backend: bool = True):
             # 4. BIST Hisseleri için Fiyat Geçmişini (Grafik için çok günlük) Backend'e Aktar
             if sync_backend and backend_client and symbol.endswith(".IS"):
                 try:
-                    hist_quotes = quotes_from_dataframe(symbol, df, provider="yfinance", limit=30)
-                    stats = backend_client.send_quotes_batch(hist_quotes)
+                    hist_quotes = quotes_from_dataframe(
+                        symbol,
+                        df,
+                        provider="YFINANCE",
+                        is_delayed=True,
+                        limit=30,
+                    )
+                    active_symbols = backend_client.get_active_stocks()
+                    stats = backend_client.send_quotes_batch(
+                        hist_quotes,
+                        active_symbols=active_symbols,
+                    )
                     print(
                         f"[📡 Backend Quotes] {symbol} ({len(hist_quotes)} gün) -> "
                         f"{stats['created']} yeni, {stats['duplicate']} tekrar, {stats['failed']} hata"

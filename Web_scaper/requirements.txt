@@ -1,0 +1,7 @@
+# Web_scaper bağımlılıkları
+feedparser>=6.0.11
+requests>=2.31.0
+beautifulsoup4>=4.12.0
+yfinance>=0.2.40
+jsonschema[format]>=4.22.0
+playwright>=1.45.0

@@ -16,7 +16,7 @@ import feedparser
 import requests
 
 from keywords import Keywords
-from news_adapter import adapt_aa_news
+from news_adapter import adapt_aa_news, extract_keywords
 from backend_client import BackendClient
 from data_validator import DataValidator
 
@@ -91,8 +91,7 @@ def fetch_and_append_news(sync_backend: bool = True) -> list[dict]:
             summary = entry.get("summary", "").strip()
             published = entry.get("published", "") or entry.get("pubDate", "")
 
-            content_text = f"{title} {summary}".lower()
-            matched_keywords = [kw for kw in FINANCIAL_KEYWORDS if kw in content_text]
+            matched_keywords = extract_keywords(f"{title} {summary}")
 
             # Ekonomi kategorisinde olduğu için anahtar kelime veya ekonomi bağlamı
             if matched_keywords or len(title) > 20:
@@ -128,8 +127,9 @@ def fetch_and_append_news(sync_backend: bool = True) -> list[dict]:
         # Backend'e otomatik aktarım
         if sync_backend and new_adapted_items:
             client = BackendClient()
+            active_symbols = client.get_active_stocks()
             logger.info(f"📡 {len(new_adapted_items)} adet AA haberi backend'e aktarılıyor ({client.base_url})...")
-            stats = client.send_news_batch(new_adapted_items)
+            stats = client.send_news_batch(new_adapted_items, active_symbols=active_symbols)
             logger.info(f"   Sonuç: {stats['created']} yeni, {stats['duplicate']} tekrar, {stats['failed']} hata.")
     else:
         logger.info("💤 Yeni AA ekonomi haberi bulunamadı.")

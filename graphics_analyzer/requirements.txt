@@ -1,0 +1,5 @@
+# graphics_analyzer bağımlılıkları
+yfinance>=0.2.40
+pandas>=2.2.0
+matplotlib>=3.8.0
+jsonschema[format]>=4.22.0

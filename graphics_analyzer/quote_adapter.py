@@ -53,8 +53,8 @@ def create_quote(
     price: float | Decimal | int | str,
     as_of: datetime | str | None = None,
     currency: str = "TRY",
-    provider: str = "yfinance",
-    is_delayed: bool = False,
+    provider: str = "YFINANCE",
+    is_delayed: bool = True,
 ) -> dict[str, Any]:
     """Sözleşmeye uygun Quote nesnesi üretir."""
     norm_symbol = clean_symbol(symbol)
@@ -62,6 +62,7 @@ def create_quote(
         raise ValueError(f"Sözleşmeye uymayan hisse sembolü: {symbol} -> {norm_symbol}")
 
     formatted_price = format_money(price)
+    norm_provider = (provider or "YFINANCE").strip().upper()
 
     # Zaman damgası
     if as_of is None:
@@ -81,7 +82,7 @@ def create_quote(
         "price": formatted_price,
         "currency": currency,
         "as_of": as_of_str,
-        "provider": provider,
+        "provider": norm_provider,
         "is_delayed": is_delayed,
     }
 
@@ -105,8 +106,8 @@ def _timestamp_to_rfc3339(index_tarih) -> str:
 def quote_from_dataframe(
     symbol: str,
     df,
-    provider: str = "yfinance",
-    is_delayed: bool = False,
+    provider: str = "YFINANCE",
+    is_delayed: bool = True,
 ) -> dict[str, Any]:
     """DataLoader çıktısı DataFrame'den son kapanış fiyatını alarak Quote üretir."""
     if df is None or len(df) == 0:
@@ -129,8 +130,8 @@ def quote_from_dataframe(
 def quotes_from_dataframe(
     symbol: str,
     df,
-    provider: str = "yfinance",
-    is_delayed: bool = False,
+    provider: str = "YFINANCE",
+    is_delayed: bool = True,
     limit: int | None = 30,
 ) -> list[dict[str, Any]]:
     """DataFrame satırlarından çok günlük fiyat geçmişi (Quote v1.0 listesi) üretir.

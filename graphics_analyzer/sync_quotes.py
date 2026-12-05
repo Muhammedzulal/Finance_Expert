@@ -69,8 +69,8 @@ def sync_stock_quotes(
             sym_quotes = quotes_from_dataframe(
                 symbol=raw_sym,
                 df=df,
-                provider="yfinance",
-                is_delayed=False,
+                provider="YFINANCE",
+                is_delayed=True,
                 limit=days,
             )
             quotes.extend(sym_quotes)

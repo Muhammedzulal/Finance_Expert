@@ -66,6 +66,17 @@ def _ortam_yukle():
 _ortam_yukle()
 
 
+def _default_backend_url() -> str:
+    """BACKEND_URL yoksa .env.compose içindeki HOST_BACKEND_PORT'u kullanır."""
+    explicit = os.getenv("BACKEND_URL")
+    if explicit and explicit.strip():
+        return explicit.strip()
+    host_port = os.getenv("HOST_BACKEND_PORT")
+    if host_port and host_port.strip().isdigit():
+        return f"http://127.0.0.1:{host_port.strip()}"
+    return "http://127.0.0.1:8000"
+
+
 class BackendClient:
     def __init__(
         self,
@@ -73,11 +84,7 @@ class BackendClient:
         api_key: str | None = None,
         timeout: int = 15,
     ):
-        self.base_url = (
-            base_url
-            or os.getenv("BACKEND_URL")
-            or "http://127.0.0.1:8000"
-        ).rstrip("/")
+        self.base_url = (base_url or _default_backend_url()).rstrip("/")
         self.api_key = api_key or os.getenv("INTERNAL_API_KEY") or ""
         self.timeout = timeout
 

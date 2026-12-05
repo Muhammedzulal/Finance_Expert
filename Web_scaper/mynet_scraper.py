@@ -16,7 +16,7 @@ from pathlib import Path
 from bs4 import BeautifulSoup
 
 from keywords import Keywords
-from news_adapter import adapt_mynet_news
+from news_adapter import adapt_mynet_news, extract_keywords
 from backend_client import BackendClient
 from data_validator import DataValidator
 
@@ -108,8 +108,7 @@ def fetch_and_append_news(sync_backend: bool = True) -> list[dict]:
                 if p_tag:
                     summary = p_tag.get_text(strip=True)
 
-            content_text = f"{title} {summary}".lower()
-            matched_keywords = [kw for kw in FINANCIAL_KEYWORDS if kw in content_text]
+            matched_keywords = extract_keywords(f"{title} {summary}")
 
             # En az bir finansal anahtar kelime eşleşmeli veya borsa sayfasından gelmiş olmalı
             is_borsa_source = "borsa" in target_url
@@ -146,8 +145,9 @@ def fetch_and_append_news(sync_backend: bool = True) -> list[dict]:
         # Backend'e otomatik aktarım
         if sync_backend and new_adapted_items:
             client = BackendClient()
+            active_symbols = client.get_active_stocks()
             logger.info(f"📡 {len(new_adapted_items)} adet Mynet haberi backend'e aktarılıyor ({client.base_url})...")
-            stats = client.send_news_batch(new_adapted_items)
+            stats = client.send_news_batch(new_adapted_items, active_symbols=active_symbols)
             logger.info(f"   Sonuç: {stats['created']} yeni, {stats['duplicate']} tekrar, {stats['failed']} hata.")
     else:
         logger.info("💤 Yeni Mynet finans haberi bulunamadı.")
