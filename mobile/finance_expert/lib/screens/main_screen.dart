@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
@@ -199,18 +201,30 @@ class _HomeTabState extends State<HomeTab> {
   String? _newsError;
   final Map<String, NewsAnalysis?> _analyses = {};
   bool _loading = true;
+  Timer? _autoRefreshTimer;
 
   @override
   void initState() {
     super.initState();
     AppEvents.portfolioChanged.addListener(_loadValuation);
     _loadAll();
+    // Her 1 dakikada bir Piyasa Gündemi, AI analizleri ve portföyü sessizce yenile.
+    _autoRefreshTimer = Timer.periodic(
+      const Duration(seconds: 60),
+      (_) => _refreshSilently(),
+    );
   }
 
   @override
   void dispose() {
+    _autoRefreshTimer?.cancel();
     AppEvents.portfolioChanged.removeListener(_loadValuation);
     super.dispose();
+  }
+
+  Future<void> _refreshSilently() async {
+    if (!mounted) return;
+    await Future.wait([_loadValuation(), _loadNews()]);
   }
 
   Future<void> _loadAll() async {

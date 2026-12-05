@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
@@ -25,26 +27,35 @@ class _WalletScreenState extends State<WalletScreen> {
   Loaded<List<Trade>>? _trades;
   String? _error;
   bool _loading = true;
+  Timer? _autoRefreshTimer;
 
   @override
   void initState() {
     super.initState();
     AppEvents.portfolioChanged.addListener(_load);
     _load();
+    // Her 1 dakikada bir portföy değerlemesini sessizce yenile.
+    _autoRefreshTimer = Timer.periodic(
+      const Duration(seconds: 60),
+      (_) => _load(silent: true),
+    );
   }
 
   @override
   void dispose() {
+    _autoRefreshTimer?.cancel();
     AppEvents.portfolioChanged.removeListener(_load);
     super.dispose();
   }
 
-  Future<void> _load() async {
+  Future<void> _load({bool silent = false}) async {
     if (!mounted) return;
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
+    if (!silent) {
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
+    }
     try {
       final Loaded<Valuation> valuation = await _repo.valuation();
       Loaded<List<Trade>>? trades;

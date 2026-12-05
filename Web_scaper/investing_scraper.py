@@ -30,8 +30,8 @@ if not logger.handlers:
 SCRIPT_DIR = Path(__file__).resolve().parent
 FILE_PATH = SCRIPT_DIR / "investing_market_news.json"
 
-# Çekim aralığı (5 dakika = 300 saniye)
-FETCH_INTERVAL_SECONDS = 5 * 60
+# Çekim aralığı (1 dakika = 60 saniye)
+FETCH_INTERVAL_SECONDS = 60
 
 FINANCIAL_KEYWORDS = Keywords.FINANCIAL_KEYWORDS
 

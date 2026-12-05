@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
@@ -35,6 +37,7 @@ class _StockDetailScreenState extends State<StockDetailScreen> {
   int? _ownedQuantity;
   String? _error;
   bool _loading = true;
+  Timer? _autoRefreshTimer;
 
   @override
   void initState() {
@@ -42,13 +45,24 @@ class _StockDetailScreenState extends State<StockDetailScreen> {
     AppEvents.portfolioChanged.addListener(_loadPosition);
     PriceAlertService.instance.addListener(_onAlertsChanged);
     _load();
+    // Her 1 dakikada bir son fiyat, haber ve AI yorumlarını sessizce yenile.
+    _autoRefreshTimer = Timer.periodic(
+      const Duration(seconds: 60),
+      (_) => _refreshSilently(),
+    );
   }
 
   @override
   void dispose() {
+    _autoRefreshTimer?.cancel();
     AppEvents.portfolioChanged.removeListener(_loadPosition);
     PriceAlertService.instance.removeListener(_onAlertsChanged);
     super.dispose();
+  }
+
+  Future<void> _refreshSilently() async {
+    if (!mounted) return;
+    await Future.wait([_loadPrices(), _loadNews(), _loadPosition()]);
   }
 
   void _onAlertsChanged() {

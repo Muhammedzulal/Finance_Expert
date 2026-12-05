@@ -8,6 +8,7 @@ Bir kaynakta oluşabilecek ağ/erişim hataları diğer kaynakların akışını
 
 import argparse
 import logging
+import os
 import sys
 import time
 from datetime import datetime
@@ -27,14 +28,15 @@ if not logger.handlers:
     logger.addHandler(handler)
     logger.setLevel(logging.INFO)
 
-# Varsayılan döngü aralığı: 5 dakika (300 saniye)
-DEFAULT_INTERVAL_SECONDS = 5 * 60
+# Varsayılan döngü aralığı: 1 dakika (60 saniye)
+DEFAULT_INTERVAL_SECONDS = int(os.getenv("SCRAPER_INTERVAL_SECONDS", "60"))
 
 
 def run_all_scrapers_once(
     sync_backend: bool = True,
     run_kap: bool = False,
-    include_prices: bool = True
+    include_prices: bool = True,
+    include_price_history: bool = False,
 ) -> dict:
     """Tüm haber ve fiyat botlarını tek seferlik sırayla çalıştırır ve sonuçları toplar."""
     start_time = datetime.now()
@@ -103,7 +105,10 @@ def run_all_scrapers_once(
     if include_prices:
         try:
             logger.info("📈 [FİYAT] BIST Hisse Fiyat Eşleme ve Toplayıcı çalıştırılıyor...")
-            quotes = price_scraper.fetch_and_append_quotes(sync_backend=sync_backend)
+            quotes = price_scraper.fetch_and_append_quotes(
+                sync_backend=sync_backend,
+                include_history=include_price_history,
+            )
             results["quotes"] = {"count": len(quotes), "status": "success"}
         except Exception as e:
             logger.error(f"❌ Fiyat toplayıcı hatası: {e}")
@@ -129,23 +134,26 @@ def start_orchestrated_loop(
     """Tüm botları belirlenen zaman aralığında sürekli koşturan ana döngü."""
     logger.info("================================================================================")
     logger.info("🚀 FINANCE EXPERT MERKEZİ HABER VE FİYAT ZAMANLAYICISI BAŞLATILDI")
-    logger.info(f"⏱️ Kontrol Döngüsü: {interval_seconds // 60} dakika ({interval_seconds} saniye)")
+    logger.info(f"⏱️ Kontrol Döngüsü: {interval_seconds} saniye")
     logger.info(f"📡 Backend Aktarımı: {'AÇIK' if sync_backend else 'KAPALI (Sadece JSON)'}")
     logger.info(f"📈 Fiyat Eşleştirici: {'AÇIK' if include_prices else 'KAPALI'}")
     logger.info(f"🏛️ KAP Scraper: {'AÇIK' if run_kap else 'AYRI TETİKLENİYOR'}")
     logger.info("================================================================================\n")
 
+    first_cycle = True
     while True:
         try:
             run_all_scrapers_once(
                 sync_backend=sync_backend,
                 run_kap=run_kap,
-                include_prices=include_prices
+                include_prices=include_prices,
+                include_price_history=first_cycle,
             )
+            first_cycle = False
         except Exception as e:
             logger.error(f"❌ Beklenmeyen orkestratör döngü hatası: {e}")
 
-        logger.info(f"⏳ Bir sonraki zamanlanmış akış için {interval_seconds // 60} dakika bekleniyor...")
+        logger.info(f"⏳ Bir sonraki zamanlanmış akış için {interval_seconds} saniye bekleniyor...")
         time.sleep(interval_seconds)
 
 
@@ -155,14 +163,15 @@ if __name__ == "__main__":
     parser.add_argument("--no-backend", action="store_true", help="Backend aktarımını devre dışı bırak, sadece JSON'a yaz")
     parser.add_argument("--with-kap", action="store_true", help="Playwright KAP tarayıcısını da bu döngüye dahil et")
     parser.add_argument("--no-prices", action="store_true", help="Fiyat eşleştirme ve toplamayı atla")
-    parser.add_argument("--interval", type=int, default=DEFAULT_INTERVAL_SECONDS, help="Saniye cinsinden döngü aralığı (varsayılan: 300)")
+    parser.add_argument("--interval", type=int, default=DEFAULT_INTERVAL_SECONDS, help="Saniye cinsinden döngü aralığı (varsayılan: 60)")
     args = parser.parse_args()
 
     if args.once:
         run_all_scrapers_once(
             sync_backend=not args.no_backend,
             run_kap=args.with_kap,
-            include_prices=not args.no_prices
+            include_prices=not args.no_prices,
+            include_price_history=True,
         )
     else:
         start_orchestrated_loop(

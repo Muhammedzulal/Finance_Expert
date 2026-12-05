@@ -73,13 +73,28 @@ services:
       INTERNAL_API_KEY: ${INTERNAL_API_KEY:?INTERNAL_API_KEY ayarlanmali}
       OLLAMA_HOST: http://ollama:11434
       AI_MODEL: qwen3.5:4b
-      BEKLEME_SANIYE: "30"
+      BEKLEME_SANIYE: "15"
       PYTHONUNBUFFERED: "1"
     depends_on:
       backend:
         condition: service_healthy
       ollama:
         condition: service_started
+
+  # Her 60 saniyede bir canli haberleri ve BIST hisse fiyatlarini ceken bot servisi.
+  scraper:
+    build:
+      context: .
+      dockerfile: Web_scaper/Dockerfile
+    restart: unless-stopped
+    environment:
+      BACKEND_URL: http://backend:8000
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:?INTERNAL_API_KEY ayarlanmali}
+      SCRAPER_INTERVAL_SECONDS: "${SCRAPER_INTERVAL_SECONDS:-60}"
+      PYTHONUNBUFFERED: "1"
+    depends_on:
+      backend:
+        condition: service_healthy
 
 volumes:
   finance_expert_week3_mysql_data:

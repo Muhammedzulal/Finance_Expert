@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../data/finance_repository.dart';
@@ -26,25 +28,34 @@ class _MarketScreenState extends State<MarketScreen> {
   Map<String, Quote?> _quotes = {};
   String? _error;
   bool _loading = true;
+  Timer? _autoRefreshTimer;
 
   @override
   void initState() {
     super.initState();
     _searchController.addListener(() => setState(() {}));
     _load();
+    // Her 1 dakikada bir hisse fiyatlarını sessizce güncelle.
+    _autoRefreshTimer = Timer.periodic(
+      const Duration(seconds: 60),
+      (_) => _load(silent: true),
+    );
   }
 
   @override
   void dispose() {
+    _autoRefreshTimer?.cancel();
     _searchController.dispose();
     super.dispose();
   }
 
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
+  Future<void> _load({bool silent = false}) async {
+    if (!silent) {
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
+    }
     try {
       final Loaded<List<Stock>> stocks = await _repo.stocks();
       final Map<String, Quote?> quotes = await _repo.quotes(

@@ -13,8 +13,8 @@ from data_validator import DataValidator
 # Bloomberg HT Tüm Haberler RSS Akışı
 RSS_URL = "https://www.bloomberght.com/rss/tum-haberler.xml"
 
-# Çekim aralığı (5 dakika = 300 saniye)
-FETCH_INTERVAL_SECONDS = 5 * 60
+# Çekim aralığı (1 dakika = 60 saniye)
+FETCH_INTERVAL_SECONDS = 60
 
 # Al/Sat kararlarını veya piyasayı etkileyebilecek anahtar kelimeler
 FINANCIAL_KEYWORDS = Keywords.FINANCIAL_KEYWORDS

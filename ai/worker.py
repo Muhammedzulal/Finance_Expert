@@ -53,7 +53,7 @@ def ayarlari_oku():
     return {
         "url": os.environ.get("BACKEND_URL", "http://127.0.0.1:8000").rstrip("/"),
         "anahtar": os.environ.get("INTERNAL_API_KEY", ""),
-        "bekleme": int(os.environ.get("BEKLEME_SANIYE", "30")),
+        "bekleme": int(os.environ.get("BEKLEME_SANIYE", "15")),
     }
 
 

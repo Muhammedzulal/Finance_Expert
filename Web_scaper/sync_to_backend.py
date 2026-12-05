@@ -177,6 +177,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Finance Expert Haber & Fiyat Senkronizasyonu")
     parser.add_argument("--validate-only", action="store_true", help="Sadece şema doğrulaması yap, backend'e gönderme")
     parser.add_argument("--fetch-all", action="store_true", help="Önce tüm kaynaklardan taze veri çek")
+    parser.add_argument("--loop", "--surekli", action="store_true", help="İlk aktarımdan sonra her 60 sn'de bir sürekli çekmeye devam et")
+    parser.add_argument("--interval", type=int, default=60, help="Sürekli mod döngü süresi saniye (varsayılan: 60)")
     args = parser.parse_args()
 
     sync_all_news(validate_only=args.validate_only, fetch_all=args.fetch_all)
+    if args.loop and not args.validate_only:
+        import news_scheduler
+        news_scheduler.start_orchestrated_loop(interval_seconds=args.interval, sync_backend=True)

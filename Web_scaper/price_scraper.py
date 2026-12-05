@@ -34,7 +34,8 @@ if not logger.handlers:
 SCRIPT_DIR = Path(__file__).resolve().parent
 QUOTES_FILE = SCRIPT_DIR / "bist_stock_quotes.json"
 
-FETCH_INTERVAL_SECONDS = 5 * 60
+# Çekim aralığı (1 dakika = 60 saniye)
+FETCH_INTERVAL_SECONDS = 60
 
 # Varsayılan BIST Gösterge ve Likit Hisse Listesi
 DEFAULT_TRACKED_SYMBOLS = [
@@ -399,15 +400,21 @@ def start_loop(
 ):
     """Zamanlanmış periyodik fiyat takip döngüsü."""
     logger.info("🚀 BIST Hisse Fiyat Takip ve Eşleştirme Motoru Başlatıldı.")
-    logger.info(f"⏱️ Kontrol Aralığı: {interval_seconds // 60} dakika\n")
+    logger.info(f"⏱️ Kontrol Aralığı: {interval_seconds} saniye\n")
 
+    first_cycle = True
     while True:
         try:
-            fetch_and_append_quotes(symbols=symbols, sync_backend=sync_backend)
+            fetch_and_append_quotes(
+                symbols=symbols,
+                sync_backend=sync_backend,
+                include_history=first_cycle,
+            )
+            first_cycle = False
         except Exception as e:
             logger.error(f"❌ Fiyat akışında beklenmeyen hata: {e}")
 
-        logger.info(f"⏳ Bir sonraki fiyat güncellemesi için {interval_seconds // 60} dakika bekleniyor...")
+        logger.info(f"⏳ Bir sonraki fiyat güncellemesi için {interval_seconds} saniye bekleniyor...")
         time.sleep(interval_seconds)
 
 
