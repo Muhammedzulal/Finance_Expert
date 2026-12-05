@@ -1,5 +1,7 @@
 import os
 import json
+import logging
+import time
 import base64
 import binascii
 import re
@@ -17,14 +19,17 @@ from jwt import InvalidTokenError
 from pwdlib import PasswordHash
 from dotenv import load_dotenv
 
-from fastapi import FastAPI, HTTPException, Header, Query, Depends
+from fastapi import FastAPI, HTTPException, Header, Query, Depends, Request
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator, EmailStr
 
 from sqlalchemy import text
-from sqlalchemy.exc import SQLAlchemyError, IntegrityError
+from sqlalchemy.exc import SQLAlchemyError, IntegrityError, OperationalError
 
 load_dotenv(Path(__file__).resolve().parent / ".env")
 from database import engine
@@ -39,6 +44,80 @@ app = FastAPI(
     description="Finance Expert mobil uygulamasinin REST API servisi",
     version="1.0.0"
 )
+
+
+# ==================================================
+# HATA YANITLARI
+# Tum hata yanitlari ayni bicimdedir:
+#   {"detail": <mesaj veya dogrulama listesi>, "code": "<SABIT_KOD>"}
+# "detail" eskisiyle birebir aynidir (mobil ve botlar ona bakiyor);
+# "code" istemcinin metne bakmadan karar verebilmesi icin eklenmistir.
+# Kod listesi: docs/api-cuzdan-islem.md
+# ==================================================
+
+logger = logging.getLogger("finance_expert.api")
+
+# "STALE_QUOTE: Fiyat bulunamadi" gibi mesajlarin basindaki kod.
+ERROR_CODE_PREFIX = re.compile(r"^([A-Z][A-Z0-9_]+)(?::|$)")
+
+DEFAULT_ERROR_CODES = {
+    400: "BAD_REQUEST",
+    401: "UNAUTHORIZED",
+    403: "FORBIDDEN",
+    404: "NOT_FOUND",
+    405: "METHOD_NOT_ALLOWED",
+    409: "CONFLICT",
+    422: "VALIDATION_ERROR",
+    500: "INTERNAL_ERROR",
+    503: "SERVICE_UNAVAILABLE",
+}
+
+
+class ApiError(HTTPException):
+    """Sabit hata kodu tasiyan HTTPException."""
+
+    def __init__(self, status_code: int, code: str, detail: str, headers=None):
+        super().__init__(status_code=status_code, detail=detail, headers=headers)
+        self.code = code
+
+
+def error_code_for(exc) -> str:
+    code = getattr(exc, "code", None)
+    if code:
+        return code
+    if isinstance(exc.detail, str):
+        match = ERROR_CODE_PREFIX.match(exc.detail)
+        if match:
+            return match.group(1)
+    return DEFAULT_ERROR_CODES.get(exc.status_code, "ERROR")
+
+
+@app.exception_handler(StarletteHTTPException)
+async def http_error_handler(request: Request, exc: StarletteHTTPException):
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"detail": exc.detail, "code": error_code_for(exc)},
+        headers=getattr(exc, "headers", None),
+    )
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error_handler(request: Request, exc: RequestValidationError):
+    # FastAPI'nin varsayilan 422 govdesi korunur, yalnizca kod eklenir.
+    return JSONResponse(
+        status_code=422,
+        content={"detail": jsonable_encoder(exc.errors()), "code": "VALIDATION_ERROR"},
+    )
+
+
+@app.exception_handler(Exception)
+async def unexpected_error_handler(request: Request, exc: Exception):
+    # Ic hata ayrintisi (SQL, yigin izi) istemciye gitmez, sadece loga yazilir.
+    logger.exception("Beklenmeyen hata: %s %s", request.method, request.url.path)
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "Beklenmeyen sunucu hatasi", "code": "INTERNAL_ERROR"},
+    )
 
 
 # ==================================================
@@ -1590,7 +1669,7 @@ def get_stock_history(
 ):
     # Hisse kodu uygun formatta mi?
     if not re.fullmatch(r"[A-Z0-9]{1,15}", symbol):
-        raise HTTPException(status_code=422, detail="Gecersiz hisse kodu")
+        raise ApiError(422, "INVALID_SYMBOL", "Gecersiz hisse kodu")
 
     try:
         with engine.connect() as connection:
@@ -1601,7 +1680,7 @@ def get_stock_history(
             ).first()
 
             if stock is None:
-                raise HTTPException(status_code=404, detail="Hisse bulunamadi")
+                raise ApiError(404, "STOCK_NOT_FOUND", "Hisse bulunamadi")
 
             # En yeni 'limit' kaydi aliyoruz.
             prices = connection.execute(
@@ -1627,8 +1706,9 @@ def get_stock_history(
     except HTTPException:
         raise
     except SQLAlchemyError:
-        raise HTTPException(
+        raise ApiError(
             status_code=503,
+            code="DATABASE_UNAVAILABLE",
             detail="Fiyat gecmisi alinamadi"
         )
 
@@ -1803,26 +1883,12 @@ def get_my_profile(user_id: int = Depends(current_user_id)):
 @app.get("/api/v1/wallets/{wallet_id}", tags=["Wallets"])
 def get_wallet(wallet_id: str, user_id: int = Depends(current_user_id)):
     # API kimligi "wallet:1" seklinde metindir; MySQL'de wallet_id BIGINT.
-    match = re.fullmatch(r"wallet:([1-9][0-9]*)", wallet_id)
-    if match is None:
-        raise HTTPException(status_code=400, detail="Gecersiz cuzdan kimligi. Ornek: wallet:1")
-
-    numeric_wallet_id = int(match.group(1))
+    numeric_wallet_id = parse_wallet_id(wallet_id)
 
     try:
         with engine.connect() as connection:
             # Cuzdan sahipligini JWT ile dogrula; baskasinin cuzdani acilamaz.
-            wallet = connection.execute(
-                text("""
-                    SELECT wallet_id, currency, cash_balance, realized_pnl, updated_at
-                    FROM wallets
-                    WHERE wallet_id = :wallet_id AND user_id = :user_id
-                """),
-                {"wallet_id": numeric_wallet_id, "user_id": user_id}
-            ).mappings().first()
-
-            if wallet is None:
-                raise HTTPException(status_code=404, detail="Cuzdan bulunamadi")
+            wallet = get_owned_wallet(connection, numeric_wallet_id, user_id)
 
             positions = connection.execute(
                 text("""
@@ -1853,7 +1919,7 @@ def get_wallet(wallet_id: str, user_id: int = Depends(current_user_id)):
     except HTTPException:
         raise
     except SQLAlchemyError:
-        raise HTTPException(status_code=503, detail="Cuzdan bilgileri alinamiyor")
+        raise ApiError(503, "DATABASE_UNAVAILABLE", "Cuzdan bilgileri alinamiyor")
 
 
 # ==================================================
@@ -1864,6 +1930,8 @@ def get_wallet(wallet_id: str, user_id: int = Depends(current_user_id)):
 MONEY_STEP = Decimal("0.01")
 COST_STEP = Decimal("0.000001")
 MAX_QUOTE_AGE_SECONDS = 60
+# Teknik ust sinir: tutar DECIMAL(18,2) alanina sigmali. Hesap kurali degil.
+MAX_TRADE_QUANTITY = 10_000_000
 
 
 def money_round(value: Decimal) -> Decimal:
@@ -1879,7 +1947,7 @@ class TradeRequestCreate(BaseModel):
     schema_version: Literal["1.0"]
     symbol: str = Field(min_length=1, max_length=15)
     side: Literal["buy", "sell"]
-    quantity: int = Field(strict=True, gt=0)
+    quantity: int = Field(strict=True, gt=0, le=MAX_TRADE_QUANTITY)
     idempotency_key: UUID
 
     @field_validator("symbol")
@@ -1907,6 +1975,20 @@ def trade_to_contract(row):
     }
 
 
+# MySQL'in "tekrar dene" dedigi gecici hatalar:
+#   1213 deadlock, 1205 kilit bekleme zaman asimi,
+#   1062 ayni idempotency anahtariyla es zamanli kayit.
+# Basarisiz deneme tamamen geri alinir (rollback); idempotency anahtari
+# ayni islemin iki kez yazilmasini engelledigi icin tekrar denemek guvenlidir.
+RETRYABLE_MYSQL_ERRORS = {1062, 1205, 1213}
+TRADE_TRANSACTION_ATTEMPTS = 3
+
+
+def mysql_error_number(exc) -> int | None:
+    args = getattr(getattr(exc, "orig", None), "args", ())
+    return args[0] if args and isinstance(args[0], int) else None
+
+
 @app.post("/api/v1/wallets/{wallet_id}/trades", tags=["Wallets"], status_code=201)
 def execute_virtual_trade(
     wallet_id: str,
@@ -1914,206 +1996,217 @@ def execute_virtual_trade(
     user_id: int = Depends(current_user_id),
 ):
     # Kimlik dogrulama token'dan; istemci fiyat/bakiye gonderemez.
-    match = re.fullmatch(r"wallet:([1-9][0-9]*)", wallet_id)
-    if match is None:
-        raise HTTPException(status_code=400, detail="Gecersiz cuzdan kimligi")
-    numeric_wallet_id = int(match.group(1))
+    numeric_wallet_id = parse_wallet_id(wallet_id)
+
+    for attempt in range(1, TRADE_TRANSACTION_ATTEMPTS + 1):
+        try:
+            return run_trade_transaction(numeric_wallet_id, user_id, body)
+        except HTTPException:
+            raise
+        except (OperationalError, IntegrityError) as exc:
+            errno = mysql_error_number(exc)
+            if errno in RETRYABLE_MYSQL_ERRORS and attempt < TRADE_TRANSACTION_ATTEMPTS:
+                logger.warning(
+                    "Sanal islem tekrar deneniyor (MySQL %s, deneme %s)", errno, attempt
+                )
+                time.sleep(0.05 * attempt)
+                continue
+            if isinstance(exc, IntegrityError):
+                raise ApiError(409, "TRADE_CONFLICT", "VALIDATION_ERROR: Islem kaydi cakismasi")
+            raise ApiError(503, "DATABASE_UNAVAILABLE", "Sanal islem gerceklestirilemedi")
+        except SQLAlchemyError:
+            raise ApiError(503, "DATABASE_UNAVAILABLE", "Sanal islem gerceklestirilemedi")
+
+
+def run_trade_transaction(numeric_wallet_id: int, user_id: int, body: TradeRequestCreate):
     request_key = str(body.idempotency_key)
     side_db = body.side.upper()
 
-    try:
-        # Cuzdan kilidi butun islemleri seri hale getirir: bakiye,
-        # pozisyon, tekrar anahtari ve trade ayni transaction icindedir.
-        with engine.begin() as connection:
-            wallet = connection.execute(
-                text("""
-                    SELECT wallet_id, user_id, currency, cash_balance, realized_pnl
-                    FROM wallets
-                    WHERE wallet_id = :wid AND user_id = :uid
-                    FOR UPDATE
-                """),
-                {"wid": numeric_wallet_id, "uid": user_id},
-            ).mappings().first()
-            if wallet is None:
-                # Var olmayan ve baskasina ait cuzdan ayni yaniti alir.
-                raise HTTPException(status_code=404, detail="Cuzdan bulunamadi")
+    # Cuzdan kilidi butun islemleri seri hale getirir: bakiye,
+    # pozisyon, tekrar anahtari ve trade ayni transaction icindedir.
+    with engine.begin() as connection:
+        wallet = connection.execute(
+            text("""
+                SELECT wallet_id, user_id, currency, cash_balance, realized_pnl
+                FROM wallets
+                WHERE wallet_id = :wid AND user_id = :uid
+                FOR UPDATE
+            """),
+            {"wid": numeric_wallet_id, "uid": user_id},
+        ).mappings().first()
+        if wallet is None:
+            # Var olmayan ve baskasina ait cuzdan ayni yaniti alir.
+            raise ApiError(404, "WALLET_NOT_FOUND", "Cuzdan bulunamadi")
 
-            # Ayni anahtar / ayni istek tekrarinda onceki trade'i dondur.
-            previous = connection.execute(
-                text("""
-                    SELECT trade_id, wallet_id, symbol, side, quantity,
-                           price, total_amount, currency, quote_as_of,
-                           executed_at, idempotency_key
-                    FROM trades
-                    WHERE wallet_id = :wid AND idempotency_key = :key
-                    LIMIT 1
-                """),
-                {"wid": numeric_wallet_id, "key": request_key},
-            ).mappings().first()
-            if previous is not None:
-                same_request = (
-                    previous["symbol"] == body.symbol
-                    and previous["side"] == side_db
-                    and int(previous["quantity"]) == body.quantity
+        # Ayni anahtar / ayni istek tekrarinda onceki trade'i dondur.
+        previous = connection.execute(
+            text("""
+                SELECT trade_id, wallet_id, symbol, side, quantity,
+                       price, total_amount, currency, quote_as_of,
+                       executed_at, idempotency_key
+                FROM trades
+                WHERE wallet_id = :wid AND idempotency_key = :key
+                LIMIT 1
+            """),
+            {"wid": numeric_wallet_id, "key": request_key},
+        ).mappings().first()
+        if previous is not None:
+            same_request = (
+                previous["symbol"] == body.symbol
+                and previous["side"] == side_db
+                and int(previous["quantity"]) == body.quantity
+            )
+            if not same_request:
+                raise HTTPException(status_code=409, detail="IDEMPOTENCY_CONFLICT")
+            return JSONResponse(status_code=200, content=trade_to_contract(previous))
+
+        if wallet["currency"] != "TRY":
+            raise HTTPException(status_code=409, detail="VALIDATION_ERROR: Sadece TRY")
+
+        stock = connection.execute(
+            text("""
+                SELECT symbol FROM stocks
+                WHERE symbol = :symbol AND is_active = TRUE
+            """),
+            {"symbol": body.symbol},
+        ).first()
+        if stock is None:
+            raise ApiError(400, "UNKNOWN_SYMBOL", "VALIDATION_ERROR: Gecersiz hisse")
+
+        quote = connection.execute(
+            text("""
+                SELECT price, currency, as_of, provider, is_delayed
+                FROM quotes
+                WHERE symbol = :symbol
+                ORDER BY as_of DESC, id DESC
+                LIMIT 1
+            """),
+            {"symbol": body.symbol},
+        ).mappings().first()
+        if quote is None:
+            raise HTTPException(status_code=409, detail="STALE_QUOTE: Fiyat bulunamadi")
+
+        # Test/mock saglayici bilgileriyle gercek emir gerceklestirme.
+        # Yalnizca yetkilendirilmis gercek saglayicilar kabul edilir.
+        allowed_providers = {
+            name.strip().upper()
+            for name in os.getenv("TRADE_ALLOWED_QUOTE_PROVIDERS", "").split(",")
+            if name.strip()
+        }
+        if not allowed_providers or str(quote["provider"]).upper() not in allowed_providers:
+            raise HTTPException(status_code=409, detail="STALE_QUOTE: Onayli fiyat saglayicisi yok")
+
+        db_utc_now = connection.execute(
+            text("SELECT UTC_TIMESTAMP(6)")
+        ).scalar_one().replace(tzinfo=timezone.utc)
+        quote_time = quote["as_of"].replace(tzinfo=timezone.utc)
+        age_seconds = (db_utc_now - quote_time).total_seconds()
+        if bool(quote["is_delayed"]) or not (0 <= age_seconds <= MAX_QUOTE_AGE_SECONDS):
+            raise HTTPException(status_code=409, detail="STALE_QUOTE")
+        if quote["currency"] != wallet["currency"]:
+            raise HTTPException(status_code=409, detail="VALIDATION_ERROR: Para birimi uyusmuyor")
+
+        price = Decimal(str(quote["price"]))
+        if not price.is_finite() or price <= 0:
+            raise HTTPException(status_code=409, detail="VALIDATION_ERROR: Gecersiz fiyat")
+        gross = money_round(price * body.quantity)
+        balance = Decimal(str(wallet["cash_balance"]))
+        total_realized = Decimal(str(wallet["realized_pnl"]))
+
+        # Birden fazla pozisyon anomalisini gizlemiyoruz.
+        positions = connection.execute(
+            text("""
+                SELECT position_id, quantity, average_cost
+                FROM positions
+                WHERE wallet_id = :wid AND symbol = :symbol
+                FOR UPDATE
+            """),
+            {"wid": numeric_wallet_id, "symbol": body.symbol},
+        ).mappings().all()
+        if len(positions) > 1:
+            raise ApiError(503, "POSITION_INTEGRITY_ERROR", "Pozisyon butunlugu hatasi")
+        position = positions[0] if positions else None
+        old_qty = int(position["quantity"]) if position else 0
+        old_avg = Decimal(str(position["average_cost"])) if position else Decimal("0")
+
+        realized = Decimal("0.00")
+        if body.side == "buy":
+            if balance < gross:
+                raise HTTPException(status_code=409, detail="INSUFFICIENT_FUNDS")
+            new_qty = old_qty + body.quantity
+            new_avg = cost_round(
+                (old_avg * old_qty + price * body.quantity) / Decimal(new_qty)
+            )
+            if position:
+                connection.execute(
+                    text("""
+                        UPDATE positions SET quantity = :qty,
+                            average_cost = :avg
+                        WHERE position_id = :pid
+                    """),
+                    {"qty": new_qty, "avg": new_avg, "pid": position["position_id"]},
                 )
-                if not same_request:
-                    raise HTTPException(status_code=409, detail="IDEMPOTENCY_CONFLICT")
-                return JSONResponse(status_code=200, content=trade_to_contract(previous))
-
-            if wallet["currency"] != "TRY":
-                raise HTTPException(status_code=409, detail="VALIDATION_ERROR: Sadece TRY")
-
-            stock = connection.execute(
-                text("""
-                    SELECT symbol FROM stocks
-                    WHERE symbol = :symbol AND is_active = TRUE
-                """),
-                {"symbol": body.symbol},
-            ).first()
-            if stock is None:
-                raise HTTPException(status_code=400, detail="VALIDATION_ERROR: Gecersiz hisse")
-
-            quote = connection.execute(
-                text("""
-                    SELECT price, currency, as_of, provider, is_delayed
-                    FROM quotes
-                    WHERE symbol = :symbol
-                    ORDER BY as_of DESC, id DESC
-                    LIMIT 1
-                """),
-                {"symbol": body.symbol},
-            ).mappings().first()
-            if quote is None:
-                raise HTTPException(status_code=409, detail="STALE_QUOTE: Fiyat bulunamadi")
-
-            # Test/mock saglayici bilgileriyle gercek emir gerceklestirme.
-            # Yalnizca yetkilendirilmis gercek saglayicilar kabul edilir.
-            allowed_providers = {
-                name.strip().upper()
-                for name in os.getenv("TRADE_ALLOWED_QUOTE_PROVIDERS", "").split(",")
-                if name.strip()
-            }
-            if not allowed_providers or str(quote["provider"]).upper() not in allowed_providers:
-                raise HTTPException(status_code=409, detail="STALE_QUOTE: Onayli fiyat saglayicisi yok")
-
-            db_utc_now = connection.execute(
-                text("SELECT UTC_TIMESTAMP(6)")
-            ).scalar_one().replace(tzinfo=timezone.utc)
-            quote_time = quote["as_of"].replace(tzinfo=timezone.utc)
-            age_seconds = (db_utc_now - quote_time).total_seconds()
-            if bool(quote["is_delayed"]) or not (0 <= age_seconds <= MAX_QUOTE_AGE_SECONDS):
-                raise HTTPException(status_code=409, detail="STALE_QUOTE")
-            if quote["currency"] != wallet["currency"]:
-                raise HTTPException(status_code=409, detail="VALIDATION_ERROR: Para birimi uyusmuyor")
-
-            price = Decimal(str(quote["price"]))
-            if not price.is_finite() or price <= 0:
-                raise HTTPException(status_code=409, detail="VALIDATION_ERROR: Gecersiz fiyat")
-            gross = money_round(price * body.quantity)
-            balance = Decimal(str(wallet["cash_balance"]))
-            total_realized = Decimal(str(wallet["realized_pnl"]))
-
-            # Birden fazla pozisyon anomalisini gizlemiyoruz.
-            positions = connection.execute(
-                text("""
-                    SELECT position_id, quantity, average_cost
-                    FROM positions
-                    WHERE wallet_id = :wid AND symbol = :symbol
-                    FOR UPDATE
-                """),
-                {"wid": numeric_wallet_id, "symbol": body.symbol},
-            ).mappings().all()
-            if len(positions) > 1:
-                raise HTTPException(status_code=503, detail="Pozisyon butunlugu hatasi")
-            position = positions[0] if positions else None
-            old_qty = int(position["quantity"]) if position else 0
-            old_avg = Decimal(str(position["average_cost"])) if position else Decimal("0")
-
-            realized = Decimal("0.00")
-            if body.side == "buy":
-                if balance < gross:
-                    raise HTTPException(status_code=409, detail="INSUFFICIENT_FUNDS")
-                new_qty = old_qty + body.quantity
-                new_avg = cost_round(
-                    (old_avg * old_qty + price * body.quantity) / Decimal(new_qty)
-                )
-                if position:
-                    connection.execute(
-                        text("""
-                            UPDATE positions SET quantity = :qty,
-                                average_cost = :avg
-                            WHERE position_id = :pid
-                        """),
-                        {"qty": new_qty, "avg": new_avg, "pid": position["position_id"]},
-                    )
-                else:
-                    connection.execute(
-                        text("""
-                            INSERT INTO positions (wallet_id, symbol, quantity, average_cost)
-                            VALUES (:wid, :symbol, :qty, :avg)
-                        """),
-                        {"wid": numeric_wallet_id, "symbol": body.symbol,
-                         "qty": new_qty, "avg": new_avg},
-                    )
-                balance = money_round(balance - gross)
             else:
-                if old_qty < body.quantity:
-                    raise HTTPException(status_code=409, detail="INSUFFICIENT_POSITION")
-                realized = money_round(Decimal(body.quantity) * (price - old_avg))
-                remain = old_qty - body.quantity
-                if remain == 0:
-                    connection.execute(
-                        text("DELETE FROM positions WHERE position_id = :pid"),
-                        {"pid": position["position_id"]},
-                    )
-                else:
-                    connection.execute(
-                        text("UPDATE positions SET quantity = :qty WHERE position_id = :pid"),
-                        {"qty": remain, "pid": position["position_id"]},
-                    )
-                balance = money_round(balance + gross)
-                total_realized = money_round(total_realized + realized)
+                connection.execute(
+                    text("""
+                        INSERT INTO positions (wallet_id, symbol, quantity, average_cost)
+                        VALUES (:wid, :symbol, :qty, :avg)
+                    """),
+                    {"wid": numeric_wallet_id, "symbol": body.symbol,
+                     "qty": new_qty, "avg": new_avg},
+                )
+            balance = money_round(balance - gross)
+        else:
+            if old_qty < body.quantity:
+                raise HTTPException(status_code=409, detail="INSUFFICIENT_POSITION")
+            realized = money_round(Decimal(body.quantity) * (price - old_avg))
+            remain = old_qty - body.quantity
+            if remain == 0:
+                connection.execute(
+                    text("DELETE FROM positions WHERE position_id = :pid"),
+                    {"pid": position["position_id"]},
+                )
+            else:
+                connection.execute(
+                    text("UPDATE positions SET quantity = :qty WHERE position_id = :pid"),
+                    {"qty": remain, "pid": position["position_id"]},
+                )
+            balance = money_round(balance + gross)
+            total_realized = money_round(total_realized + realized)
 
-            connection.execute(
-                text("""
-                    UPDATE wallets
-                    SET cash_balance = :cash, realized_pnl = :pnl
-                    WHERE wallet_id = :wid
-                """),
-                {"cash": balance, "pnl": total_realized, "wid": numeric_wallet_id},
-            )
-            result = connection.execute(
-                text("""
-                    INSERT INTO trades
-                      (wallet_id, symbol, side, quantity, price, total_amount,
-                       realized_pnl, idempotency_key, currency, quote_as_of)
-                    VALUES
-                      (:wid, :symbol, :side, :qty, :price, :gross,
-                       :realized, :key, :currency, :quote_at)
-                """),
-                {"wid": numeric_wallet_id, "symbol": body.symbol,
-                 "side": side_db, "qty": body.quantity, "price": price,
-                 "gross": gross, "realized": realized, "key": request_key,
-                 "currency": wallet["currency"],
-                 "quote_at": quote["as_of"]},
-            )
-            saved_trade = connection.execute(
-                text("""
-                    SELECT trade_id, wallet_id, symbol, side, quantity,
-                           price, total_amount, currency, quote_as_of,
-                           executed_at, idempotency_key
-                    FROM trades WHERE trade_id = :id
-                """),
-                {"id": int(result.lastrowid)},
-            ).mappings().one()
-            return JSONResponse(status_code=201, content=trade_to_contract(saved_trade))
-
-    except HTTPException:
-        raise
-    except IntegrityError:
-        raise HTTPException(status_code=409, detail="VALIDATION_ERROR: Islem kaydi cakismasi")
-    except SQLAlchemyError:
-        raise HTTPException(status_code=503, detail="Sanal islem gerceklestirilemedi")
+        connection.execute(
+            text("""
+                UPDATE wallets
+                SET cash_balance = :cash, realized_pnl = :pnl
+                WHERE wallet_id = :wid
+            """),
+            {"cash": balance, "pnl": total_realized, "wid": numeric_wallet_id},
+        )
+        result = connection.execute(
+            text("""
+                INSERT INTO trades
+                  (wallet_id, symbol, side, quantity, price, total_amount,
+                   realized_pnl, idempotency_key, currency, quote_as_of)
+                VALUES
+                  (:wid, :symbol, :side, :qty, :price, :gross,
+                   :realized, :key, :currency, :quote_at)
+            """),
+            {"wid": numeric_wallet_id, "symbol": body.symbol,
+             "side": side_db, "qty": body.quantity, "price": price,
+             "gross": gross, "realized": realized, "key": request_key,
+             "currency": wallet["currency"],
+             "quote_at": quote["as_of"]},
+        )
+        saved_trade = connection.execute(
+            text("""
+                SELECT trade_id, wallet_id, symbol, side, quantity,
+                       price, total_amount, currency, quote_as_of,
+                       executed_at, idempotency_key
+                FROM trades WHERE trade_id = :id
+            """),
+            {"id": int(result.lastrowid)},
+        ).mappings().one()
+        return JSONResponse(status_code=201, content=trade_to_contract(saved_trade))
 
 
 # ==================================================
@@ -2124,10 +2217,7 @@ def execute_virtual_trade(
 def parse_wallet_id(wallet_id: str) -> int:
     match = re.fullmatch(r"wallet:([1-9][0-9]*)", wallet_id)
     if match is None:
-        raise HTTPException(
-            status_code=400,
-            detail="Gecersiz cuzdan kimligi. Ornek: wallet:1"
-        )
+        raise ApiError(400, "INVALID_WALLET_ID", "Gecersiz cuzdan kimligi. Ornek: wallet:1")
     return int(match.group(1))
 
 
@@ -2143,7 +2233,8 @@ def get_owned_wallet(connection, numeric_wallet_id: int, user_id: int):
     ).mappings().first()
 
     if wallet is None:
-        raise HTTPException(status_code=404, detail="Cuzdan bulunamadi")
+        # Var olmayan ve baskasina ait cuzdan ayni yaniti alir.
+        raise ApiError(404, "WALLET_NOT_FOUND", "Cuzdan bulunamadi")
     return wallet
 
 
@@ -2206,8 +2297,9 @@ def get_trade_history(
     except HTTPException:
         raise
     except SQLAlchemyError:
-        raise HTTPException(
+        raise ApiError(
             status_code=503,
+            code="DATABASE_UNAVAILABLE",
             detail="Islem gecmisi su anda alinamiyor"
         )
 
@@ -2402,7 +2494,8 @@ def get_wallet_valuation(
     except HTTPException:
         raise
     except SQLAlchemyError:
-        raise HTTPException(
+        raise ApiError(
             status_code=503,
+            code="DATABASE_UNAVAILABLE",
             detail="Portfoy degeri su anda hesaplanamiyor"
         )
