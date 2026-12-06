@@ -186,14 +186,24 @@ class NewsAnalysis {
   final String? summary;
   final List<AnalysisImpact> impacts;
 
+  /// Analizi üreten model (ör. "qwen3.5:4b" veya "kural-filtresi").
+  final String? model;
+
   const NewsAnalysis({
     required this.newsId,
     required this.status,
     required this.summary,
     required this.impacts,
+    this.model,
   });
 
   bool get isCompleted => status == 'completed';
+
+  /// AI modeli çağrılmadan, ilgi filtresi kurallarıyla yazılmış özet.
+  /// Bunlar gerçek yapay zekâ yorumu olarak gösterilmez.
+  bool get isRuleBased => model == ruleBasedModel;
+
+  static const String ruleBasedModel = 'kural-filtresi';
 
   AnalysisImpact? impactFor(String symbol) {
     for (final i in impacts) {
@@ -219,6 +229,7 @@ class NewsAnalysis {
       status: (m['status'] ?? 'completed').toString(),
       summary: a['summary']?.toString(),
       impacts: _list(a['impacts']).map(AnalysisImpact.fromJson).toList(),
+      model: a['model']?.toString(),
     );
   }
 }

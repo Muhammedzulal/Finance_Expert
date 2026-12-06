@@ -1,4 +1,5 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kIsWeb;
 
 /// Uygulama ayarları.
 ///
@@ -6,8 +7,9 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 ///   flutter run --dart-define=API_BASE_URL=http://192.168.1.20:8001
 ///
 /// Varsayılan değer:
-/// - Web tarayıcıda: http://127.0.0.1:8001
-/// - Android emülatöründe: http://10.0.2.2:8001
+/// - Android emülatöründe: http://10.0.2.2:8001 (bilgisayarın localhost'u)
+/// - Web, Windows/macOS/Linux masaüstü ve iOS simülatöründe:
+///   http://127.0.0.1:8001
 class AppConfig {
   /// Uygulama varsayılan olarak gerçek backend'e bağlanır.
   /// Her zaman demo verisiyle açmak için:
@@ -29,6 +31,8 @@ class AppConfig {
 
   static String get apiBaseUrl {
     if (_definedApiBaseUrl.isNotEmpty) return _definedApiBaseUrl;
-    return kIsWeb ? 'http://127.0.0.1:8001' : 'http://10.0.2.2:8001';
+    final bool androidEmulator =
+        !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+    return androidEmulator ? 'http://10.0.2.2:8001' : 'http://127.0.0.1:8001';
   }
 }

@@ -328,6 +328,7 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
 
   Widget _buildAnalysis() {
     final NewsAnalysis? a = _analysis;
+    final bool ruleBased = a != null && a.isCompleted && a.isRuleBased;
     Widget body;
     if (!_analysisLoaded) {
       body = const Text(
@@ -375,10 +376,14 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
                   },
                 ),
                 const Spacer(),
-                Text(
-                  'Güven %${(i.confidence * 100).round()}',
-                  style: const TextStyle(color: AppColors.subtle, fontSize: 12),
-                ),
+                if (!a.isRuleBased)
+                  Text(
+                    'Güven %${(i.confidence * 100).round()}',
+                    style: const TextStyle(
+                      color: AppColors.subtle,
+                      fontSize: 12,
+                    ),
+                  ),
               ],
             ),
             if (i.reason.isNotEmpty) ...[
@@ -403,13 +408,17 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(Icons.auto_awesome_rounded, color: AppColors.accent, size: 18),
-              SizedBox(width: 8),
+              Icon(
+                ruleBased ? Icons.notes_rounded : Icons.auto_awesome_rounded,
+                color: ruleBased ? AppColors.muted : AppColors.accent,
+                size: 18,
+              ),
+              const SizedBox(width: 8),
               Text(
-                'Yapay Zekâ Yorumu',
-                style: TextStyle(
+                ruleBased ? 'Otomatik Özet' : 'Yapay Zekâ Yorumu',
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
@@ -420,9 +429,11 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
           const SizedBox(height: 12),
           body,
           const SizedBox(height: 14),
-          const Text(
-            'Bu yorum yapay zekâ tarafından üretilmiştir ve yatırım tavsiyesi değildir.',
-            style: TextStyle(color: AppColors.subtle, fontSize: 11),
+          Text(
+            ruleBased
+                ? 'Bu özet, haber yapay zekâ ile analiz edilmeden otomatik kurallarla oluşturulmuştur. Yatırım tavsiyesi değildir.'
+                : 'Bu yorum yapay zekâ tarafından üretilmiştir ve yatırım tavsiyesi değildir.',
+            style: const TextStyle(color: AppColors.subtle, fontSize: 11),
           ),
         ],
       ),

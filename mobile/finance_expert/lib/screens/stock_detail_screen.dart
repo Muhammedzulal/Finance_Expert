@@ -60,9 +60,16 @@ class _StockDetailScreenState extends State<StockDetailScreen> {
     super.dispose();
   }
 
+  bool _refreshing = false;
+
   Future<void> _refreshSilently() async {
-    if (!mounted) return;
-    await Future.wait([_loadPrices(), _loadNews(), _loadPosition()]);
+    if (!mounted || _refreshing) return;
+    _refreshing = true;
+    try {
+      await Future.wait([_loadPrices(), _loadNews(), _loadPosition()]);
+    } finally {
+      _refreshing = false;
+    }
   }
 
   void _onAlertsChanged() {
@@ -203,7 +210,7 @@ class _StockDetailScreenState extends State<StockDetailScreen> {
         }
       });
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted || _news != null) return;
       setState(() => _news = const Loaded<List<NewsItem>>([]));
     }
   }
@@ -563,15 +570,17 @@ class _StockDetailScreenState extends State<StockDetailScreen> {
       children: [
         Row(
           children: [
-            const Icon(
-              Icons.auto_awesome_rounded,
-              color: AppColors.accent,
+            Icon(
+              analysis.isRuleBased
+                  ? Icons.notes_rounded
+                  : Icons.auto_awesome_rounded,
+              color: analysis.isRuleBased ? AppColors.muted : AppColors.accent,
               size: 16,
             ),
             const SizedBox(width: 6),
-            const Text(
-              'AI yorumu',
-              style: TextStyle(
+            Text(
+              analysis.isRuleBased ? 'Otomatik özet' : 'AI yorumu',
+              style: const TextStyle(
                 color: Colors.white,
                 fontSize: 13,
                 fontWeight: FontWeight.bold,
@@ -595,11 +604,14 @@ class _StockDetailScreenState extends State<StockDetailScreen> {
             '${impact.symbol}: ${impact.reason}',
             style: const TextStyle(color: Colors.white, fontSize: 13),
           ),
-          const SizedBox(height: 6),
-          Text(
-            'Güven: %${(impact.confidence * 100).round()}',
-            style: const TextStyle(color: AppColors.subtle, fontSize: 12),
-          ),
+          // Kural tabanlı özette güven puanı anlamlı değildir.
+          if (!analysis.isRuleBased) ...[
+            const SizedBox(height: 6),
+            Text(
+              'Güven: %${(impact.confidence * 100).round()}',
+              style: const TextStyle(color: AppColors.subtle, fontSize: 12),
+            ),
+          ],
         ],
       ],
     );

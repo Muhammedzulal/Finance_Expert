@@ -48,8 +48,11 @@ class _WalletScreenState extends State<WalletScreen> {
     super.dispose();
   }
 
+  bool _refreshing = false;
+
   Future<void> _load({bool silent = false}) async {
-    if (!mounted) return;
+    if (!mounted || _refreshing) return;
+    _refreshing = true;
     if (!silent) {
       setState(() {
         _loading = true;
@@ -67,12 +70,16 @@ class _WalletScreenState extends State<WalletScreen> {
       if (!mounted) return;
       setState(() {
         _valuation = valuation;
-        _trades = trades;
+        // İşlem geçmişi alınamadıysa eldeki liste korunur.
+        _trades = trades ?? _trades;
+        _error = null;
       });
     } catch (e) {
       if (!mounted) return;
+      if (silent && _valuation != null) return;
       setState(() => _error = e.toString());
     } finally {
+      _refreshing = false;
       if (mounted) setState(() => _loading = false);
     }
   }

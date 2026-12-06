@@ -265,6 +265,21 @@ class DemoBackend {
       'hours': 26,
       'analysis': null,
     },
+    {
+      // Yapay zekâya gönderilmeden ilgi filtresiyle özetlenen rutin bildirim.
+      'news_id': 'demo-5',
+      'source': 'KAP',
+      'title': 'THY Finansal Takvim bildirimi',
+      'summary': 'Şirket, yıl içindeki finansal rapor açıklama tarihlerini paylaştı.',
+      'symbols': ['THYAO'],
+      'hours': 30,
+      'analysis': {
+        'model': 'kural-filtresi',
+        'summary':
+            'Rutin bir KAP bildirimi (finansal takvim); hisseye etkisi değerlendirilmedi.',
+        'impacts': <Map<String, dynamic>>[],
+      },
+    },
   ];
 
   Map<String, dynamic> _newsJson(Map<String, dynamic> n) => {

@@ -43,7 +43,11 @@ class _PriceAlertsScreenState extends State<PriceAlertsScreen> {
     await _service.check();
     if (!mounted) return;
     setState(() => _checking = false);
-    showAppSnack(context, 'Fiyatlar kontrol edildi.');
+    showAppSnack(
+      context,
+      _service.lastError ?? 'Fiyatlar kontrol edildi.',
+      error: _service.lastError != null,
+    );
   }
 
   Future<void> _addAlert() async {
@@ -103,10 +107,32 @@ class _PriceAlertsScreenState extends State<PriceAlertsScreen> {
               const SizedBox(height: 10),
               Text(
                 _service.lastCheckAt == null
-                    ? 'Fiyatlar her ${_service.interval.inSeconds} saniyede bir kontrol edilir.'
+                    ? 'Uygulama açıkken fiyatlar her ${_service.interval.inSeconds} saniyede bir kontrol edilir.'
                     : 'Son kontrol: ${formatShortTime(_service.lastCheckAt)} · her ${_service.interval.inSeconds} sn',
                 style: const TextStyle(color: AppColors.subtle, fontSize: 12),
               ),
+              if (_service.lastError != null) ...[
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.cloud_off_rounded,
+                      color: AppColors.warning,
+                      size: 16,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        '${_service.lastError} Tekrar denenecek.',
+                        style: const TextStyle(
+                          color: AppColors.warning,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
               const SizedBox(height: 20),
               const SectionTitle('Kurulu Alarmlar'),
               const SizedBox(height: 12),
