@@ -49,7 +49,12 @@ class _MarketScreenState extends State<MarketScreen> {
     super.dispose();
   }
 
+  bool _refreshing = false;
+
   Future<void> _load({bool silent = false}) async {
+    // Önceki yükleme sürerken zamanlayıcı yeni istek başlatmasın.
+    if (_refreshing) return;
+    _refreshing = true;
     if (!silent) {
       setState(() {
         _loading = true;
@@ -65,11 +70,15 @@ class _MarketScreenState extends State<MarketScreen> {
       setState(() {
         _stocks = stocks;
         _quotes = quotes;
+        _error = null;
       });
     } catch (e) {
       if (!mounted) return;
+      // Ekranda veri varsa sessiz yenileme hatası onu silmez.
+      if (silent && _stocks != null) return;
       setState(() => _error = e.toString());
     } finally {
+      _refreshing = false;
       if (mounted) setState(() => _loading = false);
     }
   }

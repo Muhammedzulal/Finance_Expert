@@ -1,7 +1,8 @@
 import 'dart:async';
+import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 
 import '../config.dart';
 import '../data/finance_repository.dart';
@@ -12,11 +13,21 @@ import 'auth_service.dart';
 
 /// Alt / üst fiyat limiti alarmları.
 ///
-/// Backend'de alarm servisi olmadığı için alarmlar cihazdaki Drift
-/// veritabanında tutulur. Uygulama açıkken son fiyatlar belirli aralıkla
-/// GET /api/v1/stocks/{symbol}/quote ile kontrol edilir; fiyat limite
-/// ulaşınca bildirim üretilir.
-class PriceAlertService extends ChangeNotifier {
+/// Backend'de alarm servisi olmadığı için alarmlar cihazdaki önbellek
+/// veritabanında tutulur. Uygulama ön plandayken son fiyatlar belirli
+/// aralıkla GET /api/v1/stocks/{symbol}/quote ile kontrol edilir; fiyat
+/// limite ulaşınca bildirim üretilir.
+///
+/// Kararlılık kuralları:
+/// - Her limit bir kez tetiklenir; tetiklenme kalıcı kaydedilir, uygulama
+///   yeniden açılınca aynı alarm tekrar çalmaz.
+/// - Önbellekten gelen (çevrimdışı) fiyatla ve alarm kurulmadan önceki
+///   tarihli fiyatla alarm tetiklenmez.
+/// - Ağ hatasında kontrol aralığı 5 dakikaya kadar uzar, ilk başarılı
+///   kontrolde normale döner.
+/// - Uygulama arka plandayken kontrol durur, öne gelince hemen yapılır.
+/// - Çıkış yapılınca devam eden kontrol eski kullanıcının verisini yazmaz.
+class PriceAlertService extends ChangeNotifier with WidgetsBindingObserver {
   PriceAlertService._();
 
   static final PriceAlertService instance = PriceAlertService._();
@@ -24,31 +35,57 @@ class PriceAlertService extends ChangeNotifier {
   static const String _alertsKey = 'price_alerts';
   static const String _eventsKey = 'price_alert_events';
   static const int _maxEvents = 30;
+  static const Duration _maxBackoff = Duration(minutes: 5);
+
+  /// Saat farkı payı: fiyat zamanı alarmın kurulmasından en çok bu kadar
+  /// önce olabilir.
+  static const Duration _clockSkew = Duration(seconds: 5);
 
   final FinanceRepository _repo = FinanceRepository.instance;
 
   List<PriceAlert> _alerts = [];
   List<PriceAlertEvent> _events = [];
   bool _loaded = false;
+  Future<void>? _loading;
+  bool _running = false;
+  bool _foreground = true;
   bool _checking = false;
+  bool _checkAgain = false;
+  int _failures = 0;
   Timer? _timer;
+
+  /// Her start/stop'ta artar; eski oturumdan kalan işler bunu görüp durur.
+  int _generation = 0;
 
   /// Son tetiklenen alarm; ana ekran dinleyip kullanıcıya gösterir.
   final ValueNotifier<PriceAlertEvent?> lastTriggered =
       ValueNotifier<PriceAlertEvent?>(null);
 
+  /// Son kontrolde birlikte tetiklenen alarm sayısı (bildirim metni için).
+  int lastTriggeredCount = 0;
+
   /// Son başarılı kontrolde okunan fiyatlar.
   final Map<String, double> lastPrices = {};
   DateTime? lastCheckAt;
+
+  /// Son kontrol başarısız olduysa nedeni (ekranda gösterilir).
+  String? lastError;
 
   List<PriceAlert> get alerts => List.unmodifiable(_alerts);
   List<PriceAlertEvent> get events => List.unmodifiable(_events);
   int get unreadCount => _events.where((e) => !e.read).length;
 
-  /// Demo modunda fiyat hızlı değiştiği için daha sık kontrol edilir.
+  /// Normal kontrol aralığı. Demo modunda fiyat hızlı değiştiği için kısa.
   Duration get interval => AppConfig.demoMode
       ? const Duration(seconds: 10)
       : const Duration(seconds: 30);
+
+  /// Art arda hatalarda iki katına çıkan bekleme (en çok 5 dk).
+  Duration get _nextDelay {
+    if (_failures == 0) return interval;
+    final int ms = interval.inMilliseconds * math.pow(2, _failures).toInt();
+    return Duration(milliseconds: math.min(ms, _maxBackoff.inMilliseconds));
+  }
 
   PriceAlert? alertFor(String symbol) {
     for (final PriceAlert a in _alerts) {
@@ -59,43 +96,98 @@ class PriceAlertService extends ChangeNotifier {
 
   // ---------------- Yaşam döngüsü ----------------
 
-  Future<void> load() async {
-    if (_loaded) return;
+  /// Alarmları önbellekten bir kez okur; aynı anda gelen çağrılar
+  /// aynı okumayı bekler.
+  Future<void> load() {
+    if (_loaded) return Future<void>.value();
+    return _loading ??= _readFromCache().whenComplete(() => _loading = null);
+  }
+
+  Future<void> _readFromCache() async {
+    final int gen = _generation;
+    List<PriceAlert> alerts = [];
+    List<PriceAlertEvent> events = [];
     try {
       final CachedPayload? a = await LocalCache.db.read(_alertsKey);
       final CachedPayload? e = await LocalCache.db.read(_eventsKey);
-      _alerts = a?.payload is List
-          ? (a!.payload as List).map(PriceAlert.fromJson).toList()
-          : [];
-      _events = e?.payload is List
-          ? (e!.payload as List).map(PriceAlertEvent.fromJson).toList()
-          : [];
+      alerts = _decodeList(a?.payload, PriceAlert.fromJson);
+      events = _decodeList(e?.payload, PriceAlertEvent.fromJson);
     } catch (_) {
-      _alerts = [];
-      _events = [];
+      // Okunamayan kayıt: boş listeyle devam edilir.
     }
+    if (gen != _generation) return; // Bu arada çıkış yapıldı.
+    _alerts = alerts;
+    _events = events;
     _loaded = true;
     notifyListeners();
   }
 
+  /// Bozuk tek bir kayıt bütün listeyi kaybettirmesin.
+  static List<T> _decodeList<T>(dynamic payload, T Function(dynamic) parse) {
+    if (payload is! List) return [];
+    final List<T> out = [];
+    for (final dynamic item in payload) {
+      try {
+        out.add(parse(item));
+      } catch (_) {}
+    }
+    return out;
+  }
+
   /// Ana ekran açıldığında çağrılır.
   Future<void> start() async {
+    if (_running) return;
+    _running = true;
+    _failures = 0;
+    WidgetsBinding.instance.addObserver(this);
     await load();
-    _timer?.cancel();
-    _timer = Timer.periodic(interval, (_) => check());
+    if (!_running) return;
     unawaited(check());
   }
 
-  /// Çıkış yapıldığında çağrılır; bellek temizlenir (önbellek zaten silinir).
+  /// Çıkış yapıldığında / ana ekran kapandığında çağrılır.
   void stop() {
+    _running = false;
+    _generation++;
+    WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
     _timer = null;
     _alerts = [];
     _events = [];
     lastPrices.clear();
     lastCheckAt = null;
+    lastError = null;
     lastTriggered.value = null;
+    lastTriggeredCount = 0;
+    _failures = 0;
+    _checkAgain = false;
     _loaded = false;
+    _loading = null;
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Masaüstünde pencere odağı kaybedince "inactive" olur; bu durumda
+    // kontrol sürer. Yalnızca gerçekten arka plana geçince durur.
+    final bool foreground =
+        state == AppLifecycleState.resumed ||
+        state == AppLifecycleState.inactive;
+    if (foreground == _foreground) return;
+    _foreground = foreground;
+    if (!foreground) {
+      // Arka planda pil ve veri harcamamak için kontrol durur.
+      _timer?.cancel();
+      _timer = null;
+    } else if (_running) {
+      unawaited(check());
+    }
+  }
+
+  void _scheduleNext() {
+    _timer?.cancel();
+    _timer = null;
+    if (!_running || !_foreground) return;
+    _timer = Timer(_nextDelay, () => unawaited(check()));
   }
 
   // ---------------- Alarm yönetimi ----------------
@@ -150,98 +242,155 @@ class PriceAlertService extends ChangeNotifier {
   // ---------------- Fiyat kontrolü ----------------
 
   /// Takipteki hisselerin son fiyatını alır ve limitleri karşılaştırır.
+  /// Kontrol sürerken gelen istek kaybolmaz, bitince bir kez daha çalışır.
   Future<void> check() async {
-    if (_checking || !_loaded) return;
-    if (AuthService.instance.currentUser == null) return;
-    final List<PriceAlert> watching = _alerts
-        .where((a) => a.isWatching)
-        .toList();
-    if (watching.isEmpty) return;
-
+    if (_checking) {
+      _checkAgain = true;
+      return;
+    }
     _checking = true;
     try {
-      final List<PriceAlertEvent> fired = [];
-      for (final PriceAlert alert in watching) {
-        final Quote? quote = await _freshQuote(alert.symbol);
-        if (quote == null || quote.price <= 0) continue;
-        final double price = quote.price;
-        lastPrices[alert.symbol] = price;
-
-        final DateTime now = DateTime.now();
-        DateTime? upperHit;
-        DateTime? lowerHit;
-        if (alert.upperActive && price >= alert.upper!) {
-          upperHit = now;
-          fired.add(
-            PriceAlertEvent(
-              symbol: alert.symbol,
-              isUpper: true,
-              limit: alert.upper!,
-              price: price,
-              at: now,
-            ),
-          );
-        }
-        if (alert.lowerActive && price <= alert.lower!) {
-          lowerHit = now;
-          fired.add(
-            PriceAlertEvent(
-              symbol: alert.symbol,
-              isUpper: false,
-              limit: alert.lower!,
-              price: price,
-              at: now,
-            ),
-          );
-        }
-        if (upperHit != null || lowerHit != null) {
-          // Kontrol sırasında alarm silinmiş/değişmiş olabilir.
-          final int i = _alerts.indexWhere(
-            (a) => a.symbol == alert.symbol && a.createdAt == alert.createdAt,
-          );
-          if (i >= 0) {
-            _alerts[i] = _alerts[i].withHits(
-              lowerHit: lowerHit,
-              upperHit: upperHit,
-            );
-          }
-        }
-      }
-      lastCheckAt = DateTime.now();
-
-      if (fired.isNotEmpty) {
-        _events = [...fired.reversed, ..._events];
-        if (_events.length > _maxEvents) {
-          _events = _events.sublist(0, _maxEvents);
-        }
-        await _persistAlerts();
-        await _persistEvents();
-        try {
-          await HapticFeedback.heavyImpact();
-          await SystemSound.play(SystemSoundType.alert);
-        } catch (_) {}
-        for (final PriceAlertEvent e in fired) {
-          lastTriggered.value = e;
-        }
-      }
-      notifyListeners();
+      do {
+        _checkAgain = false;
+        await _checkOnce();
+      } while (_checkAgain && _running);
+    } catch (_) {
+      // Beklenmeyen hata zamanlayıcıyı durdurmasın.
+      _failures++;
     } finally {
       _checking = false;
+      _scheduleNext();
     }
   }
 
+  Future<void> _checkOnce() async {
+    final int gen = _generation;
+    await load();
+    if (gen != _generation) return;
+    if (AuthService.instance.currentUser == null) return;
+
+    final List<PriceAlert> watching = _alerts
+        .where((a) => a.isWatching)
+        .toList();
+    if (watching.isEmpty) {
+      _failures = 0;
+      lastError = null;
+      return;
+    }
+
+    // Aynı hisse bir kez sorulur; istekler paralel gider.
+    final List<String> symbols = watching.map((a) => a.symbol).toSet().toList();
+    final List<_QuoteResult> results = await Future.wait(
+      symbols.map(_freshQuote),
+    );
+    if (gen != _generation) return; // Kontrol sırasında çıkış yapıldı.
+
+    final Map<String, Quote> quotes = {};
+    int networkFailures = 0;
+    for (int i = 0; i < symbols.length; i++) {
+      final _QuoteResult r = results[i];
+      if (r.quote != null) quotes[symbols[i]] = r.quote!;
+      if (r.failed) networkFailures++;
+    }
+
+    if (networkFailures == symbols.length) {
+      _failures++;
+      lastError = 'Sunucuya ulaşılamadı, fiyatlar kontrol edilemedi.';
+      notifyListeners();
+      return;
+    }
+    _failures = 0;
+    lastError = null;
+
+    final DateTime now = DateTime.now();
+    final List<PriceAlertEvent> fired = [];
+    for (final PriceAlert alert in watching) {
+      final Quote? quote = quotes[alert.symbol];
+      if (quote == null) continue;
+      final double price = quote.price;
+      if (!price.isFinite || price <= 0) continue;
+      lastPrices[alert.symbol] = price;
+
+      // Alarm kurulmadan önceki tarihli fiyat yeni bir hareket değildir.
+      final DateTime? asOf = quote.asOf;
+      if (asOf != null &&
+          asOf.toLocal().isBefore(alert.createdAt.subtract(_clockSkew))) {
+        continue;
+      }
+
+      // Kontrol sırasında alarm silinmiş/değiştirilmiş olabilir.
+      final int i = _alerts.indexWhere(
+        (a) => a.symbol == alert.symbol && a.createdAt == alert.createdAt,
+      );
+      if (i < 0) continue;
+      final PriceAlert current = _alerts[i];
+      if (!current.isWatching) continue;
+
+      DateTime? upperHit;
+      DateTime? lowerHit;
+      if (current.upperActive && price >= current.upper!) {
+        upperHit = now;
+        fired.add(
+          PriceAlertEvent(
+            symbol: current.symbol,
+            isUpper: true,
+            limit: current.upper!,
+            price: price,
+            at: now,
+          ),
+        );
+      }
+      if (current.lowerActive && price <= current.lower!) {
+        lowerHit = now;
+        fired.add(
+          PriceAlertEvent(
+            symbol: current.symbol,
+            isUpper: false,
+            limit: current.lower!,
+            price: price,
+            at: now,
+          ),
+        );
+      }
+      if (upperHit != null || lowerHit != null) {
+        _alerts[i] = current.withHits(lowerHit: lowerHit, upperHit: upperHit);
+      }
+    }
+    lastCheckAt = now;
+
+    if (fired.isNotEmpty) {
+      _events = [...fired.reversed, ..._events];
+      if (_events.length > _maxEvents) {
+        _events = _events.sublist(0, _maxEvents);
+      }
+      // Tetiklenme önce kaydedilir: uygulama kapansa da tekrar çalmaz.
+      await _persistAlerts();
+      await _persistEvents();
+      if (gen != _generation) return;
+      try {
+        await HapticFeedback.heavyImpact();
+        await SystemSound.play(SystemSoundType.alert);
+      } catch (_) {}
+      // Birden çok alarm aynı anda çaldıysa tek bildirim gösterilir.
+      lastTriggeredCount = fired.length;
+      lastTriggered.value = fired.last;
+    }
+    notifyListeners();
+  }
+
   /// Önbellekten gelen (eski) fiyatla alarm tetiklenmez.
-  Future<Quote?> _freshQuote(String symbol) async {
+  Future<_QuoteResult> _freshQuote(String symbol) async {
     try {
       final Loaded<Quote?> q = await _repo.quote(symbol);
-      if (q.fromCache) return null;
-      return q.data;
+      if (q.fromCache) return const _QuoteResult(null, failed: true);
+      return _QuoteResult(q.data);
     } catch (_) {
-      return null;
+      return const _QuoteResult(null, failed: true);
     }
   }
 
   Future<void> _persistAlerts() async {
+    if (!_loaded) return;
     try {
       await LocalCache.db.put(
         _alertsKey,
@@ -251,6 +400,7 @@ class PriceAlertService extends ChangeNotifier {
   }
 
   Future<void> _persistEvents() async {
+    if (!_loaded) return;
     try {
       await LocalCache.db.put(
         _eventsKey,
@@ -258,4 +408,13 @@ class PriceAlertService extends ChangeNotifier {
       );
     } catch (_) {}
   }
+}
+
+class _QuoteResult {
+  final Quote? quote;
+
+  /// Ağ/sunucu hatası yüzünden fiyat alınamadı.
+  final bool failed;
+
+  const _QuoteResult(this.quote, {this.failed = false});
 }

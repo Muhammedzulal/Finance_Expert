@@ -16,16 +16,20 @@ Future<void> main() async {
   // Token süresi dolarsa kullanıcıyı giriş ekranına gönder.
   bool handlingExpiry = false;
   ApiClient.instance.onUnauthorized = () async {
-    if (handlingExpiry) return;
+    // Aynı anda dönen birden çok 401 tek bir çıkışa dönüşür.
+    if (handlingExpiry || !AuthService.instance.isLoggedIn) return;
     handlingExpiry = true;
-    await AuthService.instance.logout();
-    navigatorKey.currentState?.pushAndRemoveUntil(
-      MaterialPageRoute(
-        builder: (_) => const LoginScreen(sessionExpired: true),
-      ),
-      (route) => false,
-    );
-    handlingExpiry = false;
+    try {
+      await AuthService.instance.logout();
+      navigatorKey.currentState?.pushAndRemoveUntil(
+        MaterialPageRoute(
+          builder: (_) => const LoginScreen(sessionExpired: true),
+        ),
+        (route) => false,
+      );
+    } finally {
+      handlingExpiry = false;
+    }
   };
 
   runApp(FinanceExpertApp(loggedIn: loggedIn));
@@ -49,7 +53,11 @@ class FinanceExpertApp extends StatelessWidget {
           secondary: AppColors.accent,
         ),
       ),
-      home: loggedIn ? const MainScreen() : const LoginScreen(),
+      home: loggedIn
+          ? const MainScreen()
+          : LoginScreen(
+              sessionExpired: AuthService.instance.restoredSessionExpired,
+            ),
     );
   }
 }

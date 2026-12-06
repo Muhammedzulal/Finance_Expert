@@ -14,6 +14,7 @@ import '../utils/format.dart';
 import '../widgets/common.dart';
 import 'market_screen.dart';
 import 'news_detail_screen.dart';
+import 'price_alerts_screen.dart';
 import 'profile_screen.dart';
 import 'stock_detail_screen.dart';
 import 'wallet_screen.dart';
@@ -54,14 +55,21 @@ class _MainScreenState extends State<MainScreen> {
   /// Fiyat alarmı tetiklenince hangi ekranda olunursa olsun bildirim gösterir.
   Future<void> _onAlert() async {
     final PriceAlertEvent? e = _alerts.lastTriggered.value;
+    final int count = _alerts.lastTriggeredCount;
     if (e == null || !mounted) return;
     final Map<String, bool> settings = await SettingsStore.read(
       'notifications',
       const {'stock': true},
     );
     if (settings['stock'] == false || !mounted) return;
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    // Önceki alarm bildirimi hâlâ ekrandaysa yenisi üst üste binmez.
+    messenger.hideCurrentSnackBar();
+    final String text = count > 1
+        ? '${e.message}\n+${count - 1} alarm daha tetiklendi.'
+        : e.message;
     final Color color = e.isUpper ? AppColors.accent : AppColors.negative;
-    ScaffoldMessenger.of(context).showSnackBar(
+    messenger.showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 6),
@@ -81,19 +89,21 @@ class _MainScreenState extends State<MainScreen> {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                e.message,
+                text,
                 style: const TextStyle(color: Colors.white),
               ),
             ),
           ],
         ),
         action: SnackBarAction(
-          label: 'Gör',
+          label: count > 1 ? 'Tümü' : 'Gör',
           textColor: color,
           onPressed: () => Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (_) => StockDetailScreen(symbol: e.symbol),
+              builder: (_) => count > 1
+                  ? const PriceAlertsScreen()
+                  : StockDetailScreen(symbol: e.symbol),
             ),
           ),
         ),
@@ -222,9 +232,16 @@ class _HomeTabState extends State<HomeTab> {
     super.dispose();
   }
 
+  bool _refreshing = false;
+
   Future<void> _refreshSilently() async {
-    if (!mounted) return;
-    await Future.wait([_loadValuation(), _loadNews()]);
+    if (!mounted || _refreshing) return;
+    _refreshing = true;
+    try {
+      await Future.wait([_loadValuation(), _loadNews()]);
+    } finally {
+      _refreshing = false;
+    }
   }
 
   Future<void> _loadAll() async {
@@ -243,6 +260,8 @@ class _HomeTabState extends State<HomeTab> {
       });
     } catch (e) {
       if (!mounted) return;
+      // Eldeki portföy verisi hata yüzünden silinmez.
+      if (_valuation != null) return;
       setState(() => _valuationError = e.toString());
     }
   }
@@ -267,6 +286,7 @@ class _HomeTabState extends State<HomeTab> {
       });
     } catch (e) {
       if (!mounted) return;
+      if (_news != null) return;
       setState(() => _newsError = e.toString());
     }
   }
@@ -426,6 +446,12 @@ class _HomeTabState extends State<HomeTab> {
         text: 'AI analizi bekleniyor',
         color: AppColors.muted,
         icon: Icons.hourglass_empty_rounded,
+      );
+    } else if (analysis.isRuleBased) {
+      badge = const Pill(
+        text: 'Otomatik özet',
+        color: AppColors.muted,
+        icon: Icons.notes_rounded,
       );
     } else if (impact == null) {
       badge = const Pill(

@@ -35,12 +35,13 @@ class FinanceRepository {
   ) async {
     try {
       final dynamic json = await fetch();
+      final T data = _parseOrThrow(json, parse);
       try {
         await _cache.put(cacheKey, json);
       } catch (_) {
         // Önbellek hatası ekranı bozmasın.
       }
-      return Loaded(parse(json));
+      return Loaded(data);
     } on ApiException catch (e) {
       if (!e.canUseCache) rethrow;
       CachedPayload? cached;
@@ -50,10 +51,28 @@ class FinanceRepository {
         cached = null;
       }
       if (cached == null) rethrow;
-      return Loaded(
-        parse(cached.payload),
-        fromCache: true,
-        cachedAt: cached.updatedAt,
+      try {
+        return Loaded(
+          parse(cached.payload),
+          fromCache: true,
+          cachedAt: cached.updatedAt,
+        );
+      } catch (_) {
+        // Eski sürümden kalan, artık okunamayan önbellek kaydı.
+        throw e;
+      }
+    }
+  }
+
+  /// Yanıt beklenen biçimde değilse ekrana TypeError yerine
+  /// anlaşılır bir hata gider; bozuk yanıt önbelleğe yazılmaz.
+  T _parseOrThrow<T>(dynamic json, T Function(dynamic json) parse) {
+    try {
+      return parse(json);
+    } catch (_) {
+      throw ApiException(
+        'Sunucudan beklenmeyen bir yanıt alındı.',
+        isBadResponse: true,
       );
     }
   }
@@ -187,24 +206,56 @@ class FinanceRepository {
     }
   }
 
+  /// Yeni bir al/sat emri için tekrar gönderimde de aynı kalacak anahtar.
+  static String newIdempotencyKey() => const Uuid().v4();
+
   /// POST /api/v1/wallets/{id}/trades — sanal alım/satım.
-  /// İşlem internet gerektirir; önbelleğe düşmez.
+  ///
+  /// [idempotencyKey] kullanıcı "Al/Sat"a bastığında bir kez üretilir.
+  /// Bağlantı koparsa veya kayıt çakışırsa istek AYNI anahtarla en çok iki
+  /// kez daha gönderilir; sunucu aynı anahtarlı emri ikinci kez işlemez,
+  /// ilk sonucu döndürür. Böylece zaman aşımında çift işlem oluşmaz.
   Future<Trade> placeTrade({
     required String symbol,
     required bool isBuy,
     required int quantity,
+    required String idempotencyKey,
   }) async {
-    final dynamic json = await _api.post(
-      '/api/v1/wallets/$_walletId/trades',
-      {
-        'schema_version': '1.0',
-        'symbol': symbol,
-        'side': isBuy ? 'buy' : 'sell',
-        'quantity': quantity,
-        // Aynı isteğin iki kez işlenmesini engeller.
-        'idempotency_key': const Uuid().v4(),
-      },
-    );
-    return Trade.fromJson(json);
+    final Map<String, dynamic> body = {
+      'schema_version': '1.0',
+      'symbol': symbol,
+      'side': isBuy ? 'buy' : 'sell',
+      'quantity': quantity,
+      'idempotency_key': idempotencyKey,
+    };
+    const List<Duration> delays = [
+      Duration(milliseconds: 600),
+      Duration(milliseconds: 1500),
+    ];
+    for (int attempt = 0; ; attempt++) {
+      try {
+        final dynamic json = await _api.post(
+          '/api/v1/wallets/$_walletId/trades',
+          body,
+        );
+        return _parseOrThrow(json, Trade.fromJson);
+      } on ApiException catch (e) {
+        final bool retry =
+            e.isTransient || e.code == 'TRADE_CONFLICT';
+        if (!retry || attempt >= delays.length) {
+          if (e.isNetworkError && e.outcomeUnknown) {
+            throw ApiException(
+              'Bağlantı koptu; emrin gerçekleşip gerçekleşmediği doğrulanamadı. '
+              'Cüzdanınızı kontrol edin veya tekrar deneyin — tekrar denemek '
+              'aynı emri ikinci kez gerçekleştirmez.',
+              isNetworkError: true,
+              outcomeUnknown: true,
+            );
+          }
+          rethrow;
+        }
+        await Future<void>.delayed(delays[attempt]);
+      }
+    }
   }
 }

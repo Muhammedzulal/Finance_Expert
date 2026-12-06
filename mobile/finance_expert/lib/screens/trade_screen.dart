@@ -36,6 +36,12 @@ class _TradeScreenState extends State<TradeScreen> {
   bool _submitting = false;
   String? _error;
 
+  /// Gönderilen emrin anahtarı ve içeriği. Kullanıcı aynı emri tekrar
+  /// gönderirse (ör. bağlantı koptuktan sonra) aynı anahtar kullanılır;
+  /// sunucu emri ikinci kez işlemez. Emir değişirse yeni anahtar üretilir.
+  String? _pendingKey;
+  String? _pendingSignature;
+
   @override
   void initState() {
     super.initState();
@@ -132,19 +138,33 @@ class _TradeScreenState extends State<TradeScreen> {
       _submitting = true;
       _error = null;
     });
+    final String signature = '$_symbol|$_isBuy|$_quantity';
+    if (_pendingKey == null || _pendingSignature != signature) {
+      _pendingKey = FinanceRepository.newIdempotencyKey();
+      _pendingSignature = signature;
+    }
     try {
       final Trade trade = await _repo.placeTrade(
         symbol: _symbol!,
         isBuy: _isBuy,
         quantity: _quantity,
+        idempotencyKey: _pendingKey!,
       );
+      _pendingKey = null;
+      _pendingSignature = null;
       AppEvents.portfolioChanged.value++;
       if (!mounted) return;
       await _showSuccess(trade);
       if (mounted) Navigator.of(context).pop(true);
     } on ApiException catch (e) {
+      // Sonucu belirsiz emirde cüzdan yenilenir; emir gerçekleşmiş olabilir.
+      if (e.outcomeUnknown) AppEvents.portfolioChanged.value++;
+      // Anahtar çakıştıysa bir sonraki denemede yeni anahtar kullanılır.
+      if (e.code == 'IDEMPOTENCY_CONFLICT') _pendingKey = null;
+      if (!mounted) return;
       setState(() => _error = e.message);
     } catch (_) {
+      if (!mounted) return;
       setState(() => _error = 'İşlem gerçekleştirilemedi, tekrar deneyin.');
     } finally {
       if (mounted) setState(() => _submitting = false);

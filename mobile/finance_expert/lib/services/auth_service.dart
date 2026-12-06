@@ -26,19 +26,35 @@ class AuthService {
 
   bool get isLoggedIn => currentUser != null && ApiClient.instance.token != null;
 
-  /// Kayıtlı oturum varsa geri yükler. İnternet gerektirmez; token süresi
-  /// dolmuşsa ilk API isteğindeki 401 kullanıcıyı giriş ekranına götürür.
+  /// Uygulama açılırken kayıtlı token'ın süresi dolmuş bulunduysa true;
+  /// giriş ekranı "oturum süresi doldu" notunu gösterir.
+  bool restoredSessionExpired = false;
+
+  /// Kayıtlı oturum varsa geri yükler. İnternet gerektirmez.
+  /// Süresi dolmuş token geri yüklenmez; kullanıcı giriş ekranına gider.
   Future<bool> restoreSession() async {
+    restoredSessionExpired = false;
     try {
       final String? token = await _storage.read(key: _tokenKey);
       final String? profileJson = await _storage.read(key: _profileKey);
-      if (token == null || profileJson == null) return false;
-      AppConfig.demoMode =
+      if (token == null || token.isEmpty || profileJson == null) return false;
+      final bool demo =
           AppConfig.forceDemo || await _storage.read(key: _demoKey) == '1';
+      if (!demo && isTokenExpired(token)) {
+        restoredSessionExpired = true;
+        await logout();
+        return false;
+      }
+      final UserProfile profile = UserProfile.fromJson(jsonDecode(profileJson));
+      if (profile.walletId == null) return false;
+      AppConfig.demoMode = demo;
       ApiClient.instance.token = token;
-      currentUser = UserProfile.fromJson(jsonDecode(profileJson));
+      currentUser = profile;
       return true;
     } catch (_) {
+      // Bozuk kayıt: temiz bir girişle devam edilir.
+      ApiClient.instance.token = null;
+      currentUser = null;
       return false;
     }
   }
@@ -46,11 +62,19 @@ class AuthService {
   /// POST /api/v1/users/login, ardından GET /api/v1/users/me
   Future<UserProfile> login(String email, String password) async {
     ApiClient.instance.token = null;
+    currentUser = null;
     final dynamic data = await ApiClient.instance.post(
       '/api/v1/users/login',
       {'email': email.trim().toLowerCase(), 'password': password},
     );
-    final String token = (data as Map)['access_token'].toString();
+    final dynamic rawToken = data is Map ? data['access_token'] : null;
+    if (rawToken is! String || rawToken.isEmpty) {
+      throw ApiException(
+        'Giriş yanıtı okunamadı, lütfen tekrar deneyin.',
+        isBadResponse: true,
+      );
+    }
+    final String token = rawToken;
     ApiClient.instance.token = token;
 
     final UserProfile me;
@@ -58,15 +82,25 @@ class AuthService {
       me = UserProfile.fromJson(
         await ApiClient.instance.get('/api/v1/users/me'),
       );
-    } catch (_) {
+    } on ApiException {
       ApiClient.instance.token = null;
       rethrow;
+    } catch (_) {
+      ApiClient.instance.token = null;
+      throw ApiException(
+        'Profil bilgileri okunamadı, lütfen tekrar deneyin.',
+        isBadResponse: true,
+      );
     }
 
-    await _storage.write(key: _tokenKey, value: token);
-    await _storage.write(key: _profileKey, value: jsonEncode(me.toJson()));
-    await _storage.write(key: _demoKey, value: AppConfig.demoMode ? '1' : '0');
     currentUser = me;
+    // Güvenli depoya yazılamasa da (ör. bazı masaüstü/Web ortamları)
+    // oturum bu açılışta çalışır; sadece uygulama yeniden açılınca sorar.
+    try {
+      await _storage.write(key: _tokenKey, value: token);
+      await _storage.write(key: _profileKey, value: jsonEncode(me.toJson()));
+      await _storage.write(key: _demoKey, value: AppConfig.demoMode ? '1' : '0');
+    } catch (_) {}
     return me;
   }
 
