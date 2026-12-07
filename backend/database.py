@@ -35,10 +35,17 @@ database_url = URL.create(
 )
 
 
+# Bulut MySQL saglayicilari (Aiven, TiDB vb.) icin istege bagli SSL destegi.
+connect_args = {}
+if os.getenv("DB_SSL", "").strip().lower() in {"1", "true", "yes", "required"}:
+    connect_args["ssl"] = {}
+
+
 # SQLAlchemy baglanti motoru
 engine = create_engine(
     database_url,
-    pool_pre_ping=True
+    pool_pre_ping=True,
+    connect_args=connect_args,
 )
 
 
