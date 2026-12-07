@@ -228,8 +228,8 @@ class _MarketScreenState extends State<MarketScreen> {
                 children: [
                   Text(
                     stock.symbol,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+color: AppColors.textPrimary,
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
                     ),

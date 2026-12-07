@@ -5,8 +5,8 @@
 ///
 /// Varsayılan değer: Render canlı sunucusu (https://finance-expert.onrender.com)
 class AppConfig {
-  static const String currentVersion = '1.1.0';
-  static const int currentBuildNumber = 2;
+  static const String currentVersion = '1.2.0';
+  static const int currentBuildNumber = 3;
   static const String defaultApiBaseUrl = 'https://finance-expert.onrender.com';
 
   /// Uygulama varsayılan olarak gerçek backend'e bağlanır.

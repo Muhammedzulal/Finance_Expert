@@ -25,6 +25,7 @@ class _WalletScreenState extends State<WalletScreen> {
 
   Loaded<Valuation>? _valuation;
   Loaded<List<Trade>>? _trades;
+  List<LimitOrder> _limitOrders = const [];
   String? _error;
   bool _loading = true;
   Timer? _autoRefreshTimer;
@@ -62,16 +63,23 @@ class _WalletScreenState extends State<WalletScreen> {
     try {
       final Loaded<Valuation> valuation = await _repo.valuation();
       Loaded<List<Trade>>? trades;
+      List<LimitOrder>? limitOrders;
       try {
         trades = await _repo.trades(limit: 10);
       } catch (_) {
         trades = null;
+      }
+      try {
+        limitOrders = await _repo.limitOrders();
+      } catch (_) {
+        limitOrders = null;
       }
       if (!mounted) return;
       setState(() {
         _valuation = valuation;
         // İşlem geçmişi alınamadıysa eldeki liste korunur.
         _trades = trades ?? _trades;
+        if (limitOrders != null) _limitOrders = limitOrders;
         _error = null;
       });
     } catch (e) {
@@ -81,6 +89,16 @@ class _WalletScreenState extends State<WalletScreen> {
     } finally {
       _refreshing = false;
       if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _cancelLimitOrder(LimitOrder order) async {
+    try {
+      await _repo.cancelLimitOrder(order.orderId);
+      if (mounted) showAppSnack(context, '${order.symbol} emri iptal edildi.');
+      await _load();
+    } catch (_) {
+      if (mounted) showAppSnack(context, 'Emir iptal edilemedi.', error: true);
     }
   }
 
@@ -119,6 +137,12 @@ class _WalletScreenState extends State<WalletScreen> {
                 const SizedBox(height: 14),
                 _buildWarnings(_valuation!.data.warnings),
               ],
+              const SizedBox(height: 28),
+              SectionTitle(
+                'Bekleyen Emirler (${_limitOrders.where((o) => o.isPending).length})',
+              ),
+              const SizedBox(height: 14),
+              _buildPendingOrders(),
               const SizedBox(height: 28),
               const SectionTitle('Varlıklarım'),
               const SizedBox(height: 14),
@@ -179,7 +203,7 @@ class _WalletScreenState extends State<WalletScreen> {
               ),
             ),
           const SizedBox(height: 16),
-          Divider(color: Colors.white.withValues(alpha: 0.08), height: 1),
+          Divider(color: AppColors.border, height: 1),
           const SizedBox(height: 14),
           _summaryRow('Nakit', formatMoney(v.cashBalance)),
           const SizedBox(height: 8),
@@ -346,8 +370,8 @@ class _WalletScreenState extends State<WalletScreen> {
                 children: [
                   Text(
                     p.symbol,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
                     ),
@@ -365,8 +389,8 @@ class _WalletScreenState extends State<WalletScreen> {
               children: [
                 Text(
                   formatMoney(p.marketValue ?? p.costBasis),
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
                   ),
@@ -388,6 +412,73 @@ class _WalletScreenState extends State<WalletScreen> {
         ),
       ),
     );
+  }
+
+  Widget _buildPendingOrders() {
+    final List<LimitOrder> pending =
+        _limitOrders.where((o) => o.isPending).toList();
+    if (pending.isEmpty) {
+      return const EmptyBox(
+        message: 'Bekleyen limit veya stop-loss emriniz yok.',
+        icon: Icons.schedule_rounded,
+      );
+    }
+    final List<Widget> rows = [];
+    for (int i = 0; i < pending.length; i++) {
+      if (i > 0) rows.add(listDivider);
+      final LimitOrder o = pending[i];
+      rows.add(
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Row(
+            children: [
+              SymbolBadge(symbol: o.symbol),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Text(
+                          '${o.symbol} · ${o.quantity} adet',
+                          style: TextStyle(
+                            color: AppColors.textPrimary,
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        const Pill(text: 'Bekliyor', color: AppColors.warning),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${o.typeLabel} · Hedef: ${formatMoney(o.triggerPrice)}',
+                      style: const TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              TextButton(
+                onPressed: () => _cancelLimitOrder(o),
+                child: const Text(
+                  'İptal',
+                  style: TextStyle(
+                    color: AppColors.negative,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    return CardBox(child: Column(children: rows));
   }
 
   Widget _buildTrades() {
@@ -431,8 +522,8 @@ class _WalletScreenState extends State<WalletScreen> {
                   children: [
                     Text(
                       '${t.symbol} · ${t.isBuy ? 'Alış' : 'Satış'}',
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
                       ),
@@ -447,8 +538,8 @@ class _WalletScreenState extends State<WalletScreen> {
               ),
               Text(
                 formatMoney(t.grossAmount),
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: AppColors.textPrimary,
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
                 ),

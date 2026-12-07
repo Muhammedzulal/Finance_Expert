@@ -213,6 +213,20 @@ class FinanceRepository {
     });
   }
 
+  /// POST /api/v1/users/change-email
+  Future<String> changeEmail({
+    required String currentPassword,
+    required String newEmail,
+  }) async {
+    final dynamic json = await _api.post('/api/v1/users/change-email', {
+      'current_password': currentPassword,
+      'new_email': newEmail.trim().toLowerCase(),
+    });
+    return (json is Map && json['email'] != null)
+        ? json['email'].toString()
+        : newEmail.trim().toLowerCase();
+  }
+
   /// GET /api/v1/users/sessions
   Future<List<ActiveSession>> sessions() async {
     final dynamic json = await _api.get('/api/v1/users/sessions');

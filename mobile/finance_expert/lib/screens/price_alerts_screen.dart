@@ -53,7 +53,7 @@ class _PriceAlertsScreenState extends State<PriceAlertsScreen> {
   Future<void> _addAlert() async {
     final String? symbol = await showModalBottomSheet<String>(
       context: context,
-      backgroundColor: const Color(0xFF111A2E),
+      backgroundColor: AppColors.card,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
@@ -101,7 +101,7 @@ class _PriceAlertsScreenState extends State<PriceAlertsScreen> {
                             color: AppColors.accent,
                           ),
                         )
-                      : const Icon(Icons.refresh_rounded, color: Colors.white),
+                      : Icon(Icons.refresh_rounded, color: AppColors.textPrimary),
                 ),
               ),
               const SizedBox(height: 10),
@@ -196,8 +196,8 @@ class _PriceAlertsScreenState extends State<PriceAlertsScreen> {
                       children: [
                         Text(
                           a.symbol,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+color: AppColors.textPrimary,
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
                           ),
@@ -275,7 +275,7 @@ class _PriceAlertsScreenState extends State<PriceAlertsScreen> {
           Text(
             off ? '—' : formatMoney(value),
             style: TextStyle(
-              color: off ? AppColors.subtle : Colors.white,
+              color: off ? AppColors.subtle : AppColors.textPrimary,
               fontSize: 15,
               fontWeight: FontWeight.bold,
             ),
@@ -320,8 +320,8 @@ class _PriceAlertsScreenState extends State<PriceAlertsScreen> {
               children: [
                 Text(
                   e.message,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+color: AppColors.textPrimary,
                     fontSize: 13,
                     height: 1.35,
                   ),
@@ -415,8 +415,8 @@ class _StockPickerState extends State<_StockPicker> {
                         leading: SymbolBadge(symbol: s.symbol),
                         title: Text(
                           s.symbol,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+color: AppColors.textPrimary,
                             fontWeight: FontWeight.bold,
                           ),
                         ),

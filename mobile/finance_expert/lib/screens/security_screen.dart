@@ -313,6 +313,139 @@ class _SecurityScreenState extends State<SecurityScreen> {
     confirmCtrl.dispose();
   }
 
+  Future<void> _showChangeEmailDialog() async {
+    final TextEditingController passwordCtrl = TextEditingController();
+    final TextEditingController emailCtrl = TextEditingController(
+      text: AuthService.instance.currentUser?.email ?? '',
+    );
+    String? dialogError;
+    bool saving = false;
+
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          backgroundColor: AppColors.card,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          title: Text(
+            'E-posta Değiştir',
+            style: TextStyle(color: AppColors.textPrimary, fontSize: 18),
+          ),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: emailCtrl,
+                  keyboardType: TextInputType.emailAddress,
+                  style: TextStyle(color: AppColors.textPrimary),
+                  decoration: InputDecoration(
+                    labelText: 'Yeni E-posta Adresi',
+                    labelStyle: const TextStyle(color: AppColors.muted),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(color: AppColors.border),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: AppColors.accent),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: passwordCtrl,
+                  obscureText: true,
+                  style: TextStyle(color: AppColors.textPrimary),
+                  decoration: InputDecoration(
+                    labelText: 'Mevcut Şifre (Doğrulama)',
+                    labelStyle: const TextStyle(color: AppColors.muted),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(color: AppColors.border),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: AppColors.accent),
+                    ),
+                  ),
+                ),
+                if (dialogError != null) ...[
+                  const SizedBox(height: 10),
+                  Text(
+                    dialogError!,
+                    style: const TextStyle(color: AppColors.negative, fontSize: 12),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: saving ? null : () => Navigator.of(dialogContext).pop(),
+              child: const Text('Vazgeç', style: TextStyle(color: AppColors.muted)),
+            ),
+            TextButton(
+              onPressed: saving
+                  ? null
+                  : () async {
+                      final String mail = emailCtrl.text.trim();
+                      final String pw = passwordCtrl.text;
+                      if (!mail.contains('@') || !mail.contains('.')) {
+                        setDialogState(
+                          () => dialogError = 'Geçerli bir e-posta adresi girin.',
+                        );
+                        return;
+                      }
+                      if (pw.isEmpty) {
+                        setDialogState(
+                          () => dialogError = 'Mevcut şifrenizi girin.',
+                        );
+                        return;
+                      }
+                      setDialogState(() {
+                        saving = true;
+                        dialogError = null;
+                      });
+                      try {
+                        final String updated =
+                            await FinanceRepository.instance.changeEmail(
+                          currentPassword: pw,
+                          newEmail: mail,
+                        );
+                        await AuthService.instance.updateEmail(updated);
+                        if (dialogContext.mounted) Navigator.of(dialogContext).pop();
+                        if (mounted) {
+                          showAppSnack(context, 'E-posta adresiniz güncellendi.');
+                        }
+                      } on ApiException catch (e) {
+                        setDialogState(() {
+                          saving = false;
+                          dialogError = e.message;
+                        });
+                      } catch (_) {
+                        setDialogState(() {
+                          saving = false;
+                          dialogError = 'E-posta değiştirilemedi.';
+                        });
+                      }
+                    },
+              child: Text(
+                saving ? 'Kaydediliyor...' : 'Güncelle',
+                style: const TextStyle(
+                  color: AppColors.accent,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    passwordCtrl.dispose();
+    emailCtrl.dispose();
+  }
+
   Future<void> _revokeSession(ActiveSession session) async {
     try {
       await FinanceRepository.instance.revokeSession(session.sessionId);
@@ -399,6 +532,14 @@ class _SecurityScreenState extends State<SecurityScreen> {
                   title: 'Şifre Değiştir',
                   subtitle: 'Hesap şifrenizi güncelleyin',
                   onTap: _showChangePasswordDialog,
+                ),
+                SettingRow(
+                  icon: Icons.mail_outline_rounded,
+                  iconColor: AppColors.accent,
+                  title: 'E-posta Değiştir',
+                  subtitle: AuthService.instance.currentUser?.email ??
+                      'Kayıtlı e-postanızı güncelleyin',
+                  onTap: _showChangeEmailDialog,
                 ),
               ]),
               const SizedBox(height: 26),

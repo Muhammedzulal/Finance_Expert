@@ -37,15 +37,18 @@ QUOTES_FILE = SCRIPT_DIR / "bist_stock_quotes.json"
 # Çekim aralığı (1 dakika = 60 saniye)
 FETCH_INTERVAL_SECONDS = 60
 
-# Varsayılan BIST Gösterge ve Likit Hisse Listesi
+# Varsayılan BIST Gösterge ve Likit Hisse Listesi (65 hisse — 02_seed_stocks.sql ile uyumlu)
 DEFAULT_TRACKED_SYMBOLS = [
-    "THYAO", "GARAN", "ASELS", "KCHOL", "SAHOL", "TUPRS", "EREGL",
-    "BIMAS", "AKBNK", "ISCTR", "YKBNK", "SISE", "PGSUS", "TCELL",
-    "TTKOM", "FROTO", "TOASO", "PETKM", "ASTOR", "KONTR", "EKGYO",
-    "TAVHL", "HALKB", "VAKBN", "KRDMD", "ENJSA", "ALARK", "SASA",
-    "HEKTS", "MGROS", "SOKM", "ULKER", "VESTL", "MAVI", "OTKAR",
-    "ARCLK", "KOZAL", "DOAS", "TTRAK", "OYAKC", "CIMSA", "ENKAI",
-    "DOHOL", "AEFES", "CCOLA", "BRSAN", "MIATK", "GESAN", "AKSEN",
+    "THYAO", "PGSUS", "TAVHL",
+    "GARAN", "AKBNK", "ISCTR", "YKBNK", "SKBNK", "HALKB", "VAKBN",
+    "ASELS", "TCELL", "TTKOM", "KONTR", "ASTOR",
+    "KCHOL", "SAHOL", "TUPRS", "SISE", "EREGL", "KRDMD", "PETKM",
+    "FROTO", "TOASO", "CEMAS", "MERCN", "ENJSA", "ALARK", "SASA", "HEKTS", "KLRHO",
+    "BIMAS", "MGROS", "SOKM", "ULKER", "VESTL", "MAVI", "OTKAR", "EKGYO",
+    "ARCLK", "KOZAL", "KOZAA", "IPEKE", "DOAS", "TTRAK", "GUBRF",
+    "OYAKC", "CIMSA", "AKCNS", "MIATK", "GESAN", "SMRTG", "EUPWR",
+    "ODAS", "ZOREN", "AKSEN", "ENKAI", "DOHOL", "AEFES", "CCOLA",
+    "BRSAN", "KCAER", "YEOTK", "REEDR", "ULUSE",
 ]
 
 MONEY_REGEX = re.compile(r"^(0|[1-9][0-9]*)\.[0-9]{2,6}$")

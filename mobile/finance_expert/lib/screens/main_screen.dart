@@ -8,6 +8,7 @@ import '../data/settings_store.dart';
 import '../models/models.dart';
 import '../models/price_alert.dart';
 import '../services/auth_service.dart';
+import '../services/local_notification_service.dart';
 import '../services/price_alert_service.dart';
 import '../services/update_service.dart';
 import '../theme/app_colors.dart';
@@ -72,6 +73,10 @@ class _MainScreenState extends State<MainScreen> {
     final String text = count > 1
         ? '${e.message}\n+${count - 1} alarm daha tetiklendi.'
         : e.message;
+    LocalNotificationService.instance.show(
+      title: 'Fiyat Alarmı (${e.symbol})',
+      body: text,
+    );
     final Color color = e.isUpper ? AppColors.accent : AppColors.negative;
     messenger.showSnackBar(
       SnackBar(
@@ -290,7 +295,7 @@ class _HomeTabState extends State<HomeTab> {
         _stocksError = null;
       });
       final Map<String, Quote?> quotes = await _repo.quotes(
-        active.take(25).map((e) => e.symbol),
+        active.map((e) => e.symbol),
       );
       if (!mounted) return;
       setState(() => _quotes = quotes);
