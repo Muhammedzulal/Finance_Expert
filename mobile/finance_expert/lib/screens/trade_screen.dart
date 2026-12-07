@@ -548,7 +548,11 @@ class _TradeScreenState extends State<TradeScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       child: Column(
         children: [
-          row('Güncel fiyat', priceText),
+          row(
+            'Güncel fiyat',
+            priceText,
+            color: _quote != null ? priceTrendColor(_quote!.trend) : null,
+          ),
           row(
             'Emir türü',
             _orderType == 'MARKET'

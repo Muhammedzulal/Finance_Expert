@@ -36,8 +36,12 @@ class PriceChart extends StatelessWidget {
     final List<double> highs = points.map((p) => math.max(p.high, p.price)).toList();
     final double minPrice = lows.reduce(math.min);
     final double maxPrice = highs.reduce(math.max);
-    final bool up = points.last.price >= points.first.price;
-    final Color lineColor = up ? AppColors.accent : AppColors.negative;
+    final double diff = points.last.price - points.first.price;
+    final Color lineColor = diff > 0.0001
+        ? AppColors.accent
+        : diff < -0.0001
+            ? AppColors.negative
+            : AppColors.warning;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

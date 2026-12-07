@@ -506,20 +506,22 @@ class _HomeTabState extends State<HomeTab> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text(
-                      quote == null ? '—' : formatMoney(quote.price),
-                      style: TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
+                    StockPriceText(quote: quote, fontSize: 15),
                     const SizedBox(height: 2),
                     Text(
-                      quote == null ? stock.market : quote.provider,
+                      quote == null
+                          ? stock.market
+                          : quote.changePercent != null
+                              ? '${formatPercent(quote.changePercent)} · ${quote.provider}'
+                              : quote.provider,
                       style: TextStyle(
-                        color: AppColors.subtle,
+                        color: quote?.changePercent != null
+                            ? priceTrendColor(quote!.trend)
+                            : AppColors.subtle,
                         fontSize: 11,
+                        fontWeight: quote?.changePercent != null
+                            ? FontWeight.w600
+                            : FontWeight.normal,
                       ),
                     ),
                   ],

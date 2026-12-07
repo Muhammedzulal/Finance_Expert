@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../models/models.dart';
 import '../theme/app_colors.dart';
 import '../utils/format.dart';
 import 'notifications_sheet.dart';
@@ -390,6 +391,81 @@ class Pill extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Hisse fiyat yönüne göre renk: artan yeşil, düşen kırmızı, nötr sarı.
+Color priceTrendColor(PriceTrend trend) {
+  switch (trend) {
+    case PriceTrend.up:
+      return AppColors.accent;
+    case PriceTrend.down:
+      return AppColors.negative;
+    case PriceTrend.neutral:
+      return AppColors.warning;
+  }
+}
+
+/// Hisse fiyatını yönüne göre renklendirir:
+/// artan yeşil + yukarı ok, düşen kırmızı + aşağı ok, nötr sarı.
+class StockPriceText extends StatelessWidget {
+  final Quote? quote;
+  final PriceTrend? trendOverride;
+  final double fontSize;
+  final double? iconSize;
+  final String fallbackText;
+
+  const StockPriceText({
+    super.key,
+    required this.quote,
+    this.trendOverride,
+    this.fontSize = 15,
+    this.iconSize,
+    this.fallbackText = '—',
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final Quote? q = quote;
+    if (q == null) {
+      return Text(
+        fallbackText,
+        style: TextStyle(
+          color: AppColors.textPrimary,
+          fontSize: fontSize,
+          fontWeight: FontWeight.bold,
+        ),
+      );
+    }
+    final PriceTrend trend = trendOverride ?? q.trend;
+    final Color color = priceTrendColor(trend);
+    final IconData? arrow = trend == PriceTrend.up
+        ? Icons.arrow_upward_rounded
+        : trend == PriceTrend.down
+            ? Icons.arrow_downward_rounded
+            : null;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Text(
+          formatMoney(q.price),
+          style: TextStyle(
+            color: color,
+            fontSize: fontSize,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        if (arrow != null) ...[
+          const SizedBox(width: 3),
+          Icon(
+            arrow,
+            color: color,
+            size: iconSize ?? (fontSize + 1),
+          ),
+        ],
+      ],
     );
   }
 }

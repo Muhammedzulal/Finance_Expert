@@ -108,9 +108,25 @@ class FinanceRepository {
     }
   }
 
-  /// Birden çok hissenin son fiyatı (paralel istek).
+  /// Birden çok hissenin son fiyatı (önce tek toplu istek, olmazsa paralel tekil istekler).
   Future<Map<String, Quote?>> quotes(Iterable<String> symbols) async {
     final List<String> list = symbols.toList();
+    if (list.isEmpty) return const {};
+    try {
+      final Loaded<List<Quote>> bulk = await _load<List<Quote>>(
+        'quotes:all',
+        () => _api.get('/api/v1/stocks/quotes'),
+        (json) => ((json as Map)['quotes'] as List).map(Quote.fromJson).toList(),
+      );
+      final Map<String, Quote> bySymbol = {
+        for (final Quote q in bulk.data) q.symbol: q,
+      };
+      if (bySymbol.isNotEmpty) {
+        return {for (final String s in list) s: bySymbol[s]};
+      }
+    } catch (_) {
+      // Eski backend veya geçici hata: tekil uçlara düş.
+    }
     final List<Quote?> results = await Future.wait(
       list.map((s) async {
         try {

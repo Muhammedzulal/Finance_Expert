@@ -71,6 +71,7 @@ class DemoBackend {
       };
     }
     if (method == 'GET' && _is(p, ['stocks'])) return _stockList();
+    if (method == 'GET' && _is(p, ['stocks', 'quotes'])) return _allQuotes();
     if (method == 'GET' && p.length == 3 && p[0] == 'stocks' && p[2] == 'quote') {
       return _quote(_symbol(p[1]));
     }
@@ -154,13 +155,33 @@ class DemoBackend {
     return _prices[symbol]!;
   }
 
-  Map<String, dynamic> _quote(String symbol) => {
-    'symbol': symbol,
-    'price': _money(_tick(symbol)),
-    'currency': 'TRY',
-    'as_of': _now(),
-    'provider': 'DEMO',
-    'is_delayed': false,
+  Map<String, dynamic> _quote(String symbol) {
+    final double base = _stocks[symbol]!.$2;
+    final double current = _tick(symbol);
+    final double diff = current - base;
+    final String direction = diff > 0.005
+        ? 'up'
+        : diff < -0.005
+            ? 'down'
+            : 'neutral';
+    final double pct = base > 0 ? (diff / base * 100) : 0;
+    return {
+      'symbol': symbol,
+      'price': _money(current),
+      'previous_price': _money(base),
+      'change': diff.toStringAsFixed(2),
+      'change_percent': pct.toStringAsFixed(2),
+      'direction': direction,
+      'currency': 'TRY',
+      'as_of': _now(),
+      'provider': 'DEMO',
+      'is_delayed': false,
+    };
+  }
+
+  Map<String, dynamic> _allQuotes() => {
+    'quotes': [for (final String s in _stocks.keys) _quote(s)],
+    'total': _stocks.length,
   };
 
   List<Map<String, dynamic>> _makeHistory(String symbol) {

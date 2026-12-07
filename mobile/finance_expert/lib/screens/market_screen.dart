@@ -247,23 +247,20 @@ color: AppColors.textPrimary,
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text(
-                  quote == null ? '—' : formatMoney(quote.price),
-                  style: TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 15,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+                StockPriceText(quote: quote, fontSize: 15),
                 const SizedBox(height: 3),
                 Text(
                   quote == null
                       ? 'Fiyat yok'
-                      : '${quote.isDelayed ? 'Gecikmeli · ' : ''}${formatShortTime(quote.asOf)}',
+                      : '${quote.changePercent != null ? '${formatPercent(quote.changePercent)} · ' : ''}${quote.isDelayed ? 'Gecikmeli · ' : ''}${formatShortTime(quote.asOf)}',
                   style: TextStyle(
-                    color: quote?.isDelayed ?? false
-                        ? AppColors.warning
-                        : AppColors.muted,
+                    color: quote == null
+                        ? AppColors.muted
+                        : quote.changePercent != null
+                            ? priceTrendColor(quote.trend)
+                            : (quote.isDelayed
+                                ? AppColors.warning
+                                : AppColors.muted),
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                   ),

@@ -352,7 +352,19 @@ class _WalletScreenState extends State<WalletScreen> {
 
   Widget _buildPositionRow(ValuedPosition p) {
     final double? pnlPercent = p.unrealizedPnlPercent;
-    final bool positive = (pnlPercent ?? 0) >= 0;
+    final PriceTrend trend = pnlPercent == null
+        ? PriceTrend.neutral
+        : pnlPercent > 0.0001
+            ? PriceTrend.up
+            : pnlPercent < -0.0001
+                ? PriceTrend.down
+                : PriceTrend.neutral;
+    final Color trendColor = priceTrendColor(trend);
+    final IconData? arrow = trend == PriceTrend.up
+        ? Icons.arrow_upward_rounded
+        : trend == PriceTrend.down
+            ? Icons.arrow_downward_rounded
+            : null;
     return InkWell(
       onTap: () => Navigator.push(
         context,
@@ -387,21 +399,30 @@ class _WalletScreenState extends State<WalletScreen> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text(
-                  formatMoney(p.marketValue ?? p.costBasis),
-                  style: TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 15,
-                    fontWeight: FontWeight.bold,
-                  ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      formatMoney(p.marketValue ?? p.costBasis),
+                      style: TextStyle(
+                        color: pnlPercent == null
+                            ? AppColors.textPrimary
+                            : trendColor,
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    if (pnlPercent != null && arrow != null) ...[
+                      const SizedBox(width: 3),
+                      Icon(arrow, color: trendColor, size: 16),
+                    ],
+                  ],
                 ),
                 const SizedBox(height: 3),
                 Text(
                   pnlPercent == null ? 'Fiyat yok' : formatPercent(pnlPercent),
                   style: TextStyle(
-                    color: pnlPercent == null
-                        ? AppColors.muted
-                        : (positive ? AppColors.accent : AppColors.negative),
+                    color: pnlPercent == null ? AppColors.muted : trendColor,
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                   ),

@@ -68,6 +68,8 @@ class Stock {
   }
 }
 
+enum PriceTrend { up, down, neutral }
+
 class Quote {
   final String symbol;
   final double price;
@@ -75,6 +77,9 @@ class Quote {
   final double high;
   final double low;
   final double close;
+  final double? previousPrice;
+  final double? changePercent;
+  final String? direction;
   final String currency;
   final DateTime? asOf;
   final String provider;
@@ -87,6 +92,9 @@ class Quote {
     double? high,
     double? low,
     double? close,
+    this.previousPrice,
+    this.changePercent,
+    this.direction,
     required this.currency,
     required this.asOf,
     required this.provider,
@@ -95,6 +103,26 @@ class Quote {
        high = high ?? price,
        low = low ?? price,
        close = close ?? price;
+
+  PriceTrend get trend {
+    final String? dir = direction?.toLowerCase();
+    if (dir == 'up') return PriceTrend.up;
+    if (dir == 'down') return PriceTrend.down;
+    if (dir == 'neutral') return PriceTrend.neutral;
+    if (changePercent != null) {
+      if (changePercent! > 0.0001) return PriceTrend.up;
+      if (changePercent! < -0.0001) return PriceTrend.down;
+      return PriceTrend.neutral;
+    }
+    if (previousPrice != null && previousPrice! > 0) {
+      if (price > previousPrice!) return PriceTrend.up;
+      if (price < previousPrice!) return PriceTrend.down;
+      return PriceTrend.neutral;
+    }
+    if (close > open) return PriceTrend.up;
+    if (close < open) return PriceTrend.down;
+    return PriceTrend.neutral;
+  }
 
   factory Quote.fromJson(dynamic json) {
     final m = _map(json);
@@ -106,6 +134,9 @@ class Quote {
       high: parseNum(m['high']) ?? p,
       low: parseNum(m['low']) ?? p,
       close: parseNum(m['close']) ?? p,
+      previousPrice: parseNum(m['previous_price']),
+      changePercent: parseNum(m['change_percent']),
+      direction: m['direction']?.toString(),
       currency: (m['currency'] ?? 'TRY').toString(),
       asOf: parseDate(m['as_of']),
       provider: (m['provider'] ?? '').toString(),

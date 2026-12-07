@@ -327,8 +327,15 @@ class _StockDetailScreenState extends State<StockDetailScreen> {
     }
     final Quote? quote = _quote!.data;
     final PriceHistory? history = _history?.data;
-    final double? change = history?.changePercent;
-    final bool up = (change ?? 0) >= 0;
+    final double? change = history?.changePercent ?? quote?.changePercent;
+    final PriceTrend trend = change != null
+        ? (change > 0.0001
+            ? PriceTrend.up
+            : change < -0.0001
+                ? PriceTrend.down
+                : PriceTrend.neutral)
+        : (quote?.trend ?? PriceTrend.neutral);
+    final Color trendColor = priceTrendColor(trend);
 
     return Container(
       width: double.infinity,
@@ -353,13 +360,12 @@ class _StockDetailScreenState extends State<StockDetailScreen> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(
-                quote == null ? 'Fiyat yok' : formatMoney(quote.price),
-                style: TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 30,
-                  fontWeight: FontWeight.bold,
-                ),
+              StockPriceText(
+                quote: quote,
+                trendOverride: trend,
+                fontSize: 30,
+                iconSize: 26,
+                fallbackText: 'Fiyat yok',
               ),
               const SizedBox(width: 12),
               if (change != null)
@@ -368,7 +374,7 @@ class _StockDetailScreenState extends State<StockDetailScreen> {
                   child: Text(
                     formatPercent(change),
                     style: TextStyle(
-                      color: up ? AppColors.accent : AppColors.negative,
+                      color: trendColor,
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
                     ),

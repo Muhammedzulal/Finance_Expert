@@ -132,3 +132,20 @@ def test_refresh_without_token_returns_401(client):
     c, _, _ = client
     res = c.post("/api/v1/users/refresh", json={})
     assert res.status_code == 401
+
+
+def test_attach_quote_change_directions():
+    from decimal import Decimal
+
+    base = {"symbol": "THYAO", "price": "105.00"}
+    up = api._attach_quote_change(base, Decimal("105.00"), Decimal("100.00"))
+    assert up["direction"] == "up" and up["change_percent"] == "5.00"
+
+    down = api._attach_quote_change(base, Decimal("95.00"), Decimal("100.00"))
+    assert down["direction"] == "down" and down["change_percent"] == "-5.00"
+
+    neutral = api._attach_quote_change(base, Decimal("100.00"), Decimal("100.00"))
+    assert neutral["direction"] == "neutral" and neutral["change_percent"] == "0.00"
+
+    no_prev = api._attach_quote_change(base, Decimal("100.00"), None)
+    assert no_prev["direction"] == "neutral" and no_prev["previous_price"] is None

@@ -1640,6 +1640,94 @@ def create_quote(
         raise HTTPException(status_code=503, detail="Fiyat kaydedilemedi")
 
 
+def _attach_quote_change(base: dict, latest_price: Decimal, prev_price: Decimal | None) -> dict:
+    payload = dict(base)
+    if prev_price is None or prev_price <= 0:
+        payload["previous_price"] = None
+        payload["change"] = "0.00"
+        payload["change_percent"] = "0.00"
+        payload["direction"] = "neutral"
+        return payload
+
+    diff = latest_price - prev_price
+    if diff > 0:
+        direction = "up"
+    elif diff < 0:
+        direction = "down"
+    else:
+        direction = "neutral"
+
+    pct = (diff / prev_price * Decimal("100")).quantize(
+        Decimal("0.01"), rounding=ROUND_HALF_UP
+    )
+    payload["previous_price"] = str(prev_price)
+    payload["change"] = format(diff.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP), ".2f")
+    payload["change_percent"] = format(pct, ".2f")
+    payload["direction"] = direction
+    return payload
+
+
+# Tum aktif hisselerin son fiyatini ve gunluk/onceki fiyata gore yonunu tek istekte doner.
+@app.get("/api/v1/stocks/quotes", tags=["Stocks"])
+def get_all_latest_quotes():
+    try:
+        with engine.connect() as connection:
+            rows = connection.execute(
+                text("""
+                    SELECT
+                        q.symbol,
+                        q.price,
+                        q.currency,
+                        q.as_of,
+                        q.provider,
+                        q.is_delayed,
+                        (
+                            SELECT qp.price
+                            FROM quotes qp
+                            WHERE qp.symbol = q.symbol
+                              AND DATE(qp.as_of) < DATE(q.as_of)
+                            ORDER BY qp.as_of DESC, qp.id DESC
+                            LIMIT 1
+                        ) AS prev_day_price,
+                        (
+                            SELECT qf.price
+                            FROM quotes qf
+                            WHERE qf.symbol = q.symbol
+                              AND (
+                                  qf.as_of < q.as_of
+                                  OR (qf.as_of = q.as_of AND qf.id < q.id)
+                              )
+                            ORDER BY qf.as_of ASC, qf.id ASC
+                            LIMIT 1
+                        ) AS first_price
+                    FROM (
+                        SELECT
+                            id, symbol, price, currency, as_of, provider, is_delayed,
+                            ROW_NUMBER() OVER (
+                                PARTITION BY symbol
+                                ORDER BY as_of DESC, id DESC
+                            ) AS rn
+                        FROM quotes
+                    ) q
+                    INNER JOIN stocks s ON s.symbol = q.symbol AND s.is_active = TRUE
+                    WHERE q.rn = 1
+                    ORDER BY q.symbol
+                """)
+            ).mappings().all()
+
+        quotes_out = []
+        for row in rows:
+            latest_price = Decimal(str(row["price"]))
+            ref_raw = row["prev_day_price"] if row["prev_day_price"] is not None else row["first_price"]
+            prev_price = Decimal(str(ref_raw)) if ref_raw is not None else None
+            quotes_out.append(
+                _attach_quote_change(serialize_quote(row), latest_price, prev_price)
+            )
+        return {"quotes": quotes_out, "total": len(quotes_out)}
+    except SQLAlchemyError:
+        raise HTTPException(status_code=503, detail="Fiyat bilgileri alinamadi")
+
+
 # Android uygulamasina en yeni kayitli fiyat bilgisini verir.
 @app.get("/api/v1/stocks/{symbol}/quote")
 def get_latest_quote(symbol: str):
@@ -1657,7 +1745,7 @@ def get_latest_quote(symbol: str):
 
             quote = connection.execute(
                 text("""
-                    SELECT symbol, price, currency, as_of,
+                    SELECT id, symbol, price, currency, as_of,
                            provider, is_delayed
                     FROM quotes WHERE symbol = :symbol
                     ORDER BY as_of DESC, id DESC LIMIT 1
@@ -1667,7 +1755,41 @@ def get_latest_quote(symbol: str):
 
             if quote is None:
                 raise HTTPException(status_code=404, detail="Fiyat bulunamadi")
-            return serialize_quote(quote)
+
+            prev_row = connection.execute(
+                text("""
+                    SELECT price
+                    FROM quotes
+                    WHERE symbol = :symbol
+                      AND DATE(as_of) < DATE(:as_of)
+                    ORDER BY as_of DESC, id DESC
+                    LIMIT 1
+                """),
+                {"symbol": symbol, "as_of": quote["as_of"]},
+            ).mappings().first()
+            if prev_row is None:
+                prev_row = connection.execute(
+                    text("""
+                        SELECT price
+                        FROM quotes
+                        WHERE symbol = :symbol
+                          AND (
+                              as_of < :as_of
+                              OR (as_of = :as_of AND id < :qid)
+                          )
+                        ORDER BY as_of ASC, id ASC
+                        LIMIT 1
+                    """),
+                    {"symbol": symbol, "as_of": quote["as_of"], "qid": quote["id"]},
+                ).mappings().first()
+
+            latest_price = Decimal(str(quote["price"]))
+            prev_price = (
+                Decimal(str(prev_row["price"]))
+                if prev_row is not None and prev_row["price"] is not None
+                else None
+            )
+            return _attach_quote_change(serialize_quote(quote), latest_price, prev_price)
 
     except HTTPException:
         raise
