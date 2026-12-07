@@ -46,26 +46,26 @@ jobs:
           flutter-version: '3.44.6'
           cache: true
 
-      - name: Cache Android debug keystore for consistent updates
-        uses: actions/cache@v4
-        with:
-          path: ~/.android/debug.keystore
-          key: android-debug-keystore-v1
-
-      - name: Ensure consistent debug keystore exists
+      - name: Prepare permanent release signing keystore
+        id: signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
-          mkdir -p ~/.android
-          if [ ! -f ~/.android/debug.keystore ]; then
-            keytool -genkey -v \
-              -keystore ~/.android/debug.keystore \
-              -storepass android \
-              -alias androiddebugkey \
-              -keypass android \
-              -keyalg RSA \
-              -keysize 2048 \
-              -validity 10000 \
-              -dname "CN=Finance Expert,O=FinanceExpert,C=TR"
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ] || [ -z "$ANDROID_STORE_PASSWORD" ]; then
+            echo "ERROR: Permanent Android signing secrets are missing!"
+            exit 1
           fi
+          KEYSTORE_PATH="${RUNNER_TEMP}/finance-expert-release.p12"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > "$KEYSTORE_PATH"
+          RESOLVED_ALIAS=$(keytool -list -v -keystore "$KEYSTORE_PATH" -storepass "$ANDROID_STORE_PASSWORD" | awk -F': ' '/^Alias name:/{print $2; exit}')
+          if [ -z "$RESOLVED_ALIAS" ]; then
+            RESOLVED_ALIAS="$ANDROID_KEY_ALIAS"
+          fi
+          echo "Verified permanent keystore alias: $RESOLVED_ALIAS"
+          echo "keystore_path=${KEYSTORE_PATH}" >> "$GITHUB_OUTPUT"
+          echo "key_alias=${RESOLVED_ALIAS}" >> "$GITHUB_OUTPUT"
 
       - name: Compute version and next build number
         id: version
@@ -111,6 +111,11 @@ jobs:
         run: flutter pub get
 
       - name: Build release APK
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ steps.signing.outputs.keystore_path }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ steps.signing.outputs.key_alias }}
         run: |
           flutter build apk --release \
             --build-name="${{ steps.version.outputs.app_version }}" \
