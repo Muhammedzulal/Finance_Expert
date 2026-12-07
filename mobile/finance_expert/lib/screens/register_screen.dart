@@ -116,7 +116,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               TextField(
                 controller: _nameController,
                 textCapitalization: TextCapitalization.words,
-                style: const TextStyle(color: Colors.white),
+                style: TextStyle(color: AppColors.textPrimary),
                 decoration: _decoration('Adınız ve soyadınız', Icons.person_outline_rounded),
               ),
               const SizedBox(height: 18),
@@ -124,7 +124,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               TextField(
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
-                style: const TextStyle(color: Colors.white),
+                style: TextStyle(color: AppColors.textPrimary),
                 decoration: _decoration('E-posta adresiniz', Icons.email_outlined),
               ),
               const SizedBox(height: 18),
@@ -132,7 +132,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               TextField(
                 controller: _passwordController,
                 obscureText: _obscure,
-                style: const TextStyle(color: Colors.white),
+                style: TextStyle(color: AppColors.textPrimary),
                 decoration: _decoration(
                   'En az 12 karakter',
                   Icons.lock_outline_rounded,
@@ -154,7 +154,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               TextField(
                 controller: _password2Controller,
                 obscureText: _obscure,
-                style: const TextStyle(color: Colors.white),
+                style: TextStyle(color: AppColors.textPrimary),
                 onSubmitted: (_) => _loading ? null : _register(),
                 decoration: _decoration('Şifrenizi tekrar girin', Icons.lock_outline_rounded),
               ),
@@ -208,8 +208,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
     padding: const EdgeInsets.only(bottom: 8),
     child: Text(
       text,
-      style: const TextStyle(
-        color: Colors.white,
+      style: TextStyle(
+color: AppColors.textPrimary,
         fontSize: 13,
         fontWeight: FontWeight.w600,
       ),

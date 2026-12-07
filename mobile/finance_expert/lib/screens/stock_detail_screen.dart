@@ -107,7 +107,7 @@ class _StockDetailScreenState extends State<StockDetailScreen> {
           active
               ? Icons.notifications_active_rounded
               : Icons.add_alert_outlined,
-          color: active ? AppColors.warning : Colors.white,
+          color: active ? AppColors.warning : AppColors.textPrimary,
           size: 22,
         ),
       ),
@@ -150,7 +150,7 @@ class _StockDetailScreenState extends State<StockDetailScreen> {
               Expanded(
                 child: Text(
                   '${alert.enabled ? 'Fiyat alarmı' : 'Alarm kapalı'}: ${parts.join(' · ')}',
-                  style: const TextStyle(color: Colors.white, fontSize: 13),
+                  style: TextStyle(color: AppColors.textPrimary, fontSize: 13),
                 ),
               ),
               const Icon(
@@ -479,7 +479,7 @@ class _StockDetailScreenState extends State<StockDetailScreen> {
             const LoadingBox(height: 190),
           if (_ownedQuantity != null) ...[
             const SizedBox(height: 16),
-            Divider(color: Colors.white.withValues(alpha: 0.08), height: 1),
+            Divider(color: AppColors.border, height: 1),
             const SizedBox(height: 14),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -490,8 +490,8 @@ class _StockDetailScreenState extends State<StockDetailScreen> {
                 ),
                 Text(
                   '$_ownedQuantity adet',
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+color: AppColors.textPrimary,
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
                   ),
@@ -614,8 +614,8 @@ class _StockDetailScreenState extends State<StockDetailScreen> {
           const SizedBox(height: 8),
           Text(
             item.title,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+color: AppColors.textPrimary,
               fontSize: 15,
               fontWeight: FontWeight.bold,
             ),
@@ -687,8 +687,8 @@ class _StockDetailScreenState extends State<StockDetailScreen> {
             const SizedBox(width: 6),
             Text(
               analysis.isRuleBased ? 'Otomatik özet' : 'AI yorumu',
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+color: AppColors.textPrimary,
                 fontSize: 13,
                 fontWeight: FontWeight.bold,
               ),
@@ -709,7 +709,7 @@ class _StockDetailScreenState extends State<StockDetailScreen> {
           const SizedBox(height: 8),
           Text(
             '${impact.symbol}: ${impact.reason}',
-            style: const TextStyle(color: Colors.white, fontSize: 13),
+            style: TextStyle(color: AppColors.textPrimary, fontSize: 13),
           ),
           // Kural tabanlı özette güven puanı anlamlı değildir.
           if (!analysis.isRuleBased) ...[

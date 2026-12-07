@@ -112,7 +112,7 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
                   onTap: () async {
                     final bool nowSaved =
                         await SavedNewsStore.instance.toggle(widget.item);
-                    if (!mounted) return;
+                    if (!context.mounted) return;
                     setState(() => _saved = nowSaved);
                     showAppSnack(
                       context,
@@ -143,8 +143,8 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
                   ),
                   child: Text(
                     _sourceBadge,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+color: AppColors.textPrimary,
                       fontSize: 12,
                       fontWeight: FontWeight.w800,
                     ),
@@ -157,8 +157,8 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
                     children: [
                       Text(
                         item.source,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+color: AppColors.textPrimary,
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
                         ),
@@ -179,8 +179,8 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
             const SizedBox(height: 24),
             Text(
               item.title,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+color: AppColors.textPrimary,
                 fontSize: 26,
                 height: 1.25,
                 fontWeight: FontWeight.w800,
@@ -221,8 +221,8 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
                         ),
                         label: Text(
                           s,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+color: AppColors.textPrimary,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -268,13 +268,13 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
             Icon(
               icon,
               size: 18,
-              color: highlighted ? AppColors.accent : Colors.white,
+              color: highlighted ? AppColors.accent : AppColors.textPrimary,
             ),
             const SizedBox(width: 6),
             Text(
               label,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+color: AppColors.textPrimary,
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
               ),
@@ -308,7 +308,7 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
             child: Icon(
               Icons.trending_up_rounded,
               size: 190,
-              color: Colors.white.withValues(alpha: 0.05),
+              color: AppColors.chip,
             ),
           ),
           Padding(
@@ -324,8 +324,8 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
                 const Spacer(),
                 Text(
                   item.symbols.isEmpty ? 'Piyasa Gündemi' : item.symbols.join(' · '),
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+color: AppColors.textPrimary,
                     fontSize: 22,
                     fontWeight: FontWeight.w800,
                   ),
@@ -376,8 +376,8 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
               children: [
                 Text(
                   i.symbol,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+color: AppColors.textPrimary,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -435,8 +435,8 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
               const SizedBox(width: 8),
               Text(
                 ruleBased ? 'Otomatik Özet' : 'Yapay Zekâ Yorumu',
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+color: AppColors.textPrimary,
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
                 ),

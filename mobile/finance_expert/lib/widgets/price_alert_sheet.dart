@@ -172,8 +172,8 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
                         children: [
                           Text(
                             '${widget.symbol} Fiyat Alarmı',
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+color: AppColors.textPrimary,
                               fontSize: 20,
                               fontWeight: FontWeight.bold,
                             ),
@@ -306,8 +306,8 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
           children: [
             Text(
               label,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+color: AppColors.textPrimary,
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
               ),
@@ -325,7 +325,7 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
           onChanged: (_) {
             if (_error != null) setState(() => _error = null);
           },
-          style: const TextStyle(color: Colors.white),
+          style: TextStyle(color: AppColors.textPrimary),
           decoration: InputDecoration(
             hintText: hint,
             hintStyle: const TextStyle(color: AppColors.subtle, fontSize: 14),
