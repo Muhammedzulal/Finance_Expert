@@ -208,7 +208,41 @@ void _paintFormationOverlay({
           ? AppColors.negative
           : warningColor;
 
-  // 1. Rehber çizgileri (Direnç, Destek, Boyun, Trend çizgileri)
+  // 0. Bayrak, Flama, Üçgen, Takoz, Megafon ve Kanallar için şeffaf gövde dolgusu
+  FormationLine? upperLine;
+  FormationLine? lowerLine;
+  for (final FormationLine line in formation.lines) {
+    if (line.kind == FormationLineKind.resistance) upperLine = line;
+    if (line.kind == FormationLineKind.support) lowerLine = line;
+  }
+  final bool shouldShadeBody =
+      formation.id.contains('flag') ||
+      formation.id.contains('pennant') ||
+      formation.id.contains('triangle') ||
+      formation.id.contains('wedge') ||
+      formation.id.contains('channel') ||
+      formation.id == 'broadening_megaphone';
+
+  if (shouldShadeBody && upperLine != null && lowerLine != null) {
+    final Offset u1 = toOffset(upperLine.startIndex, upperLine.startPrice);
+    final Offset u2 = toOffset(upperLine.endIndex, upperLine.endPrice);
+    final Offset l1 = toOffset(lowerLine.startIndex, lowerLine.startPrice);
+    final Offset l2 = toOffset(lowerLine.endIndex, lowerLine.endPrice);
+    final Path bodyPath = Path()
+      ..moveTo(u1.dx, u1.dy)
+      ..lineTo(u2.dx, u2.dy)
+      ..lineTo(l2.dx, l2.dy)
+      ..lineTo(l1.dx, l1.dy)
+      ..close();
+    canvas.drawPath(
+      bodyPath,
+      Paint()
+        ..color = signalColor.withValues(alpha: 0.12)
+        ..style = PaintingStyle.fill,
+    );
+  }
+
+  // 1. Rehber çizgileri (Direk, Direnç, Destek, Boyun, Trend çizgileri)
   for (final FormationLine line in formation.lines) {
     final Color c;
     switch (line.kind) {
@@ -224,8 +258,9 @@ void _paintFormationOverlay({
     final Offset p1 = toOffset(line.startIndex, line.startPrice);
     final Offset p2 = toOffset(line.endIndex, line.endPrice);
     final Paint lp = Paint()
-      ..color = c.withValues(alpha: 0.85)
-      ..strokeWidth = 1.6
+      ..color = c.withValues(alpha: line.kind == FormationLineKind.pattern ? 0.95 : 0.85)
+      ..strokeWidth = line.kind == FormationLineKind.pattern ? 2.6 : 1.6
+      ..strokeCap = StrokeCap.round
       ..style = PaintingStyle.stroke;
     if (line.dashed) {
       _drawDashedLine(canvas, p1, p2, lp);
@@ -233,12 +268,17 @@ void _paintFormationOverlay({
       canvas.drawLine(p1, p2, lp);
     }
 
-    // Çizgi etiketi sağ uçta gösterilir
-    final String tag = '${line.label} ${formatMoney(line.endPrice, suffix: '')}';
+    // Çizgi etiketi sağ uçta (direk için ortada) gösterilir
+    final Offset tagAnchor = line.kind == FormationLineKind.pattern
+        ? Offset((p1.dx + p2.dx) / 2, (p1.dy + p2.dy) / 2)
+        : Offset(math.max(p1.dx, p2.dx) - 24, p2.dy);
+    final String tag = line.kind == FormationLineKind.pattern
+        ? line.label
+        : '${line.label} ${formatMoney(line.endPrice, suffix: '')}';
     _drawPillTag(
       canvas,
       size,
-      Offset(math.max(p1.dx, p2.dx) - 24, p2.dy),
+      tagAnchor,
       tag,
       borderColor: c,
       bgColor: labelBgColor,
@@ -247,7 +287,53 @@ void _paintFormationOverlay({
     );
   }
 
-  // 2. Formasyon pivot bağlantı çizgisi (Tepe 1 -> Çukur -> Tepe 2 ...)
+  // 2. Fincan Kulp / Çanak için yumuşak kavisli yay çizimi
+  final bool isCupOrBowl =
+      formation.id == 'cup_and_handle' ||
+      formation.id == 'inverse_cup_and_handle' ||
+      formation.id == 'rounding_bottom' ||
+      formation.id == 'rounding_top';
+
+  if (isCupOrBowl && formation.pivots.length >= 3) {
+    final Offset left = toOffset(
+      formation.pivots[0].index,
+      formation.pivots[0].price,
+    );
+    final Offset mid = toOffset(
+      formation.pivots[1].index,
+      formation.pivots[1].price,
+    );
+    final Offset right = toOffset(
+      formation.pivots[2].index,
+      formation.pivots[2].price,
+    );
+    // Parabolik kontrol noktası: eğri tam mid (dip/tepe) noktasından geçsin
+    final Offset ctrl = Offset(
+      2 * mid.dx - 0.5 * (left.dx + right.dx),
+      2 * mid.dy - 0.5 * (left.dy + right.dy),
+    );
+    final Path cupPath = Path()
+      ..moveTo(left.dx, left.dy)
+      ..quadraticBezierTo(ctrl.dx, ctrl.dy, right.dx, right.dy);
+    if (formation.pivots.length >= 4) {
+      final Offset handle = toOffset(
+        formation.pivots[3].index,
+        formation.pivots[3].price,
+      );
+      cupPath.lineTo(handle.dx, handle.dy);
+    }
+    canvas.drawPath(
+      cupPath,
+      Paint()
+        ..color = signalColor.withValues(alpha: 0.92)
+        ..strokeWidth = 2.4
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+  }
+
+  // 3. Tepe/Dip ve OBO/TOBO için pivot bağlantı zigzag çizgisi
   final bool connectSequential =
       formation.id == 'triple_top' ||
       formation.id == 'triple_bottom' ||
@@ -280,7 +366,7 @@ void _paintFormationOverlay({
     );
   }
 
-  // 3. Pivot noktaları ve etiketleri (Tepe 1, Baş, Çukur, Dip 2...)
+  // 4. Pivot noktaları ve etiketleri (Tepe 1, Baş, Çukur, Fincan Dibi, Kulp, Direk...)
   for (final FormationPoint p in formation.pivots) {
     final Offset pt = toOffset(p.index, p.price);
     final Color dotColor = p.isPeak ? AppColors.negative : AppColors.accent;

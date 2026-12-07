@@ -107,9 +107,19 @@ class _Pivot {
   const _Pivot(this.index, this.price, this.isHigh);
 }
 
-/// Fiyat/mum serisi üzerinde klasik teknik grafik formasyonlarını
-/// (Üçlü Tepe/Dip, Omuz Baş Omuz, Ters OBO, İkili Tepe/Dip, Üçgenler ve Kanallar)
-/// ve temel göstergeleri (RSI 14, SMA 20, Destek/Direnç) tespit eder.
+/// Fiyat/mum serisi üzerinde tüm klasik teknik grafik formasyonlarını tespit eder:
+/// - Üçlü Tepe / Üçlü Dip (Tepe-Tepe-Tepe / Çukur-Çukur-Çukur)
+/// - Omuz Baş Omuz (OBO) / Ters OBO (TOBO)
+/// - İkili Tepe (M) / İkili Dip (W)
+/// - Fincan Kulp (Kupa) / Ters Fincan Kulp
+/// - Çanak (Yuvarlak Dip) / Ters Çanak (Yuvarlak Tepe)
+/// - Boğa Bayrağı / Ayı Bayrağı
+/// - Boğa Flaması / Ayı Flaması
+/// - Yükselen Takoz / Alçalan Takoz
+/// - Yükselen / Alçalan / Simetrik Üçgen
+/// - Genişleyen Üçgen (Megafon)
+/// - Yükselen / Alçalan / Yatay Kanal
+/// + RSI (14), SMA (20) ve Destek/Direnç seviyeleri.
 class ChartPatternAnalyzer {
   ChartPatternAnalyzer._();
 
@@ -146,42 +156,67 @@ class ChartPatternAnalyzer {
 
     final List<DetectedFormation> found = [];
 
+    // 1. Üçlü Tepe & Üçlü Dip
     final DetectedFormation? tripleTop = _detectTripleTop(peaks, troughs, points.length);
     if (tripleTop != null) found.add(tripleTop);
 
     final DetectedFormation? tripleBottom = _detectTripleBottom(peaks, troughs, points.length);
     if (tripleBottom != null) found.add(tripleBottom);
 
+    // 2. Omuz Baş Omuz & Ters OBO
     final DetectedFormation? headShoulders = _detectHeadAndShoulders(peaks, troughs, points.length);
     if (headShoulders != null) found.add(headShoulders);
 
     final DetectedFormation? invHeadShoulders = _detectInverseHeadAndShoulders(peaks, troughs, points.length);
     if (invHeadShoulders != null) found.add(invHeadShoulders);
 
+    // 3. Fincan Kulp (Kupa) & Ters Fincan Kulp & Çanak / Ters Çanak
+    final DetectedFormation? cupHandle = _detectCupAndHandle(highs, lows, closes);
+    if (cupHandle != null) found.add(cupHandle);
+
+    final DetectedFormation? invCupHandle = _detectInverseCupAndHandle(highs, lows, closes);
+    if (invCupHandle != null) found.add(invCupHandle);
+
+    if (cupHandle == null) {
+      final DetectedFormation? roundingBottom = _detectRoundingBottom(highs, lows, closes);
+      if (roundingBottom != null) found.add(roundingBottom);
+    }
+    if (invCupHandle == null) {
+      final DetectedFormation? roundingTop = _detectRoundingTop(highs, lows, closes);
+      if (roundingTop != null) found.add(roundingTop);
+    }
+
+    // 4. Bayrak (Boğa / Ayı) & Flama (Boğa / Ayı)
+    final DetectedFormation? flagOrPennant = _detectFlagOrPennant(highs, lows, closes);
+    if (flagOrPennant != null) found.add(flagOrPennant);
+
+    // 5. İkili Tepe (M) & İkili Dip (W)
     final DetectedFormation? doubleTop = _detectDoubleTop(peaks, troughs, points.length);
     if (doubleTop != null && tripleTop == null) found.add(doubleTop);
 
     final DetectedFormation? doubleBottom = _detectDoubleBottom(peaks, troughs, points.length);
     if (doubleBottom != null && tripleBottom == null) found.add(doubleBottom);
 
-    final DetectedFormation? triangleOrChannel =
-        _detectTriangleOrChannel(peaks, troughs, highs, lows, points.length);
-    if (triangleOrChannel != null) found.add(triangleOrChannel);
+    // 6. Üçgenler, Takozlar, Megafon ve Kanallar
+    final DetectedFormation? geometric =
+        _detectGeometricPattern(peaks, troughs, highs, lows, points.length);
+    if (geometric != null) found.add(geometric);
 
-    // Eğer belirgin klasik formasyon çıkmadıysa yine de son destek-direnç / trend yapısını çiz.
     if (found.isEmpty) {
-      found.add(_buildFallbackTrend(points, highs, lows, peaks, troughs));
+      found.add(_buildFallbackTrend(points, highs, lows));
     }
 
     found.sort((a, b) => b.confidence.compareTo(a.confidence));
 
     final double support = troughs.isNotEmpty
-        ? troughs.sublist(math.max(0, troughs.length - 3))
+        ? troughs
+            .sublist(math.max(0, troughs.length - 3))
             .map((e) => e.price)
             .reduce(math.min)
         : minPrice;
     final double resistance = peaks.isNotEmpty
-        ? peaks.sublist(math.max(0, peaks.length - 3))
+        ? peaks
+            .sublist(math.max(0, peaks.length - 3))
             .map((e) => e.price)
             .reduce(math.max)
         : maxPrice;
@@ -227,7 +262,6 @@ class ChartPatternAnalyzer {
     }
 
     if (raw.length < 3) {
-      // Çok kısa veya yumuşak grafiklerde en azından uç noktaları yakala.
       final int step = math.max(1, n ~/ 6);
       for (int i = 1; i < n - 1; i += step) {
         final int end = math.min(n - 1, i + step);
@@ -249,7 +283,6 @@ class ChartPatternAnalyzer {
 
     raw.sort((a, b) => a.index.compareTo(b.index));
 
-    // Aynı türdeki ardışık pivotları en uç değerde birleştir (alternating tepe-çukur).
     final List<_Pivot> alt = [];
     for (final _Pivot p in raw) {
       if (alt.isEmpty) {
@@ -263,7 +296,6 @@ class ChartPatternAnalyzer {
           alt[alt.length - 1] = p;
         }
       } else {
-        // Küçük gürültü dalgalanmalarını ele.
         final double minMove = totalRange * 0.08;
         if ((p.price - last.price).abs() >= minMove || alt.length < 2) {
           alt.add(p);
@@ -279,7 +311,12 @@ class ChartPatternAnalyzer {
     return (a - b).abs() / avg <= tol;
   }
 
-  static _Pivot? _between(List<_Pivot> list, int startIdx, int endIdx, {required bool wantMin}) {
+  static _Pivot? _between(
+    List<_Pivot> list,
+    int startIdx,
+    int endIdx, {
+    required bool wantMin,
+  }) {
     _Pivot? best;
     for (final _Pivot p in list) {
       if (p.index > startIdx && p.index < endIdx) {
@@ -290,6 +327,55 @@ class ChartPatternAnalyzer {
       }
     }
     return best;
+  }
+
+  static int _argMax(List<double> values, int start, int end) {
+    int best = start;
+    for (int i = start + 1; i <= end; i++) {
+      if (values[i] > values[best]) best = i;
+    }
+    return best;
+  }
+
+  static int _argMin(List<double> values, int start, int end) {
+    int best = start;
+    for (int i = start + 1; i <= end; i++) {
+      if (values[i] < values[best]) best = i;
+    }
+    return best;
+  }
+
+  /// Doğrusal regresyon (eğim ve başlangıç/bitiş değerleri)
+  static ({double slope, double startVal, double endVal}) _linReg(
+    List<double> vals,
+    int start,
+    int end,
+  ) {
+    final int m = end - start + 1;
+    if (m <= 1) {
+      final double v = vals[start];
+      return (slope: 0, startVal: v, endVal: v);
+    }
+    double sumX = 0;
+    double sumY = 0;
+    double sumXY = 0;
+    double sumXX = 0;
+    for (int i = 0; i < m; i++) {
+      final double x = i.toDouble();
+      final double y = vals[start + i];
+      sumX += x;
+      sumY += y;
+      sumXY += x * y;
+      sumXX += x * x;
+    }
+    final double denom = m * sumXX - sumX * sumX;
+    final double slope = denom.abs() < 1e-9 ? 0 : (m * sumXY - sumX * sumY) / denom;
+    final double intercept = (sumY - slope * sumX) / m;
+    return (
+      slope: slope,
+      startVal: intercept,
+      endVal: intercept + slope * (m - 1),
+    );
   }
 
   /// 1. Üçlü Tepe (Tepe - Çukur - Tepe - Çukur - Tepe)
@@ -536,7 +622,529 @@ class ChartPatternAnalyzer {
     return null;
   }
 
-  /// 5. İkili Tepe ("M" Formasyonu)
+  /// 5. Fincan Kulp (Kupa) Formasyonu — Cup & Handle
+  static DetectedFormation? _detectCupAndHandle(
+    List<double> highs,
+    List<double> lows,
+    List<double> closes,
+  ) {
+    final int n = closes.length;
+    if (n < 14) return null;
+
+    // Sol kenar ilk %32 içinde, fincan dibi ortada, sağ kenar %55-%82 arası, kulp son bölümde.
+    final int leftEnd = (n * 0.34).floor().clamp(1, n - 6);
+    final int leftRimIdx = _argMax(highs, 0, leftEnd);
+    final double leftRim = highs[leftRimIdx];
+
+    final int rightStart = math.max(leftRimIdx + 4, (n * 0.54).floor());
+    final int rightEnd = math.min(n - 3, (n * 0.86).floor());
+    if (rightStart >= rightEnd) return null;
+
+    final int rightRimIdx = _argMax(highs, rightStart, rightEnd);
+    final double rightRim = highs[rightRimIdx];
+    if (!_nearPrice(leftRim, rightRim, tol: 0.055)) return null;
+
+    if (rightRimIdx - leftRimIdx < 5) return null;
+    final int cupBotIdx = _argMin(lows, leftRimIdx + 1, rightRimIdx - 1);
+    final double cupBot = lows[cupBotIdx];
+
+    final double rimAvg = (leftRim + rightRim) / 2;
+    final double cupDepth = rimAvg - cupBot;
+    if (rimAvg <= 0 || cupDepth / rimAvg < 0.035) return null;
+
+    // Fincanın tabanı sol ve sağ kenarların ortalarına yakın olmalı (U biçimi)
+    final double botPos = (cupBotIdx - leftRimIdx) / (rightRimIdx - leftRimIdx);
+    if (botPos < 0.22 || botPos > 0.78) return null;
+
+    // Kulp: sağ kenardan sonraki küçük geri çekilme (< fincan derinliğinin %55'i)
+    final int handleStart = rightRimIdx + 1;
+    if (handleStart >= n - 1) return null;
+    final int handleLowIdx = _argMin(lows, handleStart, n - 1);
+    final double handleLow = lows[handleLowIdx];
+    final double handleDrop = rightRim - handleLow;
+    if (handleDrop <= cupDepth * 0.08 || handleDrop > cupDepth * 0.58) {
+      return null;
+    }
+
+    return DetectedFormation(
+      id: 'cup_and_handle',
+      name: 'Fincan Kulp (Kupa) Formasyonu',
+      shortName: 'Fincan Kulp',
+      signal: FormationSignal.bullish,
+      confidence: 85,
+      keyLevel: rimAvg,
+      keyLevelLabel: 'Kırılım (Ağız)',
+      explanation:
+          'Sol kenar (${formatMoney(leftRim)}), ${formatMoney(cupBot)} seviyesinde yuvarlak fincan dibi, '
+          'sağ kenar (${formatMoney(rightRim)}) ve ardından ${formatMoney(handleLow)} seviyesine kadar sınırlı bir kulp düzeltmesi '
+          'tespit edildi. Fincan ağız çizgisi (${formatMoney(rimAvg)}) üzerinde kırılım yükseliş devamı olarak izlenir.',
+      pivots: [
+        FormationPoint(index: leftRimIdx, price: leftRim, label: 'Sol Kenar', isPeak: true),
+        FormationPoint(index: cupBotIdx, price: cupBot, label: 'Fincan Dibi', isPeak: false),
+        FormationPoint(index: rightRimIdx, price: rightRim, label: 'Sağ Kenar', isPeak: true),
+        FormationPoint(index: handleLowIdx, price: handleLow, label: 'Kulp', isPeak: false),
+      ],
+      lines: [
+        FormationLine(
+          startIndex: leftRimIdx,
+          startPrice: rimAvg,
+          endIndex: n - 1,
+          endPrice: rimAvg,
+          label: 'Boyun',
+          kind: FormationLineKind.neckline,
+          dashed: true,
+        ),
+      ],
+    );
+  }
+
+  /// 6. Ters Fincan Kulp (Ters Kupa) — Inverse Cup & Handle
+  static DetectedFormation? _detectInverseCupAndHandle(
+    List<double> highs,
+    List<double> lows,
+    List<double> closes,
+  ) {
+    final int n = closes.length;
+    if (n < 14) return null;
+
+    final int leftEnd = (n * 0.34).floor().clamp(1, n - 6);
+    final int leftRimIdx = _argMin(lows, 0, leftEnd);
+    final double leftRim = lows[leftRimIdx];
+
+    final int rightStart = math.max(leftRimIdx + 4, (n * 0.54).floor());
+    final int rightEnd = math.min(n - 3, (n * 0.86).floor());
+    if (rightStart >= rightEnd) return null;
+
+    final int rightRimIdx = _argMin(lows, rightStart, rightEnd);
+    final double rightRim = lows[rightRimIdx];
+    if (!_nearPrice(leftRim, rightRim, tol: 0.055)) return null;
+
+    if (rightRimIdx - leftRimIdx < 5) return null;
+    final int domeTopIdx = _argMax(highs, leftRimIdx + 1, rightRimIdx - 1);
+    final double domeTop = highs[domeTopIdx];
+
+    final double rimAvg = (leftRim + rightRim) / 2;
+    final double cupHeight = domeTop - rimAvg;
+    if (domeTop <= 0 || cupHeight / domeTop < 0.035) return null;
+
+    final double topPos = (domeTopIdx - leftRimIdx) / (rightRimIdx - leftRimIdx);
+    if (topPos < 0.22 || topPos > 0.78) return null;
+
+    final int handleStart = rightRimIdx + 1;
+    if (handleStart >= n - 1) return null;
+    final int handleHighIdx = _argMax(highs, handleStart, n - 1);
+    final double handleHigh = highs[handleHighIdx];
+    final double handleRise = handleHigh - rightRim;
+    if (handleRise <= cupHeight * 0.08 || handleRise > cupHeight * 0.58) {
+      return null;
+    }
+
+    return DetectedFormation(
+      id: 'inverse_cup_and_handle',
+      name: 'Ters Fincan Kulp (Ters Kupa)',
+      shortName: 'Ters Kupa',
+      signal: FormationSignal.bearish,
+      confidence: 84,
+      keyLevel: rimAvg,
+      keyLevelLabel: 'Destek (Ağız)',
+      explanation:
+          'Sol kenar (${formatMoney(leftRim)}), ${formatMoney(domeTop)} tepesiyle ters kupa kubbesi, '
+          'sağ kenar (${formatMoney(rightRim)}) ve ${formatMoney(handleHigh)} seviyesinde kısa bir kulp tepkisi oluştu. '
+          'Alt ağız çizgisi (${formatMoney(rimAvg)}) aşağı kırıldığında düşüş eğilimi öne çıkabilir.',
+      pivots: [
+        FormationPoint(index: leftRimIdx, price: leftRim, label: 'Sol Kenar', isPeak: false),
+        FormationPoint(index: domeTopIdx, price: domeTop, label: 'Kupa Tepesi', isPeak: true),
+        FormationPoint(index: rightRimIdx, price: rightRim, label: 'Sağ Kenar', isPeak: false),
+        FormationPoint(index: handleHighIdx, price: handleHigh, label: 'Kulp', isPeak: true),
+      ],
+      lines: [
+        FormationLine(
+          startIndex: leftRimIdx,
+          startPrice: rimAvg,
+          endIndex: n - 1,
+          endPrice: rimAvg,
+          label: 'Boyun',
+          kind: FormationLineKind.neckline,
+          dashed: true,
+        ),
+      ],
+    );
+  }
+
+  /// 7. Çanak (Yuvarlak Dip) Formasyonu — Rounding Bottom
+  static DetectedFormation? _detectRoundingBottom(
+    List<double> highs,
+    List<double> lows,
+    List<double> closes,
+  ) {
+    final int n = closes.length;
+    if (n < 12) return null;
+
+    final int leftRimIdx = _argMax(highs, 0, (n * 0.28).floor().clamp(1, n - 4));
+    final int rightRimIdx = _argMax(highs, (n * 0.72).floor(), n - 1);
+    if (rightRimIdx - leftRimIdx < 6) return null;
+
+    final double leftRim = highs[leftRimIdx];
+    final double rightRim = highs[rightRimIdx];
+    if (!_nearPrice(leftRim, rightRim, tol: 0.06)) return null;
+
+    final int botIdx = _argMin(lows, leftRimIdx + 1, rightRimIdx - 1);
+    final double bot = lows[botIdx];
+    final double rimAvg = (leftRim + rightRim) / 2;
+    if (rimAvg <= 0 || (rimAvg - bot) / rimAvg < 0.04) return null;
+
+    final double botPos = (botIdx - leftRimIdx) / (rightRimIdx - leftRimIdx);
+    if (botPos < 0.25 || botPos > 0.75) return null;
+
+    return DetectedFormation(
+      id: 'rounding_bottom',
+      name: 'Çanak (Yuvarlak Dip) Formasyonu',
+      shortName: 'Çanak',
+      signal: FormationSignal.bullish,
+      confidence: 78,
+      keyLevel: rimAvg,
+      keyLevelLabel: 'Çanak Direnci',
+      explanation:
+          'Sol tepe (${formatMoney(leftRim)}) sonrası ${formatMoney(bot)} tabanında kademeli toparlanma ile '
+          'sağ kenara (${formatMoney(rightRim)}) uzanan çanak yapısı oluştu. ${formatMoney(rimAvg)} direncinin aşılması izlenir.',
+      pivots: [
+        FormationPoint(index: leftRimIdx, price: leftRim, label: 'Sol Kenar', isPeak: true),
+        FormationPoint(index: botIdx, price: bot, label: 'Çanak Dibi', isPeak: false),
+        FormationPoint(index: rightRimIdx, price: rightRim, label: 'Sağ Kenar', isPeak: true),
+      ],
+      lines: [
+        FormationLine(
+          startIndex: leftRimIdx,
+          startPrice: rimAvg,
+          endIndex: n - 1,
+          endPrice: rimAvg,
+          label: 'Direnç',
+          kind: FormationLineKind.resistance,
+          dashed: true,
+        ),
+      ],
+    );
+  }
+
+  /// 8. Ters Çanak (Yuvarlak Tepe) Formasyonu — Rounding Top
+  static DetectedFormation? _detectRoundingTop(
+    List<double> highs,
+    List<double> lows,
+    List<double> closes,
+  ) {
+    final int n = closes.length;
+    if (n < 12) return null;
+
+    final int leftRimIdx = _argMin(lows, 0, (n * 0.28).floor().clamp(1, n - 4));
+    final int rightRimIdx = _argMin(lows, (n * 0.72).floor(), n - 1);
+    if (rightRimIdx - leftRimIdx < 6) return null;
+
+    final double leftRim = lows[leftRimIdx];
+    final double rightRim = lows[rightRimIdx];
+    if (!_nearPrice(leftRim, rightRim, tol: 0.06)) return null;
+
+    final int topIdx = _argMax(highs, leftRimIdx + 1, rightRimIdx - 1);
+    final double top = highs[topIdx];
+    final double rimAvg = (leftRim + rightRim) / 2;
+    if (top <= 0 || (top - rimAvg) / top < 0.04) return null;
+
+    final double topPos = (topIdx - leftRimIdx) / (rightRimIdx - leftRimIdx);
+    if (topPos < 0.25 || topPos > 0.75) return null;
+
+    return DetectedFormation(
+      id: 'rounding_top',
+      name: 'Ters Çanak (Yuvarlak Tepe)',
+      shortName: 'Ters Çanak',
+      signal: FormationSignal.bearish,
+      confidence: 78,
+      keyLevel: rimAvg,
+      keyLevelLabel: 'Çanak Desteği',
+      explanation:
+          'Fiyat ${formatMoney(top)} zirvesinde ivme kaybedip yuvarlak tepe çizerek ${formatMoney(rightRim)} '
+          'destek çizgisine döndü. ${formatMoney(rimAvg)} desteği aşağı yönlü izlenir.',
+      pivots: [
+        FormationPoint(index: leftRimIdx, price: leftRim, label: 'Sol Taban', isPeak: false),
+        FormationPoint(index: topIdx, price: top, label: 'Ters Çanak', isPeak: true),
+        FormationPoint(index: rightRimIdx, price: rightRim, label: 'Sağ Taban', isPeak: false),
+      ],
+      lines: [
+        FormationLine(
+          startIndex: leftRimIdx,
+          startPrice: rimAvg,
+          endIndex: n - 1,
+          endPrice: rimAvg,
+          label: 'Destek',
+          kind: FormationLineKind.support,
+          dashed: true,
+        ),
+      ],
+    );
+  }
+
+  /// 9-12. Boğa Bayrağı, Ayı Bayrağı, Boğa Flaması ve Ayı Flaması
+  static DetectedFormation? _detectFlagOrPennant(
+    List<double> highs,
+    List<double> lows,
+    List<double> closes,
+  ) {
+    final int n = closes.length;
+    if (n < 12) return null;
+
+    // Son %30-%45 arası konsolidasyon (bayrak/flama), öncesi keskin direk hareketi.
+    final int flagLen = math.max(5, (n * 0.35).round()).clamp(5, n - 5);
+    final int flagStart = n - flagLen;
+    final int poleSearchStart = math.max(0, flagStart - math.max(6, (n * 0.45).round()));
+
+    final int poleLowIdx = _argMin(lows, poleSearchStart, flagStart);
+    final int poleHighIdx = _argMax(highs, poleSearchStart, flagStart);
+
+    final double bullPolePct = lows[poleLowIdx] > 0 && poleHighIdx > poleLowIdx
+        ? (highs[poleHighIdx] - lows[poleLowIdx]) / lows[poleLowIdx]
+        : 0;
+    final double bearPolePct = highs[poleHighIdx] > 0 && poleLowIdx > poleHighIdx
+        ? (highs[poleHighIdx] - lows[poleLowIdx]) / highs[poleHighIdx]
+        : 0;
+
+    final int bodyStart = math.min(
+      n - 4,
+      bullPolePct >= bearPolePct ? poleHighIdx : poleLowIdx,
+    );
+    if (n - bodyStart < 5) return null;
+
+    final double bodyHigh = highs.sublist(bodyStart).reduce(math.max);
+    final double bodyLow = lows.sublist(bodyStart).reduce(math.min);
+    final double bodyRange = bodyHigh - bodyLow;
+
+    final ({double slope, double startVal, double endVal}) hiReg =
+        _linReg(highs, bodyStart, n - 1);
+    final ({double slope, double startVal, double endVal}) loReg =
+        _linReg(lows, bodyStart, n - 1);
+    final double avgBody = (bodyHigh + bodyLow) / 2;
+    if (avgBody <= 0) return null;
+
+    final double hiDeltaPct = (hiReg.endVal - hiReg.startVal) / avgBody;
+    final double loDeltaPct = (loReg.endVal - loReg.startVal) / avgBody;
+    final double startWidth = math.max(1e-6, hiReg.startVal - loReg.startVal);
+    final double endWidth = math.max(0.0, hiReg.endVal - loReg.endVal);
+    final bool converging =
+        hiDeltaPct < -0.006 && loDeltaPct > 0.006 && endWidth < startWidth * 0.78;
+
+    // Boğa Bayrağı / Boğa Flaması
+    if (bullPolePct >= 0.035 && poleHighIdx > poleLowIdx) {
+      final double poleHeight = highs[poleHighIdx] - lows[poleLowIdx];
+      // Bayrak/flama direk boyunun %60'ından fazla geri çekilmemeli
+      if (bodyRange <= poleHeight * 0.65 &&
+          (highs[poleHighIdx] - bodyLow) <= poleHeight * 0.6) {
+        if (converging) {
+          return DetectedFormation(
+            id: 'bull_pennant',
+            name: 'Boğa Flaması (Yükselen Flama)',
+            shortName: 'Boğa Flaması',
+            signal: FormationSignal.bullish,
+            confidence: 83,
+            keyLevel: hiReg.endVal,
+            keyLevelLabel: 'Flama Üst Bandı',
+            explanation:
+                '${formatMoney(lows[poleLowIdx])} → ${formatMoney(highs[poleHighIdx])} arasındaki güçlü yükseliş '
+                'direğinin ardından fiyat daralan bir flama içine sıkıştı. Üst bandın (${formatMoney(hiReg.endVal)}) '
+                'yukarı kırılması yükseliş devamı olarak izlenir.',
+            pivots: [
+              FormationPoint(index: poleLowIdx, price: lows[poleLowIdx], label: 'Direk Dibi', isPeak: false),
+              FormationPoint(index: poleHighIdx, price: highs[poleHighIdx], label: 'Direk Tepesi', isPeak: true),
+              FormationPoint(index: n - 1, price: closes.last, label: 'Flama Ucu', isPeak: false),
+            ],
+            lines: [
+              FormationLine(
+                startIndex: poleLowIdx,
+                startPrice: lows[poleLowIdx],
+                endIndex: poleHighIdx,
+                endPrice: highs[poleHighIdx],
+                label: 'Direk',
+                kind: FormationLineKind.pattern,
+              ),
+              FormationLine(
+                startIndex: bodyStart,
+                startPrice: hiReg.startVal,
+                endIndex: n - 1,
+                endPrice: hiReg.endVal,
+                label: 'Üst Flama',
+                kind: FormationLineKind.resistance,
+                dashed: true,
+              ),
+              FormationLine(
+                startIndex: bodyStart,
+                startPrice: loReg.startVal,
+                endIndex: n - 1,
+                endPrice: loReg.endVal,
+                label: 'Alt Flama',
+                kind: FormationLineKind.support,
+                dashed: true,
+              ),
+            ],
+          );
+        }
+
+        // Bayrak: hafif aşağı eğimli veya yatay paralel konsolidasyon
+        if (hiDeltaPct <= 0.012 && loDeltaPct <= 0.012) {
+          return DetectedFormation(
+            id: 'bull_flag',
+            name: 'Boğa Bayrağı (Yükselen Bayrak)',
+            shortName: 'Boğa Bayrağı',
+            signal: FormationSignal.bullish,
+            confidence: 84,
+            keyLevel: hiReg.endVal,
+            keyLevelLabel: 'Bayrak Üst Bandı',
+            explanation:
+                '${formatMoney(lows[poleLowIdx])} → ${formatMoney(highs[poleHighIdx])} hızlı yükseliş direğinden '
+                'sonra fiyat dar ve hafif aşağı/yatay bir bayrak kanalında dinleniyor. Üst bayrak çizgisi '
+                '(${formatMoney(hiReg.endVal)}) yukarı kırıldığında yükseliş trendinin devamı izlenir.',
+            pivots: [
+              FormationPoint(index: poleLowIdx, price: lows[poleLowIdx], label: 'Direk Dibi', isPeak: false),
+              FormationPoint(index: poleHighIdx, price: highs[poleHighIdx], label: 'Direk Tepesi', isPeak: true),
+              FormationPoint(index: n - 1, price: closes.last, label: 'Bayrak', isPeak: false),
+            ],
+            lines: [
+              FormationLine(
+                startIndex: poleLowIdx,
+                startPrice: lows[poleLowIdx],
+                endIndex: poleHighIdx,
+                endPrice: highs[poleHighIdx],
+                label: 'Direk',
+                kind: FormationLineKind.pattern,
+              ),
+              FormationLine(
+                startIndex: bodyStart,
+                startPrice: hiReg.startVal,
+                endIndex: n - 1,
+                endPrice: hiReg.endVal,
+                label: 'Üst Bayrak',
+                kind: FormationLineKind.resistance,
+                dashed: true,
+              ),
+              FormationLine(
+                startIndex: bodyStart,
+                startPrice: loReg.startVal,
+                endIndex: n - 1,
+                endPrice: loReg.endVal,
+                label: 'Alt Bayrak',
+                kind: FormationLineKind.support,
+                dashed: true,
+              ),
+            ],
+          );
+        }
+      }
+    }
+
+    // Ayı Bayrağı / Ayı Flaması
+    if (bearPolePct >= 0.035 && poleLowIdx > poleHighIdx) {
+      final double poleHeight = highs[poleHighIdx] - lows[poleLowIdx];
+      if (bodyRange <= poleHeight * 0.65 &&
+          (bodyHigh - lows[poleLowIdx]) <= poleHeight * 0.6) {
+        if (converging) {
+          return DetectedFormation(
+            id: 'bear_pennant',
+            name: 'Ayı Flaması (Düşen Flama)',
+            shortName: 'Ayı Flaması',
+            signal: FormationSignal.bearish,
+            confidence: 83,
+            keyLevel: loReg.endVal,
+            keyLevelLabel: 'Flama Alt Bandı',
+            explanation:
+                '${formatMoney(highs[poleHighIdx])} → ${formatMoney(lows[poleLowIdx])} sert düşüş direğinin '
+                'ardından fiyat daralan bir flama içine girdi. Alt bandın (${formatMoney(loReg.endVal)}) '
+                'aşağı kırılması düşüş devamı olarak değerlendirilir.',
+            pivots: [
+              FormationPoint(index: poleHighIdx, price: highs[poleHighIdx], label: 'Direk Tepesi', isPeak: true),
+              FormationPoint(index: poleLowIdx, price: lows[poleLowIdx], label: 'Direk Dibi', isPeak: false),
+              FormationPoint(index: n - 1, price: closes.last, label: 'Flama Ucu', isPeak: true),
+            ],
+            lines: [
+              FormationLine(
+                startIndex: poleHighIdx,
+                startPrice: highs[poleHighIdx],
+                endIndex: poleLowIdx,
+                endPrice: lows[poleLowIdx],
+                label: 'Direk',
+                kind: FormationLineKind.pattern,
+              ),
+              FormationLine(
+                startIndex: bodyStart,
+                startPrice: hiReg.startVal,
+                endIndex: n - 1,
+                endPrice: hiReg.endVal,
+                label: 'Üst Flama',
+                kind: FormationLineKind.resistance,
+                dashed: true,
+              ),
+              FormationLine(
+                startIndex: bodyStart,
+                startPrice: loReg.startVal,
+                endIndex: n - 1,
+                endPrice: loReg.endVal,
+                label: 'Alt Flama',
+                kind: FormationLineKind.support,
+                dashed: true,
+              ),
+            ],
+          );
+        }
+
+        if (hiDeltaPct >= -0.012 && loDeltaPct >= -0.012) {
+          return DetectedFormation(
+            id: 'bear_flag',
+            name: 'Ayı Bayrağı (Düşen Bayrak)',
+            shortName: 'Ayı Bayrağı',
+            signal: FormationSignal.bearish,
+            confidence: 84,
+            keyLevel: loReg.endVal,
+            keyLevelLabel: 'Bayrak Alt Bandı',
+            explanation:
+                '${formatMoney(highs[poleHighIdx])} → ${formatMoney(lows[poleLowIdx])} sert düşüş sonrası '
+                'fiyat yukarı/yatay eğimli dar bir bayrak kanalında tepki veriyor. Alt çizginin '
+                '(${formatMoney(loReg.endVal)}) kırılması satış baskısını hızlandırabilir.',
+            pivots: [
+              FormationPoint(index: poleHighIdx, price: highs[poleHighIdx], label: 'Direk Tepesi', isPeak: true),
+              FormationPoint(index: poleLowIdx, price: lows[poleLowIdx], label: 'Direk Dibi', isPeak: false),
+              FormationPoint(index: n - 1, price: closes.last, label: 'Bayrak', isPeak: true),
+            ],
+            lines: [
+              FormationLine(
+                startIndex: poleHighIdx,
+                startPrice: highs[poleHighIdx],
+                endIndex: poleLowIdx,
+                endPrice: lows[poleLowIdx],
+                label: 'Direk',
+                kind: FormationLineKind.pattern,
+              ),
+              FormationLine(
+                startIndex: bodyStart,
+                startPrice: hiReg.startVal,
+                endIndex: n - 1,
+                endPrice: hiReg.endVal,
+                label: 'Üst Bayrak',
+                kind: FormationLineKind.resistance,
+                dashed: true,
+              ),
+              FormationLine(
+                startIndex: bodyStart,
+                startPrice: loReg.startVal,
+                endIndex: n - 1,
+                endPrice: loReg.endVal,
+                label: 'Alt Bayrak',
+                kind: FormationLineKind.support,
+                dashed: true,
+              ),
+            ],
+          );
+        }
+      }
+    }
+
+    return null;
+  }
+
+  /// 13. İkili Tepe ("M" Formasyonu)
   static DetectedFormation? _detectDoubleTop(
     List<_Pivot> peaks,
     List<_Pivot> troughs,
@@ -594,7 +1202,7 @@ class ChartPatternAnalyzer {
     return null;
   }
 
-  /// 6. İkili Dip ("W" Formasyonu)
+  /// 14. İkili Dip ("W" Formasyonu)
   static DetectedFormation? _detectDoubleBottom(
     List<_Pivot> peaks,
     List<_Pivot> troughs,
@@ -651,8 +1259,9 @@ class ChartPatternAnalyzer {
     return null;
   }
 
-  /// 7-12. Üçgenler (Yükselen / Alçalan / Simetrik) ve Kanallar (Yükselen / Alçalan / Yatay)
-  static DetectedFormation? _detectTriangleOrChannel(
+  /// 15-22. Takozlar (Yükselen/Alçalan), Üçgenler (Yükselen/Alçalan/Simetrik),
+  /// Genişleyen Megafon ve Kanallar (Yükselen/Alçalan/Yatay)
+  static DetectedFormation? _detectGeometricPattern(
     List<_Pivot> peaks,
     List<_Pivot> troughs,
     List<double> highs,
@@ -672,7 +1281,7 @@ class ChartPatternAnalyzer {
     final double highSlopePct = (p2.price - p1.price) / avgHigh;
     final double lowSlopePct = (t2.price - t1.price) / avgLow;
 
-    const double flatTol = 0.016;
+    const double flatTol = 0.015;
     final bool highFlat = highSlopePct.abs() <= flatTol;
     final bool lowFlat = lowSlopePct.abs() <= flatTol;
     final bool highRising = highSlopePct > flatTol;
@@ -707,6 +1316,63 @@ class ChartPatternAnalyzer {
       FormationPoint(index: t1.index, price: t1.price, label: 'Ç1', isPeak: false),
       FormationPoint(index: t2.index, price: t2.price, label: 'Ç2', isPeak: false),
     ]..sort((a, b) => a.index.compareTo(b.index));
+
+    // Yükselen Takoz: ikisi de yükseliyor ama alt trend üstten belirgin daha dik (daralma)
+    if (highRising && lowRising && lowSlopePct > highSlopePct * 1.45) {
+      return DetectedFormation(
+        id: 'rising_wedge',
+        name: 'Yükselen Takoz Formasyonu',
+        shortName: 'Yükselen Takoz',
+        signal: FormationSignal.bearish,
+        confidence: 79,
+        keyLevel: t2.price,
+        keyLevelLabel: 'Takoz Alt Desteği',
+        explanation:
+            'Hem tepeler (${formatMoney(p1.price)} → ${formatMoney(p2.price)}) hem dipler (${formatMoney(t1.price)} → ${formatMoney(t2.price)}) '
+            'yükselirken alt trendin daha dik olmasıyla fiyat daralan bir yükselen takoza sıkıştı. '
+            'Alt trend desteğinin (${formatMoney(t2.price)}) kırılması düşüş dönüşü sinyali olarak izlenir.',
+        pivots: pivotList,
+        lines: lines,
+      );
+    }
+
+    // Alçalan Takoz: ikisi de düşüyor ama üst trend alttan belirgin daha dik (daralma)
+    if (highFalling && lowFalling && highSlopePct.abs() > lowSlopePct.abs() * 1.45) {
+      return DetectedFormation(
+        id: 'falling_wedge',
+        name: 'Alçalan Takoz Formasyonu',
+        shortName: 'Alçalan Takoz',
+        signal: FormationSignal.bullish,
+        confidence: 79,
+        keyLevel: p2.price,
+        keyLevelLabel: 'Takoz Üst Direnci',
+        explanation:
+            'Tepeler (${formatMoney(p1.price)} → ${formatMoney(p2.price)}) diplere (${formatMoney(t1.price)} → ${formatMoney(t2.price)}) '
+            'göre daha hızlı alçalarak daralan bir alçalan takoz oluşturdu. Satış ivmesinin zayıfladığı bu yapıda '
+            'üst trend (${formatMoney(p2.price)}) kırılımı yükseliş dönüşü olarak izlenir.',
+        pivots: pivotList,
+        lines: lines,
+      );
+    }
+
+    // Genişleyen Üçgen (Megafon): tepeler yükselirken dipler düşüyor
+    if (highRising && lowFalling) {
+      return DetectedFormation(
+        id: 'broadening_megaphone',
+        name: 'Genişleyen Üçgen (Megafon)',
+        shortName: 'Megafon',
+        signal: FormationSignal.neutral,
+        confidence: 73,
+        keyLevel: p2.price,
+        keyLevelLabel: 'Üst Sınır',
+        explanation:
+            'Tepeler yükselirken (${formatMoney(p1.price)} → ${formatMoney(p2.price)}) dipler daha aşağı iniyor '
+            '(${formatMoney(t1.price)} → ${formatMoney(t2.price)}). Dalga boyunun büyüdüğü bu megafon yapısında '
+            'yüksek oynaklık dikkat çeker.',
+        pivots: pivotList,
+        lines: lines,
+      );
+    }
 
     if (highFlat && lowRising) {
       return DetectedFormation(
@@ -800,7 +1466,7 @@ class ChartPatternAnalyzer {
     if (highFlat && lowFlat) {
       return DetectedFormation(
         id: 'horizontal_channel',
-        name: 'Yatay Bant (Konsolidasyon)',
+        name: 'Yatay Dikdörtgen (Kanal)',
         shortName: 'Yatay Kanal',
         signal: FormationSignal.neutral,
         confidence: 70,
@@ -808,7 +1474,7 @@ class ChartPatternAnalyzer {
         keyLevelLabel: 'Üst Bant',
         explanation:
             'Fiyat ${formatMoney(avgLow)} desteği ile ${formatMoney(avgHigh)} direnci arasında '
-            'yatay bir bant içinde dalgalanıyor. Bant sınırlarının kırılımı yeni yön sinyali üretebilir.',
+            'yatay dikdörtgen bant içinde dalgalanıyor. Bant sınırlarının kırılımı yeni yön sinyali üretebilir.',
         pivots: pivotList,
         lines: lines,
       );
@@ -821,8 +1487,6 @@ class ChartPatternAnalyzer {
     List<Quote> points,
     List<double> highs,
     List<double> lows,
-    List<_Pivot> peaks,
-    List<_Pivot> troughs,
   ) {
     final double first = points.first.price;
     final double last = points.last.price;
@@ -860,7 +1524,7 @@ class ChartPatternAnalyzer {
       keyLevel: signal == FormationSignal.bearish ? lows[minIdx] : highs[maxIdx],
       keyLevelLabel: signal == FormationSignal.bearish ? 'Dönem Dibi' : 'Dönem Tepesi',
       explanation:
-          'Seçili dönemde belirgin bir çoklu tepe/dip veya üçgen formasyonu henüz olgunlaşmadı. '
+          'Seçili dönemde klasik bir formasyon henüz tam olgunlaşmadı. '
           'Fiyat ${formatMoney(lows[minIdx])} dip ile ${formatMoney(highs[maxIdx])} tepe aralığında '
           '${formatPercent(pct)} değişim gösterdi.',
       pivots: pts,
