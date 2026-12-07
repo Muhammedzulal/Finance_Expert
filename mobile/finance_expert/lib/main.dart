@@ -6,9 +6,11 @@ import 'screens/main_screen.dart';
 import 'services/api_client.dart';
 import 'services/auth_service.dart';
 import 'theme/app_colors.dart';
+import 'theme/theme_controller.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await ThemeController.instance.load();
 
   // Kayıtlı oturum varsa doğrudan ana ekrana geçilir (internet gerekmez).
   final bool loggedIn = await AuthService.instance.restoreSession();
@@ -42,22 +44,46 @@ class FinanceExpertApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Finance Expert',
-      debugShowCheckedModeBanner: false,
-      navigatorKey: navigatorKey,
-      theme: ThemeData.dark().copyWith(
-        scaffoldBackgroundColor: AppColors.background,
-        colorScheme: ThemeData.dark().colorScheme.copyWith(
-          primary: AppColors.accent,
-          secondary: AppColors.accent,
-        ),
-      ),
-      home: loggedIn
-          ? const MainScreen()
-          : LoginScreen(
-              sessionExpired: AuthService.instance.restoredSessionExpired,
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: ThemeController.instance,
+      builder: (context, mode, _) {
+        return MaterialApp(
+          title: 'Finance Expert',
+          debugShowCheckedModeBanner: false,
+          navigatorKey: navigatorKey,
+          themeMode: mode,
+          theme: ThemeData.light().copyWith(
+            scaffoldBackgroundColor: const Color(0xFFF3F6FB),
+            colorScheme: ThemeData.light().colorScheme.copyWith(
+              primary: AppColors.accent,
+              secondary: AppColors.blue,
+              surface: Colors.white,
             ),
+            appBarTheme: const AppBarTheme(
+              backgroundColor: Color(0xFFF3F6FB),
+              foregroundColor: Color(0xFF0F172A),
+              elevation: 0,
+            ),
+          ),
+          darkTheme: ThemeData.dark().copyWith(
+            scaffoldBackgroundColor: const Color(0xFF0B1221),
+            colorScheme: ThemeData.dark().colorScheme.copyWith(
+              primary: AppColors.accent,
+              secondary: AppColors.accent,
+            ),
+            appBarTheme: const AppBarTheme(
+              backgroundColor: Color(0xFF0B1221),
+              foregroundColor: Colors.white,
+              elevation: 0,
+            ),
+          ),
+          home: loggedIn
+              ? const MainScreen()
+              : LoginScreen(
+                  sessionExpired: AuthService.instance.restoredSessionExpired,
+                ),
+        );
+      },
     );
   }
 }

@@ -178,8 +178,38 @@ def piyasa_bolumu(haber):
             "yalnızca bağlam içindir):\n" + baglam + "\n")
 
 
+_YEDEK_MODELLER = (
+    "llama-3.3-70b-versatile",
+    "llama-3.1-8b-instant",
+    "openai/gpt-oss-120b",
+    "openai/gpt-oss-20b",
+    "qwen/qwen3-32b",
+    "meta-llama/llama-4-scout-17b-16e-instruct",
+)
+_ATLANACAK_MODEL_PARCALARI = (
+    "whisper", "tts", "guard", "safeguard", "prompt-guard", "embed", "rerank", "compound",
+)
+
+
+def _uygun_groq_modeli_sec(istemci, mevcut):
+    """Mevcut model hesapta yoksa Groq'un aktif sohbet modellerinden birini seçer."""
+    try:
+        modeller = [m.id for m in istemci.models.list().data if getattr(m, "id", None)]
+    except Exception:
+        return None
+    for aday in _YEDEK_MODELLER:
+        if aday in modeller and aday != mevcut:
+            return aday
+    for mid in modeller:
+        kucuk = mid.lower()
+        if mid != mevcut and not any(p in kucuk for p in _ATLANACAK_MODEL_PARCALARI):
+            return mid
+    return None
+
+
 def groq_json_sor(sistem, icerik, sicaklik=0):
     """Groq API üzerinden JSON yanıtı alır."""
+    global MODEL
     api_key = os.environ.get("GROQ_API_KEY", "").strip()
     if not api_key:
         raise RuntimeError(
@@ -187,15 +217,36 @@ def groq_json_sor(sistem, icerik, sicaklik=0):
         )
     from groq import Groq  # yalnız model çağrısında gerekir; filtre ve testler groq olmadan çalışır
     istemci = Groq(api_key=api_key)
-    cevap = istemci.chat.completions.create(
-        model=MODEL,
-        messages=[
-            {"role": "system", "content": sistem},
-            {"role": "user", "content": icerik},
-        ],
-        response_format={"type": "json_object"},
-        temperature=sicaklik,
-    )
+    mesajlar = [
+        {"role": "system", "content": sistem},
+        {"role": "user", "content": icerik},
+    ]
+    try:
+        cevap = istemci.chat.completions.create(
+            model=MODEL,
+            messages=mesajlar,
+            response_format={"type": "json_object"},
+            temperature=sicaklik,
+        )
+    except Exception as hata:
+        if "model_not_found" in str(hata) or "does not exist" in str(hata):
+            yeni_model = _uygun_groq_modeli_sec(istemci, MODEL)
+            if yeni_model:
+                print(
+                    f"Uyarı: '{MODEL}' bu Groq hesabında bulunamadı; '{yeni_model}' seçildi.",
+                    flush=True,
+                )
+                MODEL = yeni_model
+                cevap = istemci.chat.completions.create(
+                    model=MODEL,
+                    messages=mesajlar,
+                    response_format={"type": "json_object"},
+                    temperature=sicaklik,
+                )
+            else:
+                raise
+        else:
+            raise
     return json.loads(cevap.choices[0].message.content)
 
 

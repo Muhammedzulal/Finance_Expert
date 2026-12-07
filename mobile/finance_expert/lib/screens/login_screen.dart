@@ -47,11 +47,7 @@ class _LoginScreenState extends State<LoginScreen> {
       await AuthService.instance.login(email, password);
       _openMain();
     } on ApiException catch (e) {
-      setState(
-        () => _error = e.isNetworkError
-            ? '${e.message}\nSunucu: ${AppConfig.apiBaseUrl}'
-            : e.message,
-      );
+      setState(() => _error = e.message);
     } catch (_) {
       setState(() => _error = 'Giriş yapılamadı, tekrar deneyin.');
     } finally {

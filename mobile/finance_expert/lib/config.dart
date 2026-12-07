@@ -1,16 +1,14 @@
-import 'package:flutter/foundation.dart'
-    show TargetPlatform, defaultTargetPlatform, kIsWeb;
-
 /// Uygulama ayarları.
 ///
 /// Backend adresi derleme sırasında değiştirilebilir:
-///   flutter run --dart-define=API_BASE_URL=http://192.168.1.20:8001
+///   flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8001
 ///
-/// Varsayılan değer:
-/// - Android emülatöründe: http://10.0.2.2:8001 (bilgisayarın localhost'u)
-/// - Web, Windows/macOS/Linux masaüstü ve iOS simülatöründe:
-///   http://127.0.0.1:8001
+/// Varsayılan değer: Render canlı sunucusu (https://finance-expert.onrender.com)
 class AppConfig {
+  static const String currentVersion = '1.1.0';
+  static const int currentBuildNumber = 2;
+  static const String defaultApiBaseUrl = 'https://finance-expert.onrender.com';
+
   /// Uygulama varsayılan olarak gerçek backend'e bağlanır.
   /// Her zaman demo verisiyle açmak için:
   ///   flutter run --dart-define=DEMO_MODE=true
@@ -31,8 +29,6 @@ class AppConfig {
 
   static String get apiBaseUrl {
     if (_definedApiBaseUrl.isNotEmpty) return _definedApiBaseUrl;
-    final bool androidEmulator =
-        !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
-    return androidEmulator ? 'http://10.0.2.2:8001' : 'http://127.0.0.1:8001';
+    return defaultApiBaseUrl;
   }
 }

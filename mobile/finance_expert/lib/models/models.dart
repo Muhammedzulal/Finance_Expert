@@ -71,6 +71,10 @@ class Stock {
 class Quote {
   final String symbol;
   final double price;
+  final double open;
+  final double high;
+  final double low;
+  final double close;
   final String currency;
   final DateTime? asOf;
   final String provider;
@@ -79,21 +83,124 @@ class Quote {
   const Quote({
     required this.symbol,
     required this.price,
+    double? open,
+    double? high,
+    double? low,
+    double? close,
     required this.currency,
     required this.asOf,
     required this.provider,
     required this.isDelayed,
-  });
+  }) : open = open ?? price,
+       high = high ?? price,
+       low = low ?? price,
+       close = close ?? price;
 
   factory Quote.fromJson(dynamic json) {
     final m = _map(json);
+    final double p = parseNum(m['price']) ?? parseNum(m['close']) ?? 0;
     return Quote(
       symbol: m['symbol'].toString(),
-      price: parseNum(m['price']) ?? 0,
+      price: p,
+      open: parseNum(m['open']) ?? p,
+      high: parseNum(m['high']) ?? p,
+      low: parseNum(m['low']) ?? p,
+      close: parseNum(m['close']) ?? p,
       currency: (m['currency'] ?? 'TRY').toString(),
       asOf: parseDate(m['as_of']),
       provider: (m['provider'] ?? '').toString(),
       isDelayed: m['is_delayed'] == true,
+    );
+  }
+}
+
+class ActiveSession {
+  final String sessionId;
+  final String deviceName;
+  final String ipAddress;
+  final DateTime? createdAt;
+  final DateTime? lastSeenAt;
+  final bool isCurrent;
+
+  const ActiveSession({
+    required this.sessionId,
+    required this.deviceName,
+    required this.ipAddress,
+    required this.createdAt,
+    required this.lastSeenAt,
+    required this.isCurrent,
+  });
+
+  factory ActiveSession.fromJson(dynamic json) {
+    final m = _map(json);
+    return ActiveSession(
+      sessionId: (m['session_id'] ?? '').toString(),
+      deviceName: (m['device_name'] ?? 'Bilinmeyen Cihaz').toString(),
+      ipAddress: (m['ip_address'] ?? '').toString(),
+      createdAt: parseDate(m['created_at']),
+      lastSeenAt: parseDate(m['last_seen_at']),
+      isCurrent: m['is_current'] == true,
+    );
+  }
+}
+
+class LimitOrder {
+  final int orderId;
+  final String symbol;
+  final String side;
+  final String orderType;
+  final int quantity;
+  final double triggerPrice;
+  final String status;
+  final double? executedPrice;
+  final String? errorMessage;
+  final DateTime? createdAt;
+  final DateTime? executedAt;
+
+  const LimitOrder({
+    required this.orderId,
+    required this.symbol,
+    required this.side,
+    required this.orderType,
+    required this.quantity,
+    required this.triggerPrice,
+    required this.status,
+    required this.executedPrice,
+    required this.errorMessage,
+    required this.createdAt,
+    required this.executedAt,
+  });
+
+  bool get isBuy => side.toUpperCase() == 'BUY';
+  bool get isPending => status.toUpperCase() == 'PENDING';
+
+  String get typeLabel {
+    switch (orderType) {
+      case 'LIMIT_BUY':
+        return 'Limit Alım';
+      case 'TAKE_PROFIT_SELL':
+        return 'Kâr Al (Limit Satış)';
+      case 'STOP_LOSS_SELL':
+        return 'Zarar Durdur (Stop-Loss)';
+      default:
+        return orderType;
+    }
+  }
+
+  factory LimitOrder.fromJson(dynamic json) {
+    final m = _map(json);
+    return LimitOrder(
+      orderId: (m['order_id'] as num).toInt(),
+      symbol: (m['symbol'] ?? '').toString(),
+      side: (m['side'] ?? '').toString(),
+      orderType: (m['order_type'] ?? '').toString(),
+      quantity: (m['quantity'] as num).toInt(),
+      triggerPrice: parseNum(m['trigger_price']) ?? 0,
+      status: (m['status'] ?? 'PENDING').toString(),
+      executedPrice: parseNum(m['executed_price']),
+      errorMessage: m['error_message']?.toString(),
+      createdAt: parseDate(m['created_at']),
+      executedAt: parseDate(m['executed_at']),
     );
   }
 }
