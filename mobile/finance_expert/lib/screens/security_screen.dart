@@ -64,7 +64,7 @@ class SettingRow extends StatelessWidget {
                     const SizedBox(height: 3),
                     Text(
                       subtitle!,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.muted,
                         fontSize: 12,
                       ),
@@ -79,13 +79,13 @@ class SettingRow extends StatelessWidget {
                 onChanged: onChanged,
                 thumbColor: const WidgetStatePropertyAll(Colors.white),
                 activeTrackColor: AppColors.accent,
-                inactiveTrackColor: const Color(0xFF475569),
+                inactiveTrackColor: AppColors.switchInactiveTrack,
                 trackOutlineColor: const WidgetStatePropertyAll(
                   Colors.transparent,
                 ),
               )
             else
-              const Icon(
+              Icon(
                 Icons.chevron_right_rounded,
                 color: AppColors.subtle,
               ),
@@ -190,7 +190,9 @@ class _SecurityScreenState extends State<SecurityScreen> {
                   style: TextStyle(color: AppColors.textPrimary),
                   decoration: InputDecoration(
                     labelText: 'Mevcut Şifre',
-                    labelStyle: const TextStyle(color: AppColors.muted),
+                    labelStyle: TextStyle(color: AppColors.muted),
+                    filled: true,
+                    fillColor: AppColors.background,
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                       borderSide: BorderSide(color: AppColors.border),
@@ -208,7 +210,9 @@ class _SecurityScreenState extends State<SecurityScreen> {
                   style: TextStyle(color: AppColors.textPrimary),
                   decoration: InputDecoration(
                     labelText: 'Yeni Şifre (en az 8 karakter)',
-                    labelStyle: const TextStyle(color: AppColors.muted),
+                    labelStyle: TextStyle(color: AppColors.muted),
+                    filled: true,
+                    fillColor: AppColors.background,
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                       borderSide: BorderSide(color: AppColors.border),
@@ -226,7 +230,9 @@ class _SecurityScreenState extends State<SecurityScreen> {
                   style: TextStyle(color: AppColors.textPrimary),
                   decoration: InputDecoration(
                     labelText: 'Yeni Şifre (Tekrar)',
-                    labelStyle: const TextStyle(color: AppColors.muted),
+                    labelStyle: TextStyle(color: AppColors.muted),
+                    filled: true,
+                    fillColor: AppColors.background,
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                       borderSide: BorderSide(color: AppColors.border),
@@ -250,7 +256,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
           actions: [
             TextButton(
               onPressed: saving ? null : () => Navigator.of(dialogContext).pop(),
-              child: const Text('Vazgeç', style: TextStyle(color: AppColors.muted)),
+              child: Text('Vazgeç', style: TextStyle(color: AppColors.muted)),
             ),
             TextButton(
               onPressed: saving
@@ -341,7 +347,9 @@ class _SecurityScreenState extends State<SecurityScreen> {
                   style: TextStyle(color: AppColors.textPrimary),
                   decoration: InputDecoration(
                     labelText: 'Yeni E-posta Adresi',
-                    labelStyle: const TextStyle(color: AppColors.muted),
+                    labelStyle: TextStyle(color: AppColors.muted),
+                    filled: true,
+                    fillColor: AppColors.background,
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                       borderSide: BorderSide(color: AppColors.border),
@@ -359,7 +367,9 @@ class _SecurityScreenState extends State<SecurityScreen> {
                   style: TextStyle(color: AppColors.textPrimary),
                   decoration: InputDecoration(
                     labelText: 'Mevcut Şifre (Doğrulama)',
-                    labelStyle: const TextStyle(color: AppColors.muted),
+                    labelStyle: TextStyle(color: AppColors.muted),
+                    filled: true,
+                    fillColor: AppColors.background,
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                       borderSide: BorderSide(color: AppColors.border),
@@ -383,7 +393,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
           actions: [
             TextButton(
               onPressed: saving ? null : () => Navigator.of(dialogContext).pop(),
-              child: const Text('Vazgeç', style: TextStyle(color: AppColors.muted)),
+              child: Text('Vazgeç', style: TextStyle(color: AppColors.muted)),
             ),
             TextButton(
               onPressed: saving
@@ -477,14 +487,14 @@ class _SecurityScreenState extends State<SecurityScreen> {
           'Tüm cihazlardan çıkış',
           style: TextStyle(color: AppColors.textPrimary, fontSize: 18),
         ),
-        content: const Text(
+        content: Text(
           'Bu cihaz dahil tüm aktif oturumlarınız sunucudan kapatılacak. Devam edilsin mi?',
           style: TextStyle(color: AppColors.muted, height: 1.5),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Vazgeç', style: TextStyle(color: AppColors.muted)),
+            child: Text('Vazgeç', style: TextStyle(color: AppColors.muted)),
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
@@ -658,7 +668,7 @@ class _DeviceRow extends StatelessWidget {
                 const SizedBox(height: 3),
                 Text(
                   detail,
-                  style: const TextStyle(color: AppColors.muted, fontSize: 12),
+                  style: TextStyle(color: AppColors.muted, fontSize: 12),
                 ),
               ],
             ),

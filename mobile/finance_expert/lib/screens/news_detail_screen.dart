@@ -141,14 +141,14 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
                     color: AppColors.blue,
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Text(
-                    _sourceBadge,
-                    style: TextStyle(
-color: AppColors.textPrimary,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
+                    child: Text(
+                      _sourceBadge,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
-                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -166,7 +166,7 @@ color: AppColors.textPrimary,
                       const SizedBox(height: 2),
                       Text(
                         _dateLine,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.muted,
                           fontSize: 12,
                         ),
@@ -191,8 +191,8 @@ color: AppColors.textPrimary,
             const SizedBox(height: 22),
             Text(
               item.summary.isEmpty ? 'Bu haber için özet bulunmuyor.' : item.summary,
-              style: const TextStyle(
-                color: Color(0xFFE2E8F0),
+              style: TextStyle(
+                color: AppColors.textBody,
                 fontSize: 15,
                 height: 1.65,
               ),
@@ -292,8 +292,8 @@ color: AppColors.textPrimary,
       height: 180,
       width: double.infinity,
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF1D3A63), Color(0xFF0E1A33)],
+        gradient: LinearGradient(
+          colors: [AppColors.cardBlue, AppColors.cardDark],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -308,7 +308,7 @@ color: AppColors.textPrimary,
             child: Icon(
               Icons.trending_up_rounded,
               size: 190,
-              color: AppColors.chip,
+              color: AppColors.blue.withValues(alpha: 0.12),
             ),
           ),
           Padding(
@@ -325,7 +325,7 @@ color: AppColors.textPrimary,
                 Text(
                   item.symbols.isEmpty ? 'Piyasa Gündemi' : item.symbols.join(' · '),
                   style: TextStyle(
-color: AppColors.textPrimary,
+                    color: AppColors.textPrimary,
                     fontSize: 22,
                     fontWeight: FontWeight.w800,
                   ),
@@ -333,7 +333,7 @@ color: AppColors.textPrimary,
                 const SizedBox(height: 4),
                 Text(
                   'Kaynak: ${item.source}',
-                  style: const TextStyle(color: AppColors.muted, fontSize: 12),
+                  style: TextStyle(color: AppColors.muted, fontSize: 12),
                 ),
               ],
             ),
@@ -348,12 +348,12 @@ color: AppColors.textPrimary,
     final bool ruleBased = a != null && a.isCompleted && a.isRuleBased;
     Widget body;
     if (!_analysisLoaded) {
-      body = const Text(
+      body = Text(
         'AI yorumu yükleniyor...',
         style: TextStyle(color: AppColors.muted, fontSize: 13),
       );
     } else if (a == null || !a.isCompleted) {
-      body = const Text(
+      body = Text(
         'Bu haber için AI yorumu henüz hazır değil.',
         style: TextStyle(color: AppColors.muted, fontSize: 13),
       );
@@ -364,8 +364,8 @@ color: AppColors.textPrimary,
           if (a.summary != null)
             Text(
               a.summary!,
-              style: const TextStyle(
-                color: Color(0xFFE2E8F0),
+              style: TextStyle(
+                color: AppColors.textBody,
                 fontSize: 14,
                 height: 1.5,
               ),
@@ -377,7 +377,7 @@ color: AppColors.textPrimary,
                 Text(
                   i.symbol,
                   style: TextStyle(
-color: AppColors.textPrimary,
+                    color: AppColors.textPrimary,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -396,7 +396,7 @@ color: AppColors.textPrimary,
                 if (!a.isRuleBased)
                   Text(
                     'Güven %${(i.confidence * 100).round()}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.subtle,
                       fontSize: 12,
                     ),
@@ -407,7 +407,7 @@ color: AppColors.textPrimary,
               const SizedBox(height: 6),
               Text(
                 i.reason,
-                style: const TextStyle(color: AppColors.muted, fontSize: 13),
+                style: TextStyle(color: AppColors.muted, fontSize: 13),
               ),
             ],
           ],
@@ -436,7 +436,7 @@ color: AppColors.textPrimary,
               Text(
                 ruleBased ? 'Otomatik Özet' : 'Yapay Zekâ Yorumu',
                 style: TextStyle(
-color: AppColors.textPrimary,
+                  color: AppColors.textPrimary,
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
                 ),
@@ -450,7 +450,7 @@ color: AppColors.textPrimary,
             ruleBased
                 ? 'Bu özet, haber yapay zekâ ile analiz edilmeden otomatik kurallarla oluşturulmuştur. Yatırım tavsiyesi değildir.'
                 : 'Bu yorum yapay zekâ tarafından üretilmiştir ve yatırım tavsiyesi değildir.',
-            style: const TextStyle(color: AppColors.subtle, fontSize: 11),
+            style: TextStyle(color: AppColors.subtle, fontSize: 11),
           ),
         ],
       ),

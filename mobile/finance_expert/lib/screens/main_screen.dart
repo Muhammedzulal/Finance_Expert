@@ -8,7 +8,6 @@ import '../data/settings_store.dart';
 import '../models/models.dart';
 import '../models/price_alert.dart';
 import '../services/auth_service.dart';
-import '../services/local_notification_service.dart';
 import '../services/price_alert_service.dart';
 import '../services/update_service.dart';
 import '../theme/app_colors.dart';
@@ -29,7 +28,7 @@ class MainScreen extends StatefulWidget {
   State<MainScreen> createState() => _MainScreenState();
 }
 
-class _MainScreenState extends State<MainScreen> {
+class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   int _selectedIndex = 0;
 
   final List<Widget> _pages = const [
@@ -45,6 +44,7 @@ class _MainScreenState extends State<MainScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _alerts.lastTriggered.addListener(_onAlert);
     _alerts.start();
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -53,7 +53,16 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) {
+      unawaited(AuthService.instance.refreshSessionIfExpiring());
+      unawaited(UpdateService.instance.checkForUpdate(context));
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _alerts.lastTriggered.removeListener(_onAlert);
     _alerts.stop();
     super.dispose();
@@ -65,18 +74,16 @@ class _MainScreenState extends State<MainScreen> {
     if (e == null || !mounted) return;
     final Map<String, bool> settings = await SettingsStore.read(
       'notifications',
-      const {'stock': true},
+      const {'push': true, 'stock': true},
     );
-    if (settings['stock'] == false || !mounted) return;
+    if (settings['push'] == false || settings['stock'] == false || !mounted) {
+      return;
+    }
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
     messenger.hideCurrentSnackBar();
     final String text = count > 1
         ? '${e.message}\n+${count - 1} alarm daha tetiklendi.'
         : e.message;
-    LocalNotificationService.instance.show(
-      title: 'Fiyat Alarmı (${e.symbol})',
-      body: text,
-    );
     final Color color = e.isUpper ? AppColors.accent : AppColors.negative;
     messenger.showSnackBar(
       SnackBar(
@@ -355,7 +362,7 @@ class _HomeTabState extends State<HomeTab> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Toplam Portföy Değeri',
             style: TextStyle(color: AppColors.muted, fontSize: 13),
           ),
@@ -394,7 +401,7 @@ class _HomeTabState extends State<HomeTab> {
               children: [
                 Text(
                   'Nakit: ${formatMoney(v.cashBalance)}',
-                  style: const TextStyle(color: AppColors.muted, fontSize: 13),
+                  style: TextStyle(color: AppColors.muted, fontSize: 13),
                 ),
                 const Spacer(),
                 if (pnlPercent != null)
@@ -487,7 +494,7 @@ class _HomeTabState extends State<HomeTab> {
                         stock.companyName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.muted,
                           fontSize: 12,
                         ),
@@ -510,7 +517,7 @@ class _HomeTabState extends State<HomeTab> {
                     const SizedBox(height: 2),
                     Text(
                       quote == null ? stock.market : quote.provider,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.subtle,
                         fontSize: 11,
                       ),

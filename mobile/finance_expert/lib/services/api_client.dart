@@ -81,20 +81,30 @@ bool isTokenExpired(
   return DateTime.now().toUtc().isAfter(exp.subtract(leeway));
 }
 
+/// Token'ın süresi yakında dolacak mı (proaktif yenileme için)?
+bool isTokenExpiringSoon(
+  String token, {
+  Duration threshold = const Duration(days: 2),
+}) {
+  final DateTime? exp = jwtExpiry(token);
+  if (exp == null) return false;
+  return DateTime.now().toUtc().isAfter(exp.subtract(threshold));
+}
+
 /// Tüm HTTP isteklerinin geçtiği tek Dio istemcisi.
 ///
-/// - Oturum açıksa her isteğe `Authorization: Bearer <JWT>` ekler;
-///   süresi dolmuş token gönderilmez.
+/// - Oturum açıksa her isteğe `Authorization: Bearer <JWT>` ekler.
+/// - Süresi dolmuş veya yaklaşan token'ı arka planda otomatik yeniler.
+/// - 401 alındığında oturumu kapatmadan önce token'ı bir kez yenilemeyi dener.
 /// - GET isteklerini geçici hatalarda (ağ, 502/503/504) iki kez daha dener.
 /// - Aynı anda gelen aynı GET isteklerini tek isteğe indirir.
-/// - Backend'in `{"detail", "code"}` hata biçimini Türkçe mesaja çevirir.
 class ApiClient {
   ApiClient._() {
     dio = Dio(
       BaseOptions(
         baseUrl: AppConfig.apiBaseUrl,
-        connectTimeout: const Duration(seconds: 8),
-        receiveTimeout: const Duration(seconds: 15),
+        connectTimeout: const Duration(seconds: 12),
+        receiveTimeout: const Duration(seconds: 20),
         headers: {
           'Accept': 'application/json',
           'X-Device-Name': _deviceLabel(),
@@ -103,8 +113,21 @@ class ApiClient {
     );
     dio.interceptors.add(
       InterceptorsWrapper(
-        onRequest: (options, handler) {
-          final String? currentToken = token;
+        onRequest: (options, handler) async {
+          final bool skipRefresh =
+              options.extra[_skipRefreshKey] == true ||
+              _isAuthEndpoint(options.path);
+          String? currentToken = token;
+          if (!skipRefresh &&
+              currentToken != null &&
+              currentToken.isNotEmpty &&
+              (isTokenExpired(currentToken) ||
+                  isTokenExpiringSoon(currentToken))) {
+            final bool refreshed = await _tryRefreshToken();
+            if (refreshed) {
+              currentToken = token;
+            }
+          }
           if (currentToken != null &&
               currentToken.isNotEmpty &&
               !isTokenExpired(currentToken)) {
@@ -113,8 +136,38 @@ class ApiClient {
           }
           handler.next(options);
         },
-        onError: (error, handler) {
-          if (error.response?.statusCode == 401) _handleUnauthorized(error);
+        onError: (error, handler) async {
+          if (error.response?.statusCode == 401) {
+            final RequestOptions req = error.requestOptions;
+            final bool canRetryRefresh =
+                req.extra[_retriedRefreshKey] != true &&
+                req.extra[_skipRefreshKey] != true &&
+                !_isAuthEndpoint(req.path) &&
+                token != null;
+            if (canRetryRefresh) {
+              final bool refreshed = await _tryRefreshToken();
+              final String? freshToken = token;
+              if (refreshed && freshToken != null && freshToken.isNotEmpty) {
+                try {
+                  req.headers['Authorization'] = 'Bearer $freshToken';
+                  req.extra[_sentTokenKey] = freshToken;
+                  req.extra[_retriedRefreshKey] = true;
+                  final Response<dynamic> retried = await dio.fetch<dynamic>(
+                    req,
+                  );
+                  return handler.resolve(retried);
+                } on DioException catch (retryError) {
+                  if (retryError.response?.statusCode == 401) {
+                    _handleUnauthorized(retryError);
+                  }
+                  return handler.next(retryError);
+                }
+              }
+            }
+            if (!lastRefreshWasNetworkError) {
+              _handleUnauthorized(error);
+            }
+          }
           handler.next(error);
         },
       ),
@@ -124,6 +177,8 @@ class ApiClient {
   static final ApiClient instance = ApiClient._();
 
   static const String _sentTokenKey = 'fe_sent_token';
+  static const String _skipRefreshKey = 'fe_skip_refresh';
+  static const String _retriedRefreshKey = 'fe_retried_refresh';
 
   /// GET denemeleri arasındaki bekleme süreleri.
   static const List<Duration> _retryDelays = [
@@ -136,11 +191,35 @@ class ApiClient {
   /// Bellekteki JWT. Kalıcı kopyası AuthService'te güvenli depoda tutulur.
   String? token;
 
-  /// main.dart'ta ayarlanır: kullanıcıyı giriş ekranına yönlendirir.
+  /// main.dart'ta ayarlanır: oturum gerçekten geçersizse giriş ekranına gider.
   void Function()? onUnauthorized;
+
+  /// main.dart'ta ayarlanır: refresh token ile yeni access token alır.
+  Future<bool> Function()? onRefreshToken;
+
+  /// Son token yenileme girişimi ağ hatası yüzünden başarısız olduysa true;
+  /// bu durumda kullanıcıyı haksız yere oturumdan düşürmeyiz.
+  bool lastRefreshWasNetworkError = false;
+
+  Future<bool>? _refreshFuture;
 
   /// Aynı anda yapılan aynı GET istekleri bu tabloda paylaşılır.
   final Map<String, Future<dynamic>> _inFlight = {};
+
+  static bool _isAuthEndpoint(String path) =>
+      path.contains('/api/v1/users/login') ||
+      path.contains('/api/v1/users/register') ||
+      path.contains('/api/v1/users/refresh');
+
+  Future<bool> _tryRefreshToken() {
+    final Future<bool> Function()? cb = onRefreshToken;
+    if (cb == null || AppConfig.demoMode) return Future<bool>.value(false);
+    final Future<bool>? running = _refreshFuture;
+    if (running != null) return running;
+    final Future<bool> future = cb().catchError((_) => false);
+    _refreshFuture = future;
+    return future.whenComplete(() => _refreshFuture = null);
+  }
 
   /// Yalnızca o anki oturumun token'ı reddedildiyse çıkış yapılır.
   /// (Eski oturumdan kalan geç yanıt, yeni girişi bozmaz.)
@@ -186,7 +265,11 @@ class ApiClient {
 
   /// POST istekleri otomatik tekrar edilmez (çift işlem riski).
   /// Al/sat gibi idempotent istekleri çağıran taraf aynı anahtarla tekrarlar.
-  Future<dynamic> post(String path, Object? body) async {
+  Future<dynamic> post(
+    String path,
+    Object? body, {
+    bool skipAuthRefresh = false,
+  }) async {
     if (AppConfig.demoMode) {
       return DemoBackend.instance.handle('POST', path, body: body);
     }
@@ -194,6 +277,9 @@ class ApiClient {
       final Response<dynamic> response = await dio.post<dynamic>(
         path,
         data: body,
+        options: skipAuthRefresh
+            ? Options(extra: const {_skipRefreshKey: true})
+            : null,
       );
       return _checkBody(response);
     } on DioException catch (e) {
@@ -284,7 +370,9 @@ class ApiClient {
       }
     }
     // Eski backend sürümü: kod "detail" başında ("STALE_QUOTE: ...").
-    code ??= RegExp(r'^([A-Z][A-Z0-9_]+)(?::|$)').firstMatch(detail ?? '')?.group(1);
+    code ??= RegExp(
+      r'^([A-Z][A-Z0-9_]+)(?::|$)',
+    ).firstMatch(detail ?? '')?.group(1);
     return ApiException(
       _friendlyMessage(status, code, detail),
       statusCode: status,

@@ -249,7 +249,7 @@ class _TradeScreenState extends State<TradeScreen> {
           '${trade.symbol} · ${trade.isBuy ? 'Alım' : 'Satım'}\n'
           '${trade.quantity} adet × ${formatMoney(trade.executionPrice)}\n'
           'Toplam: ${formatMoney(trade.grossAmount)}',
-          style: const TextStyle(color: AppColors.muted, height: 1.5),
+          style: TextStyle(color: AppColors.muted, height: 1.5),
         ),
         actions: [
           TextButton(
@@ -406,6 +406,7 @@ class _TradeScreenState extends State<TradeScreen> {
         final bool selected = _orderType == o.$1;
         return ChoiceChip(
           selected: selected,
+          checkmarkColor: Colors.white,
           selectedColor: AppColors.blue,
           backgroundColor: AppColors.card,
           side: BorderSide(color: selected ? AppColors.blue : AppColors.border),
@@ -500,7 +501,7 @@ class _TradeScreenState extends State<TradeScreen> {
       style: TextStyle(color: AppColors.textPrimary, fontSize: 16),
       decoration: InputDecoration(
         hintText: _quote == null ? 'Örn: 300.00' : _quote!.price.toStringAsFixed(2),
-        hintStyle: const TextStyle(color: AppColors.subtle),
+        hintStyle: TextStyle(color: AppColors.subtle),
         suffixText: '₺',
         suffixStyle: const TextStyle(color: AppColors.accent, fontWeight: FontWeight.bold),
         filled: true,
@@ -525,7 +526,7 @@ class _TradeScreenState extends State<TradeScreen> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(label, style: const TextStyle(color: AppColors.muted, fontSize: 13)),
+            Text(label, style: TextStyle(color: AppColors.muted, fontSize: 13)),
             Text(
               value,
               style: TextStyle(
@@ -643,7 +644,7 @@ class _TradeScreenState extends State<TradeScreen> {
                   const SizedBox(height: 4),
                   Text(
                     '${order.typeLabel} · Hedef: ${formatMoney(order.triggerPrice)}',
-                    style: const TextStyle(color: AppColors.muted, fontSize: 12),
+                    style: TextStyle(color: AppColors.muted, fontSize: 12),
                   ),
                 ],
               ),

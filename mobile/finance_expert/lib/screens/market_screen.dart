@@ -118,11 +118,11 @@ class _MarketScreenState extends State<MarketScreen> {
               textCapitalization: TextCapitalization.characters,
               decoration: InputDecoration(
                 hintText: 'Hisse kodu veya şirket ara...',
-                hintStyle: const TextStyle(
+                hintStyle: TextStyle(
                   color: AppColors.subtle,
                   fontSize: 14,
                 ),
-                prefixIcon: const Icon(
+                prefixIcon: Icon(
                   Icons.search_rounded,
                   color: AppColors.subtle,
                 ),
@@ -239,7 +239,7 @@ color: AppColors.textPrimary,
                     stock.companyName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: AppColors.muted, fontSize: 12),
+                    style: TextStyle(color: AppColors.muted, fontSize: 12),
                   ),
                 ],
               ),

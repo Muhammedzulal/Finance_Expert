@@ -156,7 +156,7 @@ class _NotificationsSheetState extends State<_NotificationsSheet> {
     }
     if (!_dismissedIds.contains('sys:login')) {
       items.add(
-        const _NotificationItem(
+        _NotificationItem(
           id: 'sys:login',
           icon: Icons.lock_outline_rounded,
           color: AppColors.warning,
@@ -220,7 +220,7 @@ class _NotificationsSheetState extends State<_NotificationsSheet> {
                               : (unread > 0
                                   ? '$unread okunmamış bildirim'
                                   : '${items.length} bildirim'),
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.muted,
                         fontSize: 12,
                       ),
@@ -255,8 +255,8 @@ class _NotificationsSheetState extends State<_NotificationsSheet> {
               ),
             )
           else if (items.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 32),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 32),
               child: Center(
                 child: Text(
                   'Hiç bildiriminiz yok.',
@@ -326,7 +326,7 @@ class _NotificationsSheetState extends State<_NotificationsSheet> {
                                 const SizedBox(height: 4),
                                 Text(
                                   item.time,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: AppColors.muted,
                                     fontSize: 11,
                                   ),
@@ -337,7 +337,7 @@ class _NotificationsSheetState extends State<_NotificationsSheet> {
                           IconButton(
                             tooltip: 'Sil',
                             onPressed: () => _deleteItem(item),
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.delete_outline_rounded,
                               color: AppColors.muted,
                               size: 19,

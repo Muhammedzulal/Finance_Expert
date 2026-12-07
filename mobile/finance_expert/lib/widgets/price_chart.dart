@@ -24,7 +24,7 @@ class PriceChart extends StatelessWidget {
     if (points.length < 2) {
       return SizedBox(
         height: height,
-        child: const Center(
+        child: Center(
           child: Text(
             'Grafik için yeterli fiyat verisi yok.',
             style: TextStyle(color: AppColors.muted, fontSize: 13),
@@ -68,15 +68,15 @@ class PriceChart extends StatelessWidget {
           children: [
             Text(
               formatShortTime(points.first.asOf),
-              style: const TextStyle(color: AppColors.subtle, fontSize: 11),
+              style: TextStyle(color: AppColors.subtle, fontSize: 11),
             ),
             Text(
               'En düşük ${formatMoney(minPrice, suffix: '')} · En yüksek ${formatMoney(maxPrice, suffix: '')}',
-              style: const TextStyle(color: AppColors.subtle, fontSize: 11),
+              style: TextStyle(color: AppColors.subtle, fontSize: 11),
             ),
             Text(
               formatShortTime(points.last.asOf),
-              style: const TextStyle(color: AppColors.subtle, fontSize: 11),
+              style: TextStyle(color: AppColors.subtle, fontSize: 11),
             ),
           ],
         ),

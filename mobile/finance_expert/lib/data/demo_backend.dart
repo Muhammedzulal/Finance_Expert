@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import '../config.dart';
 import '../services/api_client.dart';
 
 /// Demo modu: backend'e ulaşılamadığında ekranları test edebilmek için
@@ -56,8 +57,19 @@ class DemoBackend {
         : <String, dynamic>{};
 
     if (method == 'POST' && _is(p, ['users', 'login'])) return _login(b);
+    if (method == 'POST' && _is(p, ['users', 'refresh'])) return _login(b);
     if (method == 'POST' && _is(p, ['users', 'register'])) return _register(b);
     if (method == 'GET' && _is(p, ['users', 'me'])) return _me();
+    if (method == 'GET' && _is(p, ['app', 'version'])) {
+      return {
+        'latest_version': AppConfig.currentVersion,
+        'build_number': AppConfig.currentBuildNumber,
+        'apk_url':
+            'https://github.com/${AppConfig.githubRepo}/releases/latest/download/app-release.apk',
+        'release_notes': '',
+        'force_update': false,
+      };
+    }
     if (method == 'GET' && _is(p, ['stocks'])) return _stockList();
     if (method == 'GET' && p.length == 3 && p[0] == 'stocks' && p[2] == 'quote') {
       return _quote(_symbol(p[1]));

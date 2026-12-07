@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'app_state.dart';
 import 'screens/login_screen.dart';
@@ -14,17 +15,19 @@ Future<void> main() async {
   await ThemeController.instance.load();
   await LocalNotificationService.instance.init();
 
-  // Kayıtlı oturum varsa doğrudan ana ekrana geçilir (internet gerekmez).
-  final bool loggedIn = await AuthService.instance.restoreSession();
+  // Oturum süresi yaklaşırken veya 401 alınınca refresh token ile sessizce yenile.
+  ApiClient.instance.onRefreshToken = () =>
+      AuthService.instance.refreshSession();
 
-  // Token süresi dolarsa kullanıcıyı giriş ekranına gönder.
+  // Token tamamen iptal edildiyse veya yenilenemiyorsa giriş ekranına gönder.
+  // Kurulu fiyat alarmları ve bildirim tercihleri korunur.
   bool handlingExpiry = false;
   ApiClient.instance.onUnauthorized = () async {
     // Aynı anda dönen birden çok 401 tek bir çıkışa dönüşür.
     if (handlingExpiry || !AuthService.instance.isLoggedIn) return;
     handlingExpiry = true;
     try {
-      await AuthService.instance.logout();
+      await AuthService.instance.logout(preserveAlerts: true);
       navigatorKey.currentState?.pushAndRemoveUntil(
         MaterialPageRoute(
           builder: (_) => const LoginScreen(sessionExpired: true),
@@ -35,6 +38,9 @@ Future<void> main() async {
       handlingExpiry = false;
     }
   };
+
+  // Kayıtlı oturum varsa doğrudan ana ekrana geçilir (gerekirse token yenilenir).
+  final bool loggedIn = await AuthService.instance.restoreSession();
 
   runApp(FinanceExpertApp(loggedIn: loggedIn));
 }
@@ -49,41 +55,77 @@ class FinanceExpertApp extends StatelessWidget {
     return ValueListenableBuilder<ThemeMode>(
       valueListenable: ThemeController.instance,
       builder: (context, mode, _) {
-        return MaterialApp(
-          title: 'Finance Expert',
-          debugShowCheckedModeBanner: false,
-          navigatorKey: navigatorKey,
-          themeMode: mode,
-          theme: ThemeData.light().copyWith(
-            scaffoldBackgroundColor: const Color(0xFFF3F6FB),
-            colorScheme: ThemeData.light().colorScheme.copyWith(
-              primary: AppColors.accent,
-              secondary: AppColors.blue,
-              surface: Colors.white,
+        final bool isLight = mode == ThemeMode.light;
+        final SystemUiOverlayStyle overlayStyle = isLight
+            ? SystemUiOverlayStyle.dark.copyWith(
+                statusBarColor: Colors.transparent,
+                systemNavigationBarColor: const Color(0xFFFFFFFF),
+                systemNavigationBarIconBrightness: Brightness.dark,
+              )
+            : SystemUiOverlayStyle.light.copyWith(
+                statusBarColor: Colors.transparent,
+                systemNavigationBarColor: const Color(0xFF161F30),
+                systemNavigationBarIconBrightness: Brightness.light,
+              );
+        SystemChrome.setSystemUIOverlayStyle(overlayStyle);
+
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: overlayStyle,
+          child: MaterialApp(
+            title: 'Finance Expert',
+            debugShowCheckedModeBanner: false,
+            navigatorKey: navigatorKey,
+            themeMode: mode,
+            theme: ThemeData.light().copyWith(
+              scaffoldBackgroundColor: const Color(0xFFF3F6FB),
+              cardColor: const Color(0xFFFFFFFF),
+              dividerColor: const Color(0xFFD5DFEE),
+              colorScheme: ThemeData.light().colorScheme.copyWith(
+                primary: AppColors.accent,
+                secondary: AppColors.blue,
+                surface: Colors.white,
+                onSurface: const Color(0xFF0F172A),
+              ),
+              appBarTheme: const AppBarTheme(
+                backgroundColor: Color(0xFFF3F6FB),
+                foregroundColor: Color(0xFF0F172A),
+                elevation: 0,
+              ),
+              dialogTheme: const DialogThemeData(
+                backgroundColor: Color(0xFFFFFFFF),
+              ),
+              bottomSheetTheme: const BottomSheetThemeData(
+                backgroundColor: Color(0xFFFFFFFF),
+              ),
             ),
-            appBarTheme: const AppBarTheme(
-              backgroundColor: Color(0xFFF3F6FB),
-              foregroundColor: Color(0xFF0F172A),
-              elevation: 0,
+            darkTheme: ThemeData.dark().copyWith(
+              scaffoldBackgroundColor: const Color(0xFF0B1221),
+              cardColor: const Color(0xFF161F30),
+              dividerColor: const Color(0xFF26334D),
+              colorScheme: ThemeData.dark().colorScheme.copyWith(
+                primary: AppColors.accent,
+                secondary: AppColors.accent,
+                surface: const Color(0xFF161F30),
+                onSurface: Colors.white,
+              ),
+              appBarTheme: const AppBarTheme(
+                backgroundColor: Color(0xFF0B1221),
+                foregroundColor: Colors.white,
+                elevation: 0,
+              ),
+              dialogTheme: const DialogThemeData(
+                backgroundColor: Color(0xFF161F30),
+              ),
+              bottomSheetTheme: const BottomSheetThemeData(
+                backgroundColor: Color(0xFF161F30),
+              ),
             ),
+            home: loggedIn
+                ? const MainScreen()
+                : LoginScreen(
+                    sessionExpired: AuthService.instance.restoredSessionExpired,
+                  ),
           ),
-          darkTheme: ThemeData.dark().copyWith(
-            scaffoldBackgroundColor: const Color(0xFF0B1221),
-            colorScheme: ThemeData.dark().colorScheme.copyWith(
-              primary: AppColors.accent,
-              secondary: AppColors.accent,
-            ),
-            appBarTheme: const AppBarTheme(
-              backgroundColor: Color(0xFF0B1221),
-              foregroundColor: Colors.white,
-              elevation: 0,
-            ),
-          ),
-          home: loggedIn
-              ? const MainScreen()
-              : LoginScreen(
-                  sessionExpired: AuthService.instance.restoredSessionExpired,
-                ),
         );
       },
     );

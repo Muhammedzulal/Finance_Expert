@@ -109,13 +109,13 @@ class _PriceAlertsScreenState extends State<PriceAlertsScreen> {
                 _service.lastCheckAt == null
                     ? 'Uygulama açıkken fiyatlar her ${_service.interval.inSeconds} saniyede bir kontrol edilir.'
                     : 'Son kontrol: ${formatShortTime(_service.lastCheckAt)} · her ${_service.interval.inSeconds} sn',
-                style: const TextStyle(color: AppColors.subtle, fontSize: 12),
+                style: TextStyle(color: AppColors.subtle, fontSize: 12),
               ),
               if (_service.lastError != null) ...[
                 const SizedBox(height: 10),
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.cloud_off_rounded,
                       color: AppColors.warning,
                       size: 16,
@@ -124,7 +124,7 @@ class _PriceAlertsScreenState extends State<PriceAlertsScreen> {
                     Expanded(
                       child: Text(
                         '${_service.lastError} Tekrar denenecek.',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.warning,
                           fontSize: 12,
                         ),
@@ -209,7 +209,7 @@ color: AppColors.textPrimary,
                               : a.basePrice != null
                               ? 'Kurulurken: ${formatMoney(a.basePrice)}'
                               : 'Fiyat bekleniyor',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.muted,
                             fontSize: 12,
                           ),
@@ -219,7 +219,12 @@ color: AppColors.textPrimary,
                   ),
                   Switch(
                     value: a.enabled,
+                    thumbColor: const WidgetStatePropertyAll(Colors.white),
                     activeTrackColor: AppColors.accent,
+                    inactiveTrackColor: AppColors.switchInactiveTrack,
+                    trackOutlineColor: const WidgetStatePropertyAll(
+                      Colors.transparent,
+                    ),
                     onChanged: (v) => _service.setEnabled(a.symbol, v),
                   ),
                 ],
@@ -269,7 +274,7 @@ color: AppColors.textPrimary,
         children: [
           Text(
             '$label limit',
-            style: const TextStyle(color: AppColors.muted, fontSize: 11),
+            style: TextStyle(color: AppColors.muted, fontSize: 11),
           ),
           const SizedBox(height: 4),
           Text(
@@ -284,7 +289,7 @@ color: AppColors.textPrimary,
             const SizedBox(height: 4),
             Text(
               'Tetiklendi · ${formatShortTime(hit)}',
-              style: const TextStyle(color: AppColors.warning, fontSize: 11),
+              style: TextStyle(color: AppColors.warning, fontSize: 11),
             ),
           ],
         ],
@@ -329,7 +334,7 @@ color: AppColors.textPrimary,
                 const SizedBox(height: 4),
                 Text(
                   formatDateTime(e.at),
-                  style: const TextStyle(color: AppColors.subtle, fontSize: 11),
+                  style: TextStyle(color: AppColors.subtle, fontSize: 11),
                 ),
               ],
             ),
@@ -379,10 +384,10 @@ class _StockPickerState extends State<_StockPicker> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 'Hisse seçin',
                 style: TextStyle(
-                  color: Colors.white,
+                  color: AppColors.textPrimary,
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
                 ),
@@ -398,7 +403,7 @@ class _StockPickerState extends State<_StockPicker> {
                   ),
                 )
               else if (stocks.isEmpty)
-                const Text(
+                Text(
                   'Backend’de kayıtlı hisse yok.',
                   style: TextStyle(color: AppColors.muted),
                 )
@@ -416,19 +421,19 @@ class _StockPickerState extends State<_StockPicker> {
                         title: Text(
                           s.symbol,
                           style: TextStyle(
-color: AppColors.textPrimary,
+                            color: AppColors.textPrimary,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                         subtitle: Text(
                           s.companyName,
-                          style: const TextStyle(color: AppColors.muted),
+                          style: TextStyle(color: AppColors.muted),
                         ),
                         trailing: PriceAlertService.instance.alertFor(
                                   s.symbol,
                                 ) !=
                                 null
-                            ? const Icon(
+                            ? Icon(
                                 Icons.notifications_active_rounded,
                                 color: AppColors.warning,
                                 size: 20,

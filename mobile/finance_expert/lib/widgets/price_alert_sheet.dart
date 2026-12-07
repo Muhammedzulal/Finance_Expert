@@ -156,7 +156,7 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
                     width: 44,
                     height: 5,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF475569),
+                      color: AppColors.subtle,
                       borderRadius: BorderRadius.circular(3),
                     ),
                   ),
@@ -173,7 +173,7 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
                           Text(
                             '${widget.symbol} Fiyat Alarmı',
                             style: TextStyle(
-color: AppColors.textPrimary,
+                              color: AppColors.textPrimary,
                               fontSize: 20,
                               fontWeight: FontWeight.bold,
                             ),
@@ -185,7 +185,7 @@ color: AppColors.textPrimary,
                                 : _price == null
                                 ? 'Güncel fiyat bilinmiyor'
                                 : 'Güncel fiyat: ${formatMoney(_price)}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.muted,
                               fontSize: 13,
                             ),
@@ -226,7 +226,7 @@ color: AppColors.textPrimary,
                   ),
                 ],
                 const SizedBox(height: 14),
-                const Text(
+                Text(
                   'Uygulama açıkken fiyat düzenli olarak kontrol edilir. '
                   'Limit aşılınca bildirim gelir ve o limit kapanır; '
                   'tekrar kaydederek yeniden kurabilirsiniz.',
@@ -314,7 +314,7 @@ color: AppColors.textPrimary,
             ),
             if (hitAt != null) ...[
               const SizedBox(width: 8),
-              const Pill(text: 'Tetiklendi', color: AppColors.warning),
+              Pill(text: 'Tetiklendi', color: AppColors.warning),
             ],
           ],
         ),
@@ -328,12 +328,12 @@ color: AppColors.textPrimary,
           style: TextStyle(color: AppColors.textPrimary),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: const TextStyle(color: AppColors.subtle, fontSize: 14),
+            hintStyle: TextStyle(color: AppColors.subtle, fontSize: 14),
             prefixIcon: Icon(icon, color: color, size: 20),
             suffixText: '₺',
-            suffixStyle: const TextStyle(color: AppColors.muted),
+            suffixStyle: TextStyle(color: AppColors.muted),
             filled: true,
-            fillColor: AppColors.card,
+            fillColor: AppColors.background,
             contentPadding: const EdgeInsets.symmetric(vertical: 16),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
@@ -364,7 +364,7 @@ color: AppColors.textPrimary,
                 ),
               ActionChip(
                 label: const Text('Temizle'),
-                labelStyle: const TextStyle(
+                labelStyle: TextStyle(
                   color: AppColors.muted,
                   fontSize: 12,
                 ),

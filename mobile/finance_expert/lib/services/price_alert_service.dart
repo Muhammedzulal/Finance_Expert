@@ -7,9 +7,11 @@ import 'package:flutter/widgets.dart';
 import '../config.dart';
 import '../data/finance_repository.dart';
 import '../data/local_cache.dart';
+import '../data/settings_store.dart';
 import '../models/models.dart';
 import '../models/price_alert.dart';
 import 'auth_service.dart';
+import 'local_notification_service.dart';
 
 /// Alt / üst fiyat limiti alarmları.
 ///
@@ -80,10 +82,14 @@ class PriceAlertService extends ChangeNotifier with WidgetsBindingObserver {
       ? const Duration(seconds: 10)
       : const Duration(seconds: 30);
 
+  /// Arka plandayken pil dostu kontrol aralığı (OS süreci açık tuttuğu sürece).
+  static const Duration _backgroundInterval = Duration(minutes: 2);
+
   /// Art arda hatalarda iki katına çıkan bekleme (en çok 5 dk).
   Duration get _nextDelay {
-    if (_failures == 0) return interval;
-    final int ms = interval.inMilliseconds * math.pow(2, _failures).toInt();
+    final Duration base = _foreground ? interval : _backgroundInterval;
+    if (_failures == 0) return base;
+    final int ms = base.inMilliseconds * math.pow(2, _failures).toInt();
     return Duration(milliseconds: math.min(ms, _maxBackoff.inMilliseconds));
   }
 
@@ -167,17 +173,14 @@ class PriceAlertService extends ChangeNotifier with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    // Masaüstünde pencere odağı kaybedince "inactive" olur; bu durumda
-    // kontrol sürer. Yalnızca gerçekten arka plana geçince durur.
     final bool foreground =
         state == AppLifecycleState.resumed ||
         state == AppLifecycleState.inactive;
     if (foreground == _foreground) return;
     _foreground = foreground;
     if (!foreground) {
-      // Arka planda pil ve veri harcamamak için kontrol durur.
-      _timer?.cancel();
-      _timer = null;
+      // Arka planda daha seyrek kontrolle devam et (süreç yaşadıkça bildirim gelir).
+      _scheduleNext();
     } else if (_running) {
       unawaited(check());
     }
@@ -186,7 +189,7 @@ class PriceAlertService extends ChangeNotifier with WidgetsBindingObserver {
   void _scheduleNext() {
     _timer?.cancel();
     _timer = null;
-    if (!_running || !_foreground) return;
+    if (!_running) return;
     _timer = Timer(_nextDelay, () => unawaited(check()));
   }
 
@@ -374,8 +377,29 @@ class PriceAlertService extends ChangeNotifier with WidgetsBindingObserver {
       // Birden çok alarm aynı anda çaldıysa tek bildirim gösterilir.
       lastTriggeredCount = fired.length;
       lastTriggered.value = fired.last;
+      unawaited(_deliverSystemNotification(fired.last, fired.length));
     }
     notifyListeners();
+  }
+
+  Future<void> _deliverSystemNotification(
+    PriceAlertEvent latest,
+    int count,
+  ) async {
+    try {
+      final Map<String, bool> settings = await SettingsStore.read(
+        'notifications',
+        const {'push': true, 'stock': true},
+      );
+      if (settings['push'] == false || settings['stock'] == false) return;
+      final String body = count > 1
+          ? '${latest.message}\n+${count - 1} alarm daha tetiklendi.'
+          : latest.message;
+      await LocalNotificationService.instance.show(
+        title: 'Fiyat Alarmı (${latest.symbol})',
+        body: body,
+      );
+    } catch (_) {}
   }
 
   /// Önbellekten gelen (eski) fiyatla alarm tetiklenmez.

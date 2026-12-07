@@ -148,14 +148,14 @@ class OfflineBanner extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(Icons.cloud_off_rounded, color: AppColors.warning, size: 18),
+          Icon(Icons.cloud_off_rounded, color: AppColors.warning, size: 18),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               cachedAt == null
                   ? 'Çevrimdışı: kayıtlı veriler gösteriliyor.'
                   : 'Çevrimdışı: ${formatDateTime(cachedAt)} tarihli veriler gösteriliyor.',
-              style: const TextStyle(color: AppColors.warning, fontSize: 12),
+              style: TextStyle(color: AppColors.warning, fontSize: 12),
             ),
           ),
         ],
@@ -204,7 +204,7 @@ class ErrorBox extends StatelessWidget {
           Text(
             message,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.muted, fontSize: 13),
+            style: TextStyle(color: AppColors.muted, fontSize: 13),
           ),
           if (onRetry != null) ...[
             const SizedBox(height: 10),
@@ -249,7 +249,7 @@ class EmptyBox extends StatelessWidget {
           Text(
             message,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.muted, fontSize: 13),
+            style: TextStyle(color: AppColors.muted, fontSize: 13),
           ),
         ],
       ),

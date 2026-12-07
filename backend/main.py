@@ -10,6 +10,8 @@ import secrets
 from datetime import datetime, timezone, timedelta
 from decimal import Decimal, ROUND_HALF_UP
 from urllib.parse import urlparse
+from urllib.request import Request as UrlRequest, urlopen
+from urllib.error import URLError
 from typing import Literal
 from pathlib import Path
 from uuid import UUID
@@ -1810,7 +1812,10 @@ def get_stock_history(
 password_hasher = PasswordHash.recommended()
 bearer_security = HTTPBearer(auto_error=False)
 JWT_ALGORITHM = "HS256"
-JWT_EXPIRES_MINUTES = 60
+# Varsayilan 30 gun (43200 dk) — oturumlarin kisa surede dusup bildirimleri kesmemesi icin.
+# Iptal (cikis / tum cihazlardan cikis) user_sessions ve user_token_revocations ile aninda uygulanir.
+JWT_EXPIRES_MINUTES = int(os.getenv("JWT_EXPIRES_MINUTES", str(60 * 24 * 30)))
+JWT_REFRESH_DAYS = int(os.getenv("JWT_REFRESH_DAYS", "90"))
 
 
 class UserRegister(BaseModel):
@@ -1832,6 +1837,11 @@ class UserLogin(BaseModel):
     model_config = ConfigDict(extra="forbid")
     email: EmailStr
     password: str
+
+
+class RefreshTokenRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    refresh_token: str | None = None
 
 
 def get_jwt_secret():
@@ -1858,19 +1868,32 @@ def make_access_token(user_id: int, session_id: str | None = None):
     return jwt.encode(payload, get_jwt_secret(), algorithm=JWT_ALGORITHM)
 
 
-def _decode_access_payload(
-    credentials: HTTPAuthorizationCredentials | None,
+def make_refresh_token(user_id: int, session_id: str | None = None):
+    now = datetime.now(timezone.utc)
+    payload = {
+        "sub": str(user_id),
+        "iat": now,
+        "nbf": now,
+        "exp": now + timedelta(days=JWT_REFRESH_DAYS),
+        "type": "refresh"
+    }
+    if session_id:
+        payload["sid"] = session_id
+    return jwt.encode(payload, get_jwt_secret(), algorithm=JWT_ALGORITHM)
+
+
+def _decode_token_payload(
+    raw_token: str,
+    allowed_types: tuple[str, ...] = ("access",),
 ) -> tuple[int, str | None]:
-    if credentials is None or credentials.scheme.lower() != "bearer":
-        raise HTTPException(status_code=401, detail="Giris yapmalisiniz")
     try:
         payload = jwt.decode(
-            credentials.credentials,
+            raw_token,
             get_jwt_secret(),
             algorithms=[JWT_ALGORITHM],
             options={"require": ["sub", "exp", "iat"]}
         )
-        if payload.get("type") != "access":
+        if payload.get("type") not in allowed_types:
             raise InvalidTokenError("Yanlis token turu")
         user_id_text = payload["sub"]
         if not isinstance(user_id_text, str) or not user_id_text.isdecimal():
@@ -1918,6 +1941,14 @@ def _decode_access_payload(
         return user_id, sid if isinstance(sid, str) else None
     except InvalidTokenError:
         raise HTTPException(status_code=401, detail="Gecersiz veya suresi dolmus token")
+
+
+def _decode_access_payload(
+    credentials: HTTPAuthorizationCredentials | None,
+) -> tuple[int, str | None]:
+    if credentials is None or credentials.scheme.lower() != "bearer":
+        raise HTTPException(status_code=401, detail="Giris yapmalisiniz")
+    return _decode_token_payload(credentials.credentials, allowed_types=("access",))
 
 
 def current_user_id(
@@ -2033,6 +2064,48 @@ def login_user(
 
     return {
         "access_token": make_access_token(uid, session_id=session_id),
+        "refresh_token": make_refresh_token(uid, session_id=session_id),
+        "token_type": "bearer",
+        "expires_in": JWT_EXPIRES_MINUTES * 60,
+        "session_id": session_id,
+    }
+
+
+@app.post("/api/v1/users/refresh", tags=["Users"])
+def refresh_user_token(
+    body: RefreshTokenRequest | None = None,
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_security),
+):
+    raw_token = (body.refresh_token or "").strip() if body else ""
+    if raw_token:
+        uid, session_id = _decode_token_payload(
+            raw_token,
+            allowed_types=("refresh", "access"),
+        )
+    elif credentials is not None and credentials.scheme.lower() == "bearer":
+        uid, session_id = _decode_token_payload(
+            credentials.credentials,
+            allowed_types=("access", "refresh"),
+        )
+    else:
+        raise HTTPException(status_code=401, detail="Yenileme tokeni gerekli")
+
+    try:
+        with engine.connect() as connection:
+            user = connection.execute(
+                text("SELECT id FROM users WHERE id = :uid LIMIT 1"),
+                {"uid": uid},
+            ).first()
+            if user is None:
+                raise HTTPException(status_code=401, detail="Kullanici bulunamadi")
+    except HTTPException:
+        raise
+    except SQLAlchemyError:
+        raise HTTPException(status_code=503, detail="Oturum yenileme servisi kullanilamiyor")
+
+    return {
+        "access_token": make_access_token(uid, session_id=session_id),
+        "refresh_token": make_refresh_token(uid, session_id=session_id),
         "token_type": "bearer",
         "expires_in": JWT_EXPIRES_MINUTES * 60,
         "session_id": session_id,
@@ -3301,18 +3374,105 @@ def cancel_limit_order(
 # MOBIL UYGULAMA OTOMATIK GUNCELLEME KONTROLU
 # ==================================================
 
+_APP_RELEASE_CACHE: tuple[float, dict] | None = None
+_APP_RELEASE_CACHE_TTL_SECONDS = 120
+
+
+def _parse_github_release_version(tag: str) -> tuple[str | None, int | None]:
+    clean_tag = (tag or "").strip()
+    if not clean_tag:
+        return None, None
+    version_part = re.sub(r"^[vV]", "", clean_tag)
+    version = re.split(r"[-+]", version_part, maxsplit=1)[0].strip() or None
+    build_match = re.search(r"(?:build\.|\+)(\d+)$", clean_tag, re.IGNORECASE)
+    build_number = int(build_match.group(1)) if build_match else None
+    return version, build_number
+
+
+def _fetch_latest_github_release(repo: str) -> dict | None:
+    global _APP_RELEASE_CACHE
+    now_ts = time.time()
+    if (
+        _APP_RELEASE_CACHE is not None
+        and (now_ts - _APP_RELEASE_CACHE[0]) < _APP_RELEASE_CACHE_TTL_SECONDS
+    ):
+        return _APP_RELEASE_CACHE[1]
+
+    url = f"https://api.github.com/repos/{repo}/releases/latest"
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "FinanceExpert-Backend",
+    }
+    gh_token = os.getenv("GITHUB_TOKEN", "").strip()
+    if gh_token:
+        headers["Authorization"] = f"Bearer {gh_token}"
+
+    try:
+        req = UrlRequest(url, headers=headers)
+        with urlopen(req, timeout=5) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        if not isinstance(data, dict):
+            return None
+        version, build_number = _parse_github_release_version(
+            str(data.get("tag_name") or "")
+        )
+        apk_url = None
+        for asset in data.get("assets") or []:
+            if isinstance(asset, dict):
+                name = str(asset.get("name") or "").lower()
+                dl_url = str(asset.get("browser_download_url") or "").strip()
+                if name.endswith(".apk") and dl_url:
+                    apk_url = dl_url
+                    break
+        parsed = {
+            "latest_version": version,
+            "build_number": build_number,
+            "apk_url": apk_url,
+            "release_notes": str(data.get("body") or "").strip(),
+        }
+        _APP_RELEASE_CACHE = (now_ts, parsed)
+        return parsed
+    except (URLError, TimeoutError, ValueError, OSError):
+        return None
+
+
 @app.get("/api/v1/app/version", tags=["App"])
 def get_app_version():
+    repo = os.getenv("APP_GITHUB_REPO", "Muhammedzulal/Finance_Expert").strip()
+    fallback_version = os.getenv("APP_LATEST_VERSION", "1.2.1")
+    fallback_build = int(os.getenv("APP_LATEST_BUILD", "4"))
+    fallback_apk = os.getenv(
+        "APP_APK_URL",
+        f"https://github.com/{repo}/releases/latest/download/app-release.apk",
+    )
+    fallback_notes = os.getenv(
+        "APP_RELEASE_NOTES",
+        "Otomatik güncelleme, koyu/açık tema kontrast düzeltmeleri ve kesintisiz oturum/bildirim desteği.",
+    )
+    force_update = os.getenv("APP_FORCE_UPDATE", "false").strip().lower() == "true"
+
+    gh_release = _fetch_latest_github_release(repo)
+    latest_version = fallback_version
+    build_number = fallback_build
+    apk_url = fallback_apk
+    release_notes = fallback_notes
+
+    if gh_release:
+        gh_build = gh_release.get("build_number")
+        gh_version = gh_release.get("latest_version")
+        if isinstance(gh_build, int) and gh_build >= build_number:
+            build_number = gh_build
+            if gh_version:
+                latest_version = gh_version
+            if gh_release.get("apk_url"):
+                apk_url = gh_release["apk_url"]
+            if gh_release.get("release_notes"):
+                release_notes = gh_release["release_notes"]
+
     return {
-        "latest_version": os.getenv("APP_LATEST_VERSION", "1.2.0"),
-        "build_number": int(os.getenv("APP_LATEST_BUILD", "3")),
-        "apk_url": os.getenv(
-            "APP_APK_URL",
-            "https://github.com/Muhammedzulal/Finance_Expert/releases/latest/download/app-release.apk",
-        ),
-        "release_notes": os.getenv(
-            "APP_RELEASE_NOTES",
-            "Açık tema, çoklu cihaz oturumları, TradingView mum/çizgi grafikleri ve otomatik limit/stop-loss emirler.",
-        ),
-        "force_update": os.getenv("APP_FORCE_UPDATE", "false").strip().lower() == "true",
+        "latest_version": latest_version,
+        "build_number": build_number,
+        "apk_url": apk_url,
+        "release_notes": release_notes,
+        "force_update": force_update,
     }

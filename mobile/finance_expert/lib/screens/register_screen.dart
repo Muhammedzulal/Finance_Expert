@@ -98,16 +98,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
               ),
               const SizedBox(height: 12),
-              const Text(
+              Text(
                 'Hesap oluşturun',
                 style: TextStyle(
-                  color: Colors.white,
+                  color: AppColors.textPrimary,
                   fontSize: 30,
                   fontWeight: FontWeight.bold,
                 ),
               ),
               const SizedBox(height: 10),
-              const Text(
+              Text(
                 'Yeni hesaplar 100.000 ₺ sanal bakiyeyle başlar.',
                 style: TextStyle(color: AppColors.muted, fontSize: 14),
               ),
@@ -219,7 +219,7 @@ color: AppColors.textPrimary,
   InputDecoration _decoration(String hint, IconData icon) {
     return InputDecoration(
       hintText: hint,
-      hintStyle: const TextStyle(color: AppColors.subtle, fontSize: 14),
+      hintStyle: TextStyle(color: AppColors.subtle, fontSize: 14),
       prefixIcon: Icon(icon, color: AppColors.subtle, size: 20),
       filled: true,
       fillColor: AppColors.card,

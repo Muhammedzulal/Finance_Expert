@@ -179,7 +179,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                   const SizedBox(height: 14),
-                  const Text(
+                  Text(
                     'Yapay zekâ destekli yatırım asistanınıza hoş geldiniz.',
                     style: TextStyle(color: AppColors.muted, fontSize: 14),
                   ),
@@ -230,17 +230,17 @@ class _LoginScreenState extends State<LoginScreen> {
                     Text(
                       _error!,
                       style: const TextStyle(
-                        color: Color(0xFFF87171),
+                        color: AppColors.negative,
                         fontSize: 13,
                       ),
                     ),
                   ],
                   if (AppConfig.forceDemo) ...[
                     const SizedBox(height: 16),
-                    const Text(
+                    Text(
                       'Demo modu açık: bilgi girmeden giriş yapabilirsiniz.',
                       style: TextStyle(
-                        color: Color(0xFFFBBF24),
+                        color: AppColors.warning,
                         fontSize: 12,
                       ),
                     ),
@@ -297,10 +297,14 @@ class _LoginScreenState extends State<LoginScreen> {
                       child: OutlinedButton.icon(
                         onPressed: _loading ? null : _loginDemo,
                         icon: const Icon(Icons.play_circle_outline_rounded),
-                        label: const Text('Demo hesabıyla dene'),
+                        label: const Text(
+                          'Demo hesabıyla dene',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: const Color(0xFFFBBF24),
-                          side: const BorderSide(color: Color(0xFF26334D)),
+                          backgroundColor: AppColors.card,
+                          foregroundColor: AppColors.warning,
+                          side: BorderSide(color: AppColors.border),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(14),
                           ),
@@ -319,17 +323,17 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                             ),
                       child: RichText(
-                        text: const TextSpan(
-                          style: TextStyle(fontSize: 14),
+                        text: TextSpan(
+                          style: const TextStyle(fontSize: 14),
                           children: [
                             TextSpan(
                               text: 'Hesabınız yok mu? ',
-                              style: TextStyle(color: Color(0xFF94A3B8)),
+                              style: TextStyle(color: AppColors.muted),
                             ),
-                            TextSpan(
+                            const TextSpan(
                               text: 'Kayıt olun',
                               style: TextStyle(
-                                color: Color(0xFF10B981),
+                                color: AppColors.accent,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -353,8 +357,8 @@ class _LoginScreenState extends State<LoginScreen> {
   }) {
     return InputDecoration(
       hintText: hint,
-      hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 14),
-      prefixIcon: Icon(icon, color: const Color(0xFF64748B), size: 20),
+      hintStyle: TextStyle(color: AppColors.subtle, fontSize: 14),
+      prefixIcon: Icon(icon, color: AppColors.subtle, size: 20),
       filled: true,
       fillColor: AppColors.card,
       contentPadding: const EdgeInsets.symmetric(vertical: 16),
@@ -364,7 +368,7 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: Color(0xFF10B981), width: 1.5),
+        borderSide: const BorderSide(color: AppColors.accent, width: 1.5),
       ),
     );
   }

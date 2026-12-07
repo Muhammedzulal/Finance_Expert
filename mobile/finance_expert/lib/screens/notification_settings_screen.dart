@@ -118,7 +118,7 @@ class _NotificationSettingsScreenState
                       children: [
                         SettingRow(
                           icon: Icons.show_chart_rounded,
-                          iconColor: const Color(0xFF60A5FA),
+                          iconColor: AppColors.blue,
                           title: 'Hisse Uyarıları',
                           subtitle: 'Fiyat ve piyasa hareketleri',
                           value: _values['stock']!,
@@ -137,18 +137,19 @@ class _NotificationSettingsScreenState
                                 ),
                               ),
                               style: OutlinedButton.styleFrom(
-                                backgroundColor: const Color(0xFF1E2E52),
-                                side: const BorderSide(
-                                  color: Color(0xFF2F4F8A),
+                                backgroundColor: AppColors.cardBlue,
+                                foregroundColor: AppColors.textPrimary,
+                                side: BorderSide(
+                                  color: AppColors.borderBlue,
                                 ),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                               ),
-                              child: const Text(
+                              child: Text(
                                 'Fiyat Uyarısı Yönet',
                                 style: TextStyle(
-                                  color: Colors.white,
+                                  color: AppColors.textPrimary,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),

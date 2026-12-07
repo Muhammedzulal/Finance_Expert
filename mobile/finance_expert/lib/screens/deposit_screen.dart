@@ -88,7 +88,7 @@ class _DepositScreenState extends State<DepositScreen> {
           content: Text(
             '${formatMoney(amount)} cüzdanınıza eklendi.\n'
             'Yeni nakit bakiye: ${formatMoney(newBalance)}',
-            style: const TextStyle(color: AppColors.muted, height: 1.5),
+            style: TextStyle(color: AppColors.muted, height: 1.5),
           ),
           actions: [
             TextButton(
@@ -135,7 +135,7 @@ class _DepositScreenState extends State<DepositScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Mevcut Nakit Bakiye',
                     style: TextStyle(color: AppColors.muted, fontSize: 13),
                   ),
@@ -174,7 +174,7 @@ class _DepositScreenState extends State<DepositScreen> {
               ),
               decoration: InputDecoration(
                 hintText: 'Örn: 10000',
-                hintStyle: const TextStyle(color: AppColors.subtle, fontSize: 16),
+                hintStyle: TextStyle(color: AppColors.subtle, fontSize: 16),
                 suffixText: '₺',
                 suffixStyle: const TextStyle(
                   color: AppColors.accent,

@@ -288,7 +288,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     const SizedBox(height: 4),
                     Text(
                       email,
-                      style: const TextStyle(color: AppColors.muted, fontSize: 13),
+                      style: TextStyle(color: AppColors.muted, fontSize: 13),
                     ),
                     const SizedBox(height: 20),
                     Divider(color: AppColors.border, height: 1),
@@ -299,7 +299,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
+                              Text(
                                 'Toplam Bakiye',
                                 style: TextStyle(
                                   color: AppColors.muted,
@@ -322,7 +322,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
-                              const Text(
+                              Text(
                                 'Kâr / Zarar Durumu',
                                 style: TextStyle(
                                   color: AppColors.muted,
@@ -403,7 +403,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 value: isLight,
                                 onChanged: (v) =>
                                     ThemeController.instance.setLight(v),
+                                thumbColor: const WidgetStatePropertyAll(
+                                  Colors.white,
+                                ),
                                 activeTrackColor: AppColors.accent,
+                                inactiveTrackColor:
+                                    AppColors.switchInactiveTrack,
+                                trackOutlineColor: const WidgetStatePropertyAll(
+                                  Colors.transparent,
+                                ),
                               ),
                             ],
                           ),
@@ -511,7 +519,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
             ),
-            const Icon(
+            Icon(
               Icons.chevron_right_rounded,
               color: AppColors.subtle,
               size: 20,

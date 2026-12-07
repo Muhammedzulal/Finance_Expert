@@ -98,6 +98,7 @@ class _NewsScreenState extends State<NewsScreen> {
                   children: [
                     ChoiceChip(
                       selected: !_showSavedOnly,
+                      checkmarkColor: Colors.white,
                       selectedColor: AppColors.accent,
                       backgroundColor: AppColors.card,
                       side: BorderSide(
@@ -119,6 +120,7 @@ class _NewsScreenState extends State<NewsScreen> {
                     const SizedBox(width: 8),
                     ChoiceChip(
                       selected: _showSavedOnly,
+                      checkmarkColor: Colors.white,
                       selectedColor: AppColors.accent,
                       backgroundColor: AppColors.card,
                       side: BorderSide(
@@ -206,7 +208,7 @@ class _NewsScreenState extends State<NewsScreen> {
                     ),
                   Text(
                     formatShortTime(item.publishedAt),
-                    style: const TextStyle(color: AppColors.subtle, fontSize: 11),
+                    style: TextStyle(color: AppColors.subtle, fontSize: 11),
                   ),
                 ],
               ),
@@ -227,7 +229,7 @@ class _NewsScreenState extends State<NewsScreen> {
                   analysis.summary!,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.muted,
                     fontSize: 12.5,
                     height: 1.4,

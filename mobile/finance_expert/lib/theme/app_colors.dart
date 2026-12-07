@@ -22,11 +22,18 @@ class AppColors {
       _light ? const Color(0xFFE6EEF8) : const Color(0xFF232F46);
   static Color get textPrimary =>
       _light ? const Color(0xFF0F172A) : Colors.white;
+  static Color get textBody =>
+      _light ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0);
+  static Color get muted =>
+      _light ? const Color(0xFF475569) : const Color(0xFF94A3B8);
+  static Color get subtle =>
+      _light ? const Color(0xFF64748B) : const Color(0xFF8DA2BE);
+  static Color get warning =>
+      _light ? const Color(0xFFB45309) : const Color(0xFFF59E0B);
+  static Color get switchInactiveTrack =>
+      _light ? const Color(0xFFCBD5E1) : const Color(0xFF475569);
 
   static const Color accent = Color(0xFF10B981);
   static const Color blue = Color(0xFF2563EB);
   static const Color negative = Color(0xFFEF4444);
-  static const Color warning = Color(0xFFF59E0B);
-  static const Color muted = Color(0xFF7B8FA8);
-  static const Color subtle = Color(0xFF64748B);
 }

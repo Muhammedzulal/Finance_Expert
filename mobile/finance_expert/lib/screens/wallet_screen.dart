@@ -181,7 +181,7 @@ class _WalletScreenState extends State<WalletScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Toplam Portföy Değeri',
             style: TextStyle(color: AppColors.muted, fontSize: 13),
           ),
@@ -195,8 +195,8 @@ class _WalletScreenState extends State<WalletScreen> {
             ),
           ),
           if (!v.isComplete)
-            const Padding(
-              padding: EdgeInsets.only(top: 4),
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
               child: Text(
                 'Bazı hisselerin fiyatı olmadığı için maliyet üzerinden gösteriliyor.',
                 style: TextStyle(color: AppColors.warning, fontSize: 11),
@@ -231,7 +231,7 @@ class _WalletScreenState extends State<WalletScreen> {
       children: [
         Text(
           label,
-          style: const TextStyle(color: AppColors.muted, fontSize: 13),
+          style: TextStyle(color: AppColors.muted, fontSize: 13),
         ),
         Flexible(
           child: Text(
@@ -330,7 +330,7 @@ class _WalletScreenState extends State<WalletScreen> {
       ),
       child: Text(
         warnings.join('\n'),
-        style: const TextStyle(color: AppColors.warning, fontSize: 12),
+        style: TextStyle(color: AppColors.warning, fontSize: 12),
       ),
     );
   }
@@ -379,7 +379,7 @@ class _WalletScreenState extends State<WalletScreen> {
                   const SizedBox(height: 3),
                   Text(
                     '${p.quantity} adet · ort. ${formatMoney(p.averageCost)}',
-                    style: const TextStyle(color: AppColors.muted, fontSize: 12),
+                    style: TextStyle(color: AppColors.muted, fontSize: 12),
                   ),
                 ],
               ),
@@ -449,13 +449,13 @@ class _WalletScreenState extends State<WalletScreen> {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        const Pill(text: 'Bekliyor', color: AppColors.warning),
+                        Pill(text: 'Bekliyor', color: AppColors.warning),
                       ],
                     ),
                     const SizedBox(height: 4),
                     Text(
                       '${o.typeLabel} · Hedef: ${formatMoney(o.triggerPrice)}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.muted,
                         fontSize: 12,
                       ),
@@ -511,7 +511,7 @@ class _WalletScreenState extends State<WalletScreen> {
                 ),
                 child: Icon(
                   t.isBuy ? Icons.south_west_rounded : Icons.north_east_rounded,
-                  color: t.isBuy ? const Color(0xFF60A5FA) : AppColors.negative,
+                  color: t.isBuy ? AppColors.blue : AppColors.negative,
                   size: 18,
                 ),
               ),
@@ -531,7 +531,7 @@ class _WalletScreenState extends State<WalletScreen> {
                     const SizedBox(height: 3),
                     Text(
                       '${t.quantity} adet × ${formatMoney(t.executionPrice)} · ${formatShortTime(t.executedAt)}',
-                      style: const TextStyle(color: AppColors.muted, fontSize: 12),
+                      style: TextStyle(color: AppColors.muted, fontSize: 12),
                     ),
                   ],
                 ),

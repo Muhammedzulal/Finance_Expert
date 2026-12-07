@@ -141,7 +141,7 @@ class _StockDetailScreenState extends State<StockDetailScreen> {
           ),
           child: Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.notifications_active_outlined,
                 color: AppColors.warning,
                 size: 18,
@@ -153,7 +153,7 @@ class _StockDetailScreenState extends State<StockDetailScreen> {
                   style: TextStyle(color: AppColors.textPrimary, fontSize: 13),
                 ),
               ),
-              const Icon(
+              Icon(
                 Icons.chevron_right_rounded,
                 color: AppColors.muted,
                 size: 20,
@@ -288,7 +288,7 @@ class _StockDetailScreenState extends State<StockDetailScreen> {
                   padding: const EdgeInsets.only(left: 56),
                   child: Text(
                     widget.companyName!,
-                    style: const TextStyle(color: AppColors.muted, fontSize: 13),
+                    style: TextStyle(color: AppColors.muted, fontSize: 13),
                   ),
                 ),
               ],
@@ -304,7 +304,7 @@ class _StockDetailScreenState extends State<StockDetailScreen> {
               const SizedBox(height: 28),
               const SectionTitle('Haberler ve AI Yorumları'),
               const SizedBox(height: 6),
-              const Text(
+              Text(
                 'Yorumlar yapay zekâ tarafından üretilir ve yatırım tavsiyesi değildir.',
                 style: TextStyle(color: AppColors.subtle, fontSize: 12),
               ),
@@ -345,7 +345,7 @@ class _StockDetailScreenState extends State<StockDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Güncel fiyat',
             style: TextStyle(color: AppColors.muted, fontSize: 13),
           ),
@@ -484,14 +484,14 @@ class _StockDetailScreenState extends State<StockDetailScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
+                Text(
                   'Portföyünüzde',
                   style: TextStyle(color: AppColors.muted, fontSize: 13),
                 ),
                 Text(
                   '$_ownedQuantity adet',
                   style: TextStyle(
-color: AppColors.textPrimary,
+                    color: AppColors.textPrimary,
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
                   ),
@@ -632,7 +632,7 @@ color: AppColors.textPrimary,
               item.summary,
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: AppColors.muted, fontSize: 13),
+              style: TextStyle(color: AppColors.muted, fontSize: 13),
             ),
           ],
           const SizedBox(height: 14),
@@ -658,16 +658,16 @@ color: AppColors.textPrimary,
     AnalysisImpact? impact,
   ) {
     if (!loaded) {
-      return const Text(
+      return Text(
         'AI yorumu yükleniyor...',
         style: TextStyle(color: AppColors.muted, fontSize: 13),
       );
     }
     if (analysis == null || !analysis.isCompleted) {
-      return const Row(
+      return Row(
         children: [
           Icon(Icons.hourglass_empty_rounded, color: AppColors.muted, size: 16),
-          SizedBox(width: 8),
+          const SizedBox(width: 8),
           Expanded(
             child: Text(
               'Bu haber için AI yorumu henüz hazır değil.',
@@ -694,7 +694,7 @@ color: AppColors.textPrimary,
             Text(
               analysis.isRuleBased ? 'Otomatik özet' : 'AI yorumu',
               style: TextStyle(
-color: AppColors.textPrimary,
+                color: AppColors.textPrimary,
                 fontSize: 13,
                 fontWeight: FontWeight.bold,
               ),
@@ -708,7 +708,7 @@ color: AppColors.textPrimary,
           const SizedBox(height: 10),
           Text(
             analysis.summary!,
-            style: const TextStyle(color: AppColors.muted, fontSize: 13),
+            style: TextStyle(color: AppColors.muted, fontSize: 13),
           ),
         ],
         if (impact != null && impact.reason.isNotEmpty) ...[
@@ -722,7 +722,7 @@ color: AppColors.textPrimary,
             const SizedBox(height: 6),
             Text(
               'Güven: %${(impact.confidence * 100).round()}',
-              style: const TextStyle(color: AppColors.subtle, fontSize: 12),
+              style: TextStyle(color: AppColors.subtle, fontSize: 12),
             ),
           ],
         ],
