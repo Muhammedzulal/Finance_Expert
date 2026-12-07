@@ -55,6 +55,12 @@ class PriceChart extends StatelessWidget {
         minPrice = math.min(minPrice, p.price);
         maxPrice = math.max(maxPrice, p.price);
       }
+      for (final FormationCurve c in activeFormation.curves) {
+        for (final double v in c.values) {
+          minPrice = math.min(minPrice, v);
+          maxPrice = math.max(maxPrice, v);
+        }
+      }
     }
 
     final double diff = points.last.price - points.first.price;
@@ -208,41 +214,245 @@ void _paintFormationOverlay({
           ? AppColors.negative
           : warningColor;
 
-  // 0. Bayrak, Flama, Üçgen, Takoz, Megafon ve Kanallar için şeffaf gövde dolgusu
-  FormationLine? upperLine;
-  FormationLine? lowerLine;
-  for (final FormationLine line in formation.lines) {
-    if (line.kind == FormationLineKind.resistance) upperLine = line;
-    if (line.kind == FormationLineKind.support) lowerLine = line;
+  // 0. Formasyon stiline göre arka plan dolgusu, eğriler, kanatlar veya mum vurgusu
+  switch (formation.drawStyle) {
+    case FormationDrawStyle.shadedChannel:
+      FormationLine? upperLine;
+      FormationLine? lowerLine;
+      for (final FormationLine line in formation.lines) {
+        if (line.kind == FormationLineKind.resistance) upperLine = line;
+        if (line.kind == FormationLineKind.support) lowerLine = line;
+      }
+      if (upperLine != null && lowerLine != null) {
+        final Offset u1 = toOffset(upperLine.startIndex, upperLine.startPrice);
+        final Offset u2 = toOffset(upperLine.endIndex, upperLine.endPrice);
+        final Offset l1 = toOffset(lowerLine.startIndex, lowerLine.startPrice);
+        final Offset l2 = toOffset(lowerLine.endIndex, lowerLine.endPrice);
+        final Path bodyPath = Path()
+          ..moveTo(u1.dx, u1.dy)
+          ..lineTo(u2.dx, u2.dy)
+          ..lineTo(l2.dx, l2.dy)
+          ..lineTo(l1.dx, l1.dy)
+          ..close();
+        canvas.drawPath(
+          bodyPath,
+          Paint()
+            ..color = signalColor.withValues(alpha: 0.12)
+            ..style = PaintingStyle.fill,
+        );
+      }
+    case FormationDrawStyle.diamond:
+      if (formation.pivots.length >= 4) {
+        final Offset p0 = toOffset(formation.pivots[0].index, formation.pivots[0].price);
+        final Offset p1 = toOffset(formation.pivots[1].index, formation.pivots[1].price);
+        final Offset p2 = toOffset(formation.pivots[2].index, formation.pivots[2].price);
+        final Offset p3 = toOffset(formation.pivots[3].index, formation.pivots[3].price);
+        final Path diamond = Path()
+          ..moveTo(p0.dx, p0.dy)
+          ..lineTo(p1.dx, p1.dy)
+          ..lineTo(p2.dx, p2.dy)
+          ..lineTo(p3.dx, p3.dy)
+          ..close();
+        canvas.drawPath(
+          diamond,
+          Paint()
+            ..color = signalColor.withValues(alpha: 0.15)
+            ..style = PaintingStyle.fill,
+        );
+        canvas.drawPath(
+          diamond,
+          Paint()
+            ..color = signalColor.withValues(alpha: 0.92)
+            ..strokeWidth = 2.2
+            ..style = PaintingStyle.stroke
+            ..strokeJoin = StrokeJoin.round,
+        );
+      }
+    case FormationDrawStyle.harmonic:
+      if (formation.pivots.length >= 4) {
+        final List<Offset> pts = formation.pivots
+            .map((p) => toOffset(p.index, p.price))
+            .toList();
+        final Paint wingFill = Paint()
+          ..color = signalColor.withValues(alpha: 0.16)
+          ..style = PaintingStyle.fill;
+        if (pts.length >= 5) {
+          // X-A-B ve B-C-D harmonik kanat üçgenleri
+          final Path wing1 = Path()
+            ..moveTo(pts[0].dx, pts[0].dy)
+            ..lineTo(pts[1].dx, pts[1].dy)
+            ..lineTo(pts[2].dx, pts[2].dy)
+            ..close();
+          final Path wing2 = Path()
+            ..moveTo(pts[2].dx, pts[2].dy)
+            ..lineTo(pts[3].dx, pts[3].dy)
+            ..lineTo(pts[4].dx, pts[4].dy)
+            ..close();
+          canvas.drawPath(wing1, wingFill);
+          canvas.drawPath(wing2, wingFill);
+        } else {
+          // 4 noktalı ABCD kanatları
+          final Path wing1 = Path()
+            ..moveTo(pts[0].dx, pts[0].dy)
+            ..lineTo(pts[1].dx, pts[1].dy)
+            ..lineTo(pts[2].dx, pts[2].dy)
+            ..close();
+          final Path wing2 = Path()
+            ..moveTo(pts[1].dx, pts[1].dy)
+            ..lineTo(pts[2].dx, pts[2].dy)
+            ..lineTo(pts[3].dx, pts[3].dy)
+            ..close();
+          canvas.drawPath(wing1, wingFill);
+          canvas.drawPath(wing2, wingFill);
+        }
+        final Path zigzag = Path()..moveTo(pts[0].dx, pts[0].dy);
+        for (int i = 1; i < pts.length; i++) {
+          zigzag.lineTo(pts[i].dx, pts[i].dy);
+        }
+        canvas.drawPath(
+          zigzag,
+          Paint()
+            ..color = signalColor.withValues(alpha: 0.95)
+            ..strokeWidth = 2.2
+            ..style = PaintingStyle.stroke
+            ..strokeJoin = StrokeJoin.round
+            ..strokeCap = StrokeCap.round,
+        );
+      }
+    case FormationDrawStyle.cupCurve:
+      if (formation.pivots.length >= 3) {
+        final Offset left = toOffset(
+          formation.pivots[0].index,
+          formation.pivots[0].price,
+        );
+        final Offset mid = toOffset(
+          formation.pivots[1].index,
+          formation.pivots[1].price,
+        );
+        final Offset right = toOffset(
+          formation.pivots[2].index,
+          formation.pivots[2].price,
+        );
+        // Parabolik kontrol noktası: eğri tam mid (dip/tepe) noktasından geçsin
+        final Offset ctrl = Offset(
+          2 * mid.dx - 0.5 * (left.dx + right.dx),
+          2 * mid.dy - 0.5 * (left.dy + right.dy),
+        );
+        final Path cupPath = Path()
+          ..moveTo(left.dx, left.dy)
+          ..quadraticBezierTo(ctrl.dx, ctrl.dy, right.dx, right.dy);
+        if (formation.pivots.length >= 4) {
+          final Offset handle = toOffset(
+            formation.pivots[3].index,
+            formation.pivots[3].price,
+          );
+          cupPath.lineTo(handle.dx, handle.dy);
+        }
+        canvas.drawPath(
+          cupPath,
+          Paint()
+            ..color = signalColor.withValues(alpha: 0.92)
+            ..strokeWidth = 2.4
+            ..style = PaintingStyle.stroke
+            ..strokeCap = StrokeCap.round
+            ..strokeJoin = StrokeJoin.round,
+        );
+      }
+    case FormationDrawStyle.candleHighlight:
+      final int? hs = formation.highlightStartIndex;
+      final int? he = formation.highlightEndIndex;
+      if (hs != null && he != null && size.width > 16.0) {
+        final double x1 = toOffset(hs, 0).dx;
+        final double x2 = toOffset(he, 0).dx;
+        final double maxLeft = math.max(2.0, size.width - 14.0);
+        final double left = (math.min(x1, x2) - 9.0).clamp(2.0, maxLeft);
+        final double minRight = math.min(size.width - 2.0, left + 12.0);
+        final double right = (math.max(x1, x2) + 9.0).clamp(
+          minRight,
+          size.width - 2.0,
+        );
+        final RRect band = RRect.fromRectAndRadius(
+          Rect.fromLTRB(left, 6.0, right, math.max(12.0, size.height - 6.0)),
+          const Radius.circular(6),
+        );
+        canvas.drawRRect(
+          band,
+          Paint()
+            ..color = signalColor.withValues(alpha: 0.16)
+            ..style = PaintingStyle.fill,
+        );
+        canvas.drawRRect(
+          band,
+          Paint()
+            ..color = signalColor.withValues(alpha: 0.72)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.4,
+        );
+      }
+    case FormationDrawStyle.crossCurves:
+      for (final FormationCurve curve in formation.curves) {
+        if (curve.values.length < 2) continue;
+        final Color curveColor = curve.isFast ? AppColors.blue : warningColor;
+        final Path path = Path();
+        for (int i = 0; i < curve.values.length; i++) {
+          final Offset pt = toOffset(curve.startIndex + i, curve.values[i]);
+          if (i == 0) {
+            path.moveTo(pt.dx, pt.dy);
+          } else {
+            path.lineTo(pt.dx, pt.dy);
+          }
+        }
+        canvas.drawPath(
+          path,
+          Paint()
+            ..color = curveColor.withValues(alpha: 0.92)
+            ..strokeWidth = curve.isFast ? 2.1 : 1.9
+            ..style = PaintingStyle.stroke
+            ..strokeCap = StrokeCap.round
+            ..strokeJoin = StrokeJoin.round,
+        );
+        final Offset endPt = toOffset(
+          curve.startIndex + curve.values.length - 1,
+          curve.values.last,
+        );
+        _drawPillTag(
+          canvas,
+          size,
+          Offset(endPt.dx - 18, endPt.dy),
+          curve.label,
+          borderColor: curveColor,
+          bgColor: labelBgColor,
+          textColor: curveColor,
+          above: curve.isFast,
+        );
+      }
+    case FormationDrawStyle.zigzag:
+      if (formation.pivots.length >= 2) {
+        final Path zigzag = Path();
+        for (int i = 0; i < formation.pivots.length; i++) {
+          final Offset pt = toOffset(
+            formation.pivots[i].index,
+            formation.pivots[i].price,
+          );
+          if (i == 0) {
+            zigzag.moveTo(pt.dx, pt.dy);
+          } else {
+            zigzag.lineTo(pt.dx, pt.dy);
+          }
+        }
+        canvas.drawPath(
+          zigzag,
+          Paint()
+            ..color = signalColor.withValues(alpha: 0.9)
+            ..strokeWidth = 2.2
+            ..style = PaintingStyle.stroke
+            ..strokeJoin = StrokeJoin.round
+            ..strokeCap = StrokeCap.round,
+        );
+      }
   }
-  final bool shouldShadeBody =
-      formation.id.contains('flag') ||
-      formation.id.contains('pennant') ||
-      formation.id.contains('triangle') ||
-      formation.id.contains('wedge') ||
-      formation.id.contains('channel') ||
-      formation.id == 'broadening_megaphone';
 
-  if (shouldShadeBody && upperLine != null && lowerLine != null) {
-    final Offset u1 = toOffset(upperLine.startIndex, upperLine.startPrice);
-    final Offset u2 = toOffset(upperLine.endIndex, upperLine.endPrice);
-    final Offset l1 = toOffset(lowerLine.startIndex, lowerLine.startPrice);
-    final Offset l2 = toOffset(lowerLine.endIndex, lowerLine.endPrice);
-    final Path bodyPath = Path()
-      ..moveTo(u1.dx, u1.dy)
-      ..lineTo(u2.dx, u2.dy)
-      ..lineTo(l2.dx, l2.dy)
-      ..lineTo(l1.dx, l1.dy)
-      ..close();
-    canvas.drawPath(
-      bodyPath,
-      Paint()
-        ..color = signalColor.withValues(alpha: 0.12)
-        ..style = PaintingStyle.fill,
-    );
-  }
-
-  // 1. Rehber çizgileri (Direk, Direnç, Destek, Boyun, Trend çizgileri)
+  // 1. Rehber çizgileri (Direk, Direnç, Destek, Boyun, Fibonacci oran çizgileri)
   for (final FormationLine line in formation.lines) {
     final Color c;
     switch (line.kind) {
@@ -268,11 +478,13 @@ void _paintFormationOverlay({
       canvas.drawLine(p1, p2, lp);
     }
 
-    // Çizgi etiketi sağ uçta (direk için ortada) gösterilir
-    final Offset tagAnchor = line.kind == FormationLineKind.pattern
+    final bool centerLabel =
+        line.kind == FormationLineKind.pattern ||
+        formation.drawStyle == FormationDrawStyle.harmonic;
+    final Offset tagAnchor = centerLabel
         ? Offset((p1.dx + p2.dx) / 2, (p1.dy + p2.dy) / 2)
         : Offset(math.max(p1.dx, p2.dx) - 24, p2.dy);
-    final String tag = line.kind == FormationLineKind.pattern
+    final String tag = centerLabel
         ? line.label
         : '${line.label} ${formatMoney(line.endPrice, suffix: '')}';
     _drawPillTag(
@@ -287,86 +499,7 @@ void _paintFormationOverlay({
     );
   }
 
-  // 2. Fincan Kulp / Çanak için yumuşak kavisli yay çizimi
-  final bool isCupOrBowl =
-      formation.id == 'cup_and_handle' ||
-      formation.id == 'inverse_cup_and_handle' ||
-      formation.id == 'rounding_bottom' ||
-      formation.id == 'rounding_top';
-
-  if (isCupOrBowl && formation.pivots.length >= 3) {
-    final Offset left = toOffset(
-      formation.pivots[0].index,
-      formation.pivots[0].price,
-    );
-    final Offset mid = toOffset(
-      formation.pivots[1].index,
-      formation.pivots[1].price,
-    );
-    final Offset right = toOffset(
-      formation.pivots[2].index,
-      formation.pivots[2].price,
-    );
-    // Parabolik kontrol noktası: eğri tam mid (dip/tepe) noktasından geçsin
-    final Offset ctrl = Offset(
-      2 * mid.dx - 0.5 * (left.dx + right.dx),
-      2 * mid.dy - 0.5 * (left.dy + right.dy),
-    );
-    final Path cupPath = Path()
-      ..moveTo(left.dx, left.dy)
-      ..quadraticBezierTo(ctrl.dx, ctrl.dy, right.dx, right.dy);
-    if (formation.pivots.length >= 4) {
-      final Offset handle = toOffset(
-        formation.pivots[3].index,
-        formation.pivots[3].price,
-      );
-      cupPath.lineTo(handle.dx, handle.dy);
-    }
-    canvas.drawPath(
-      cupPath,
-      Paint()
-        ..color = signalColor.withValues(alpha: 0.92)
-        ..strokeWidth = 2.4
-        ..style = PaintingStyle.stroke
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round,
-    );
-  }
-
-  // 3. Tepe/Dip ve OBO/TOBO için pivot bağlantı zigzag çizgisi
-  final bool connectSequential =
-      formation.id == 'triple_top' ||
-      formation.id == 'triple_bottom' ||
-      formation.id == 'head_and_shoulders' ||
-      formation.id == 'inverse_head_and_shoulders' ||
-      formation.id == 'double_top' ||
-      formation.id == 'double_bottom';
-
-  if (connectSequential && formation.pivots.length >= 2) {
-    final Path zigzag = Path();
-    for (int i = 0; i < formation.pivots.length; i++) {
-      final Offset pt = toOffset(
-        formation.pivots[i].index,
-        formation.pivots[i].price,
-      );
-      if (i == 0) {
-        zigzag.moveTo(pt.dx, pt.dy);
-      } else {
-        zigzag.lineTo(pt.dx, pt.dy);
-      }
-    }
-    canvas.drawPath(
-      zigzag,
-      Paint()
-        ..color = signalColor.withValues(alpha: 0.9)
-        ..strokeWidth = 2.2
-        ..style = PaintingStyle.stroke
-        ..strokeJoin = StrokeJoin.round
-        ..strokeCap = StrokeCap.round,
-    );
-  }
-
-  // 4. Pivot noktaları ve etiketleri (Tepe 1, Baş, Çukur, Fincan Dibi, Kulp, Direk...)
+  // 2. Pivot noktaları ve etiketleri (Tepe 1, Baş, Çukur, X-A-B-C-D, Kesişim, Mum...)
   for (final FormationPoint p in formation.pivots) {
     final Offset pt = toOffset(p.index, p.price);
     final Color dotColor = p.isPeak ? AppColors.negative : AppColors.accent;
