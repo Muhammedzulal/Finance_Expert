@@ -1,6 +1,8 @@
 import 'dart:convert';
+import 'dart:io' show Platform;
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 import '../config.dart';
 import '../data/demo_backend.dart';
@@ -93,7 +95,10 @@ class ApiClient {
         baseUrl: AppConfig.apiBaseUrl,
         connectTimeout: const Duration(seconds: 8),
         receiveTimeout: const Duration(seconds: 15),
-        headers: const {'Accept': 'application/json'},
+        headers: {
+          'Accept': 'application/json',
+          'X-Device-Name': _deviceLabel(),
+        },
       ),
     );
     dio.interceptors.add(
@@ -194,6 +199,30 @@ class ApiClient {
     } on DioException catch (e) {
       throw _toApiException(e);
     }
+  }
+
+  Future<dynamic> delete(String path) async {
+    if (AppConfig.demoMode) {
+      return DemoBackend.instance.handle('DELETE', path);
+    }
+    try {
+      final Response<dynamic> response = await dio.delete<dynamic>(path);
+      return _checkBody(response);
+    } on DioException catch (e) {
+      throw _toApiException(e);
+    }
+  }
+
+  static String _deviceLabel() {
+    if (kIsWeb) return 'Web Tarayıcı';
+    try {
+      if (Platform.isAndroid) return 'Android Cihaz';
+      if (Platform.isIOS) return 'iOS Cihaz';
+      if (Platform.isWindows) return 'Windows Uygulama';
+      if (Platform.isMacOS) return 'macOS Uygulama';
+      if (Platform.isLinux) return 'Linux Uygulama';
+    } catch (_) {}
+    return 'Mobil Cihaz';
   }
 
   static String _queryKey(Map<String, dynamic>? query) {

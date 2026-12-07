@@ -41,6 +41,7 @@ dependencies:
   drift: ^2.30.0
   drift_flutter: ^0.3.0
   uuid: ^4.5.1
+  image_picker: ^1.1.2
 
 dev_dependencies:
   flutter_test:

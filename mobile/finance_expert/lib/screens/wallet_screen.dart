@@ -146,7 +146,7 @@ class _WalletScreenState extends State<WalletScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           colors: [AppColors.cardBlue, AppColors.cardDark],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -280,7 +280,7 @@ class _WalletScreenState extends State<WalletScreen> {
               style: OutlinedButton.styleFrom(
                 backgroundColor: AppColors.card,
                 foregroundColor: Colors.white,
-                side: const BorderSide(color: AppColors.border),
+                side: BorderSide(color: AppColors.border),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),

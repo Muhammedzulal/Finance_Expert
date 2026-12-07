@@ -9,7 +9,7 @@ import '../theme/app_colors.dart';
 import '../utils/format.dart';
 import '../widgets/common.dart';
 
-/// Hisse İşlemleri (Al/Sat) — POST /api/v1/wallets/{id}/trades
+/// Hisse İşlemleri: Piyasa Emri + Limit Alım / Kâr Al / Zarar Durdur (Stop-Loss).
 class TradeScreen extends StatefulWidget {
   final String? initialSymbol;
   final bool initialIsBuy;
@@ -22,12 +22,16 @@ class TradeScreen extends StatefulWidget {
 
 class _TradeScreenState extends State<TradeScreen> {
   final FinanceRepository _repo = FinanceRepository.instance;
-  final TextEditingController _quantityController = TextEditingController(
-    text: '1',
-  );
+  final TextEditingController _quantityController = TextEditingController(text: '1');
+  final TextEditingController _limitPriceController = TextEditingController();
 
   late bool _isBuy = widget.initialIsBuy;
+
+  /// 'MARKET' | 'LIMIT_BUY' | 'TAKE_PROFIT_SELL' | 'STOP_LOSS_SELL'
+  String _orderType = 'MARKET';
+
   List<Stock> _stocks = const [];
+  List<LimitOrder> _limitOrders = const [];
   String? _symbol;
   Quote? _quote;
   Valuation? _valuation;
@@ -36,9 +40,6 @@ class _TradeScreenState extends State<TradeScreen> {
   bool _submitting = false;
   String? _error;
 
-  /// Gönderilen emrin anahtarı ve içeriği. Kullanıcı aynı emri tekrar
-  /// gönderirse (ör. bağlantı koptuktan sonra) aynı anahtar kullanılır;
-  /// sunucu emri ikinci kez işlemez. Emir değişirse yeni anahtar üretilir.
   String? _pendingKey;
   String? _pendingSignature;
 
@@ -47,12 +48,14 @@ class _TradeScreenState extends State<TradeScreen> {
     super.initState();
     _symbol = widget.initialSymbol;
     _quantityController.addListener(() => setState(() {}));
+    _limitPriceController.addListener(() => setState(() {}));
     _load();
   }
 
   @override
   void dispose() {
     _quantityController.dispose();
+    _limitPriceController.dispose();
     super.dispose();
   }
 
@@ -64,15 +67,18 @@ class _TradeScreenState extends State<TradeScreen> {
     try {
       final Loaded<List<Stock>> stocks = await _repo.stocks();
       Valuation? valuation;
+      List<LimitOrder> orders = const [];
       try {
         valuation = (await _repo.valuation()).data;
-      } catch (_) {
-        valuation = null;
-      }
+      } catch (_) {}
+      try {
+        orders = await _repo.limitOrders();
+      } catch (_) {}
       if (!mounted) return;
       setState(() {
         _stocks = stocks.data.where((s) => s.isActive).toList();
         _valuation = valuation;
+        _limitOrders = orders;
         if (_symbol == null && _stocks.isNotEmpty) {
           _symbol = _stocks.first.symbol;
         }
@@ -104,17 +110,44 @@ class _TradeScreenState extends State<TradeScreen> {
 
   int get _quantity => int.tryParse(_quantityController.text.trim()) ?? 0;
 
+  double? get _limitPrice {
+    final String raw = _limitPriceController.text.trim();
+    if (raw.isEmpty) return null;
+    final String norm = raw.contains(',')
+        ? raw.replaceAll('.', '').replaceAll(',', '.')
+        : raw;
+    return double.tryParse(norm);
+  }
+
+  double? get _effectivePrice =>
+      _orderType == 'MARKET' ? _quote?.price : (_limitPrice ?? _quote?.price);
+
   double? get _estimatedAmount =>
-      _quote == null ? null : _quote!.price * _quantity;
+      _effectivePrice == null ? null : _effectivePrice! * _quantity;
 
   int get _ownedQuantity =>
       _symbol == null ? 0 : (_valuation?.quantityOf(_symbol!) ?? 0);
 
-  /// Sunucuya göndermeden önceki basit kontroller (sunucu da kontrol eder).
+  void _switchSide(bool isBuy) {
+    setState(() {
+      _isBuy = isBuy;
+      _orderType = 'MARKET';
+      _error = null;
+    });
+  }
+
   String? get _localProblem {
     if (_symbol == null) return 'Bir hisse seçin.';
     if (_quantity <= 0) return 'Adet en az 1 olmalı.';
-    if (_quote == null) return 'Bu hisse için fiyat yok; işlem yapılamaz.';
+    if (_orderType == 'MARKET' && _quote == null) {
+      return 'Bu hisse için güncel fiyat yok; işlem yapılamaz.';
+    }
+    if (_orderType != 'MARKET') {
+      final double? lp = _limitPrice;
+      if (lp == null || lp <= 0) {
+        return 'Geçerli bir hedef/limit fiyatı girin.';
+      }
+    }
     final double? amount = _estimatedAmount;
     if (_isBuy &&
         _valuation != null &&
@@ -138,43 +171,68 @@ class _TradeScreenState extends State<TradeScreen> {
       _submitting = true;
       _error = null;
     });
-    final String signature = '$_symbol|$_isBuy|$_quantity';
-    if (_pendingKey == null || _pendingSignature != signature) {
-      _pendingKey = FinanceRepository.newIdempotencyKey();
-      _pendingSignature = signature;
-    }
+
     try {
-      final Trade trade = await _repo.placeTrade(
-        symbol: _symbol!,
-        isBuy: _isBuy,
-        quantity: _quantity,
-        idempotencyKey: _pendingKey!,
-      );
-      _pendingKey = null;
-      _pendingSignature = null;
-      AppEvents.portfolioChanged.value++;
-      if (!mounted) return;
-      await _showSuccess(trade);
-      if (mounted) Navigator.of(context).pop(true);
+      if (_orderType == 'MARKET') {
+        final String signature = '$_symbol|$_isBuy|$_quantity';
+        if (_pendingKey == null || _pendingSignature != signature) {
+          _pendingKey = FinanceRepository.newIdempotencyKey();
+          _pendingSignature = signature;
+        }
+        final Trade trade = await _repo.placeTrade(
+          symbol: _symbol!,
+          isBuy: _isBuy,
+          quantity: _quantity,
+          idempotencyKey: _pendingKey!,
+        );
+        _pendingKey = null;
+        _pendingSignature = null;
+        AppEvents.portfolioChanged.value++;
+        if (!mounted) return;
+        await _showMarketSuccess(trade);
+        if (mounted) Navigator.of(context).pop(true);
+      } else {
+        final LimitOrder order = await _repo.createLimitOrder(
+          symbol: _symbol!,
+          side: _isBuy ? 'BUY' : 'SELL',
+          orderType: _orderType,
+          quantity: _quantity,
+          triggerPrice: _limitPrice!,
+        );
+        AppEvents.portfolioChanged.value++;
+        if (!mounted) return;
+        showAppSnack(
+          context,
+          order.status == 'EXECUTED'
+              ? '${order.symbol} emri anında gerçekleşti!'
+              : '${order.symbol} için ${order.typeLabel} emri oluşturuldu (${formatMoney(order.triggerPrice)}).',
+        );
+        _limitPriceController.clear();
+        await _load();
+      }
     } on ApiException catch (e) {
-      // Sonucu belirsiz emirde cüzdan yenilenir; emir gerçekleşmiş olabilir.
-      if (e.outcomeUnknown) AppEvents.portfolioChanged.value++;
-      // Anahtar çakıştıysa bir sonraki denemede yeni anahtar kullanılır.
-      if (e.code == 'IDEMPOTENCY_CONFLICT') _pendingKey = null;
-      if (!mounted) return;
-      setState(() => _error = e.message);
+      if (mounted) setState(() => _error = e.message);
     } catch (_) {
-      if (!mounted) return;
-      setState(() => _error = 'İşlem gerçekleştirilemedi, tekrar deneyin.');
+      if (mounted) setState(() => _error = 'Emir gönderilemedi.');
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
   }
 
-  Future<void> _showSuccess(Trade trade) {
-    return showDialog<void>(
+  Future<void> _cancelOrder(LimitOrder order) async {
+    try {
+      await _repo.cancelLimitOrder(order.orderId);
+      if (mounted) showAppSnack(context, 'Emir iptal edildi.');
+      await _load();
+    } on ApiException catch (e) {
+      if (mounted) showAppSnack(context, e.message, error: true);
+    }
+  }
+
+  Future<void> _showMarketSuccess(Trade trade) async {
+    await showDialog<void>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         backgroundColor: AppColors.card,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         title: Row(
@@ -182,24 +240,21 @@ class _TradeScreenState extends State<TradeScreen> {
             const Icon(Icons.check_circle_rounded, color: AppColors.accent),
             const SizedBox(width: 10),
             Text(
-              trade.isBuy ? 'Alım gerçekleşti' : 'Satış gerçekleşti',
-              style: const TextStyle(color: Colors.white, fontSize: 18),
+              'İşlem gerçekleşti',
+              style: TextStyle(color: AppColors.textPrimary, fontSize: 18),
             ),
           ],
         ),
         content: Text(
-          '${trade.quantity} adet ${trade.symbol}\n'
-          'Fiyat: ${formatMoney(trade.executionPrice)}\n'
-          'Tutar: ${formatMoney(trade.grossAmount)}',
+          '${trade.symbol} · ${trade.isBuy ? 'Alım' : 'Satım'}\n'
+          '${trade.quantity} adet × ${formatMoney(trade.executionPrice)}\n'
+          'Toplam: ${formatMoney(trade.grossAmount)}',
           style: const TextStyle(color: AppColors.muted, height: 1.5),
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text(
-              'Tamam',
-              style: TextStyle(color: AppColors.accent),
-            ),
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Tamam', style: TextStyle(color: AppColors.accent)),
           ),
         ],
       ),
@@ -211,46 +266,56 @@ class _TradeScreenState extends State<TradeScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: _loading && _stocks.isEmpty
-            ? const LoadingBox(height: 400)
+        child: _loading
+            ? const Center(
+                child: CircularProgressIndicator(color: AppColors.accent),
+              )
             : ListView(
                 padding: const EdgeInsets.all(20),
                 children: [
                   const ScreenHeader(
-                    title: 'Hisse İşlemleri',
+                    title: 'Al / Sat',
                     leading: BackSquareButton(),
                     trailing: SizedBox.shrink(),
                   ),
-                  const SizedBox(height: 22),
-                  _buildActiveCard(),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 20),
                   _buildSideSwitch(),
-                  const SizedBox(height: 22),
-                  _label('Hisse Seçin'),
-                  _buildSymbolPicker(),
+                  const SizedBox(height: 16),
+                  _buildOrderTypeSelector(),
                   const SizedBox(height: 18),
-                  _label('Adet / Lot'),
+                  _label('Hisse'),
+                  _buildStockDropdown(),
+                  const SizedBox(height: 16),
+                  _label('Adet'),
                   _buildQuantityField(),
+                  if (_orderType != 'MARKET') ...[
+                    const SizedBox(height: 16),
+                    _label(
+                      _orderType == 'LIMIT_BUY'
+                          ? 'Limit Alım Fiyatı (fiyat buraya düşünce al)'
+                          : _orderType == 'TAKE_PROFIT_SELL'
+                              ? 'Kâr Al Fiyatı (fiyat buraya yükselince otomatik sat)'
+                              : 'Zarar Durdur / Stop-Loss Fiyatı (düşüşte otomatik sat)',
+                    ),
+                    _buildLimitPriceField(),
+                  ],
                   const SizedBox(height: 18),
                   _buildSummary(),
                   if (_error != null) ...[
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 12),
                     Text(
                       _error!,
-                      style: const TextStyle(
-                        color: AppColors.negative,
-                        fontSize: 13,
-                      ),
+                      style: const TextStyle(color: AppColors.negative, fontSize: 13),
                     ),
                   ],
-                  const SizedBox(height: 22),
+                  const SizedBox(height: 18),
                   _buildSubmitButton(),
-                  const SizedBox(height: 12),
-                  const Text(
-                    'Sanal işlemdir; gerçek para kullanılmaz. Yatırım tavsiyesi değildir.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: AppColors.subtle, fontSize: 12),
-                  ),
+                  if (_limitOrders.isNotEmpty) ...[
+                    const SizedBox(height: 28),
+                    const SectionTitle('Limit & Stop-Loss Emirlerim'),
+                    const SizedBox(height: 10),
+                    ..._limitOrders.map(_buildOrderCard),
+                  ],
                 ],
               ),
       ),
@@ -261,121 +326,125 @@ class _TradeScreenState extends State<TradeScreen> {
     padding: const EdgeInsets.only(bottom: 8),
     child: Text(
       text,
-      style: const TextStyle(
-        color: Colors.white,
+      style: TextStyle(
+        color: AppColors.textPrimary,
         fontSize: 13,
         fontWeight: FontWeight.w600,
       ),
     ),
   );
 
-  Widget _buildActiveCard() {
+  Widget _buildSideSwitch() {
     return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: AppColors.blue,
-        borderRadius: BorderRadius.circular(18),
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.border),
       ),
       child: Row(
         children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.16),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: const Icon(Icons.show_chart_rounded, color: Colors.white),
-          ),
-          const SizedBox(width: 14),
-          const Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Aktif İşlem',
-                style: TextStyle(color: Color(0xFFD6E4FF), fontSize: 12),
-              ),
-              SizedBox(height: 2),
-              Text(
-                'Hisse Alım & Satım',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 17,
-                  fontWeight: FontWeight.bold,
+          Expanded(
+            child: GestureDetector(
+              onTap: () => _switchSide(true),
+              child: Container(
+                height: 44,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: _isBuy ? AppColors.accent : Colors.transparent,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  'Al',
+                  style: TextStyle(
+                    color: _isBuy ? Colors.white : AppColors.muted,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                  ),
                 ),
               ),
-            ],
+            ),
+          ),
+          Expanded(
+            child: GestureDetector(
+              onTap: () => _switchSide(false),
+              child: Container(
+                height: 44,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: !_isBuy ? AppColors.negative : Colors.transparent,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  'Sat',
+                  style: TextStyle(
+                    color: !_isBuy ? Colors.white : AppColors.muted,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                  ),
+                ),
+              ),
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildSideSwitch() {
-    Widget option(String text, bool buy) {
-      final bool selected = _isBuy == buy;
-      return Expanded(
-        child: GestureDetector(
-          onTap: () => setState(() {
-            _isBuy = buy;
-            _error = null;
-          }),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            height: 44,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: selected ? AppColors.blue : Colors.transparent,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Text(
-              text,
-              style: TextStyle(
-                color: selected ? Colors.white : AppColors.muted,
-                fontWeight: FontWeight.bold,
-              ),
+  Widget _buildOrderTypeSelector() {
+    final List<(String, String)> options = _isBuy
+        ? const [('MARKET', 'Piyasa'), ('LIMIT_BUY', 'Limit Alım')]
+        : const [
+            ('MARKET', 'Piyasa'),
+            ('TAKE_PROFIT_SELL', 'Kâr Al (Limit)'),
+            ('STOP_LOSS_SELL', 'Zarar Durdur'),
+          ];
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: options.map((o) {
+        final bool selected = _orderType == o.$1;
+        return ChoiceChip(
+          selected: selected,
+          selectedColor: AppColors.blue,
+          backgroundColor: AppColors.card,
+          side: BorderSide(color: selected ? AppColors.blue : AppColors.border),
+          label: Text(
+            o.$2,
+            style: TextStyle(
+              color: selected ? Colors.white : AppColors.textPrimary,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
             ),
           ),
-        ),
-      );
-    }
-
-    return Container(
-      padding: const EdgeInsets.all(5),
-      decoration: BoxDecoration(
-        color: AppColors.card,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Row(children: [option('Al', true), option('Sat', false)]),
+          onSelected: (_) => setState(() {
+            _orderType = o.$1;
+            _error = null;
+            if (_orderType != 'MARKET' &&
+                _limitPriceController.text.isEmpty &&
+                _quote != null) {
+              _limitPriceController.text = _quote!.price.toStringAsFixed(2);
+            }
+          }),
+        );
+      }).toList(),
     );
   }
 
-  Widget _buildSymbolPicker() {
-    if (_stocks.isEmpty) {
-      return ErrorBox(
-        message: _error ?? 'Hisse listesi alınamadı.',
-        onRetry: _load,
-      );
-    }
+  Widget _buildStockDropdown() {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
-        color: const Color(0xFF13214A),
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.borderBlue),
+        border: Border.all(color: AppColors.border),
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
-          value: _stocks.any((s) => s.symbol == _symbol) ? _symbol : null,
+          value: _symbol,
           isExpanded: true,
           dropdownColor: AppColors.card,
-          iconEnabledColor: Colors.white,
-          hint: const Text(
-            'Hisse seçin',
-            style: TextStyle(color: AppColors.subtle),
-          ),
+          iconEnabledColor: AppColors.muted,
           items: _stocks
               .map(
                 (s) => DropdownMenuItem<String>(
@@ -383,7 +452,7 @@ class _TradeScreenState extends State<TradeScreen> {
                   child: Text(
                     '${s.symbol} · ${s.companyName}',
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white, fontSize: 14),
+                    style: TextStyle(color: AppColors.textPrimary, fontSize: 14),
                   ),
                 ),
               )
@@ -406,17 +475,14 @@ class _TradeScreenState extends State<TradeScreen> {
       controller: _quantityController,
       keyboardType: TextInputType.number,
       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-      style: const TextStyle(color: Colors.white, fontSize: 16),
+      style: TextStyle(color: AppColors.textPrimary, fontSize: 16),
       decoration: InputDecoration(
         filled: true,
         fillColor: AppColors.card,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 16,
-        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.border),
+          borderSide: BorderSide(color: AppColors.border),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
@@ -426,21 +492,44 @@ class _TradeScreenState extends State<TradeScreen> {
     );
   }
 
+  Widget _buildLimitPriceField() {
+    return TextField(
+      controller: _limitPriceController,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+      style: TextStyle(color: AppColors.textPrimary, fontSize: 16),
+      decoration: InputDecoration(
+        hintText: _quote == null ? 'Örn: 300.00' : _quote!.price.toStringAsFixed(2),
+        hintStyle: const TextStyle(color: AppColors.subtle),
+        suffixText: '₺',
+        suffixStyle: const TextStyle(color: AppColors.accent, fontWeight: FontWeight.bold),
+        filled: true,
+        fillColor: AppColors.card,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: AppColors.border),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: AppColors.accent, width: 1.5),
+        ),
+      ),
+    );
+  }
+
   Widget _buildSummary() {
-    Widget row(String label, String value, {Color color = Colors.white}) {
+    Widget row(String label, String value, {Color? color}) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 6),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              label,
-              style: const TextStyle(color: AppColors.muted, fontSize: 13),
-            ),
+            Text(label, style: const TextStyle(color: AppColors.muted, fontSize: 13)),
             Text(
               value,
               style: TextStyle(
-                color: color,
+                color: color ?? AppColors.textPrimary,
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
               ),
@@ -460,17 +549,20 @@ class _TradeScreenState extends State<TradeScreen> {
         children: [
           row('Güncel fiyat', priceText),
           row(
-            'İşlem türü',
-            _isBuy ? 'Al' : 'Sat',
-            color: _isBuy ? const Color(0xFF60A5FA) : AppColors.negative,
+            'Emir türü',
+            _orderType == 'MARKET'
+                ? (_isBuy ? 'Piyasa Alım' : 'Piyasa Satım')
+                : (_orderType == 'LIMIT_BUY'
+                    ? 'Limit Alım'
+                    : _orderType == 'TAKE_PROFIT_SELL'
+                        ? 'Kâr Al (Otomatik Sat)'
+                        : 'Zarar Durdur (Otomatik Sat)'),
+            color: _isBuy ? AppColors.accent : AppColors.negative,
           ),
           row('Tahmini tutar', formatMoney(_estimatedAmount)),
           if (_valuation != null)
             _isBuy
-                ? row(
-                    'Kullanılabilir nakit',
-                    formatMoney(_valuation!.cashBalance),
-                  )
+                ? row('Kullanılabilir nakit', formatMoney(_valuation!.cashBalance))
                 : row('Portföydeki adet', '$_ownedQuantity adet'),
         ],
       ),
@@ -478,6 +570,9 @@ class _TradeScreenState extends State<TradeScreen> {
   }
 
   Widget _buildSubmitButton() {
+    final String label = _orderType == 'MARKET'
+        ? (_isBuy ? 'Al Emrini Onayla' : 'Sat Emrini Onayla')
+        : 'Otomatik Emri Kaydet';
     return SizedBox(
       width: double.infinity,
       height: 54,
@@ -487,26 +582,84 @@ class _TradeScreenState extends State<TradeScreen> {
             ? const SizedBox(
                 width: 20,
                 height: 20,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2.2,
-                  color: Colors.white,
-                ),
+                child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white),
               )
             : const Icon(Icons.show_chart_rounded, size: 20),
         label: Text(
-          _isBuy ? 'Al Emrini Onayla' : 'Sat Emrini Onayla',
+          label,
           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
         ),
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.blue,
-          disabledBackgroundColor: const Color(0xFF1E40AF),
           foregroundColor: Colors.white,
-          disabledForegroundColor: Colors.white70,
-          elevation: 8,
-          shadowColor: AppColors.blue.withValues(alpha: 0.5),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildOrderCard(LimitOrder order) {
+    final Color statusColor = order.status == 'EXECUTED'
+        ? AppColors.accent
+        : order.status == 'PENDING'
+            ? AppColors.warning
+            : AppColors.muted;
+    final String statusText = order.status == 'EXECUTED'
+        ? 'Gerçekleşti'
+        : order.status == 'PENDING'
+            ? 'Bekliyor'
+            : order.status == 'CANCELLED'
+                ? 'İptal'
+                : 'Başarısız';
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppColors.card,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Text(
+                        '${order.symbol} · ${order.quantity} adet',
+                        style: TextStyle(
+                          color: AppColors.textPrimary,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Pill(text: statusText, color: statusColor),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${order.typeLabel} · Hedef: ${formatMoney(order.triggerPrice)}',
+                    style: const TextStyle(color: AppColors.muted, fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+            if (order.isPending)
+              TextButton(
+                onPressed: () => _cancelOrder(order),
+                child: const Text(
+                  'İptal',
+                  style: TextStyle(
+                    color: AppColors.negative,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );

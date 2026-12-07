@@ -307,7 +307,7 @@ class CardBox extends StatelessWidget {
   }
 }
 
-const Widget listDivider = Divider(color: AppColors.border, height: 1);
+Widget get listDivider => Divider(color: AppColors.border, height: 1);
 
 class SectionTitle extends StatelessWidget {
   final String text;

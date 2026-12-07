@@ -1616,6 +1616,10 @@ def create_quote(
                     "is_delayed": quote.is_delayed
                 }
             )
+            try:
+                _process_limit_orders_for_symbol(connection, quote.symbol, quote.price, quote_time)
+            except Exception:
+                logger.warning("Limit emir kontrolu atlandi (%s)", quote.symbol)
 
         return {
             "symbol": quote.symbol,
@@ -1674,11 +1678,74 @@ def get_latest_quote(symbol: str):
 # HISSE FIYAT GECMISI API'SI
 # ==================================================
 
+_CANDLE_CACHE: dict[tuple[str, str], tuple[float, list[dict]]] = {}
+_CANDLE_CACHE_TTL_SECONDS = 120
+
+_RANGE_TO_YF = {
+    "1d": ("1d", "15m"),
+    "5d": ("5d", "1h"),
+    "1mo": ("1mo", "1d"),
+    "1y": ("1y", "1wk"),
+}
+
+
+def _fetch_yf_candles(symbol: str, range_key: str) -> list[dict]:
+    now_ts = time.time()
+    cache_key = (symbol, range_key)
+    cached = _CANDLE_CACHE.get(cache_key)
+    if cached and (now_ts - cached[0]) < _CANDLE_CACHE_TTL_SECONDS:
+        return cached[1]
+    try:
+        import yfinance as yf  # type: ignore
+    except ImportError:
+        return []
+    period, interval = _RANGE_TO_YF[range_key]
+    try:
+        df = yf.Ticker(f"{symbol}.IS").history(period=period, interval=interval)
+    except Exception:
+        return []
+    if df is None or df.empty:
+        return []
+    candles = []
+    for ts, row in df.iterrows():
+        try:
+            o = float(row["Open"])
+            h = float(row["High"])
+            l_val = float(row["Low"])
+            c = float(row["Close"])
+            if c <= 0:
+                continue
+            dt = ts.to_pydatetime()
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            else:
+                dt = dt.astimezone(timezone.utc)
+            candles.append({
+                "schema_version": "1.0",
+                "symbol": symbol,
+                "price": f"{c:.2f}",
+                "open": f"{o:.2f}",
+                "high": f"{h:.2f}",
+                "low": f"{l_val:.2f}",
+                "close": f"{c:.2f}",
+                "currency": "TRY",
+                "as_of": format_datetime(dt),
+                "provider": "YFINANCE",
+                "is_delayed": True,
+            })
+        except Exception:
+            continue
+    if candles:
+        _CANDLE_CACHE[cache_key] = (now_ts, candles)
+    return candles
+
+
 # Mobil uygulamanin fiyat grafigi icin eski fiyatlari listeler.
 @app.get("/api/v1/stocks/{symbol}/history", tags=["Stocks"])
 def get_stock_history(
     symbol: str,
-    limit: int = Query(default=100, ge=1, le=500)
+    limit: int = Query(default=100, ge=1, le=500),
+    range_key: Literal["1d", "5d", "1mo", "1y"] | None = Query(default=None, alias="range"),
 ):
     # Hisse kodu uygun formatta mi?
     if not re.fullmatch(r"[A-Z0-9]{1,15}", symbol):
@@ -1694,6 +1761,16 @@ def get_stock_history(
 
             if stock is None:
                 raise ApiError(404, "STOCK_NOT_FOUND", "Hisse bulunamadi")
+
+            if range_key is not None:
+                candles = _fetch_yf_candles(symbol, range_key)
+                if candles:
+                    return {
+                        "symbol": symbol,
+                        "range": range_key,
+                        "count": len(candles),
+                        "history": candles,
+                    }
 
             # En yeni 'limit' kaydi aliyoruz.
             prices = connection.execute(
@@ -1767,7 +1844,7 @@ def get_jwt_secret():
     return secret
 
 
-def make_access_token(user_id: int):
+def make_access_token(user_id: int, session_id: str | None = None):
     now = datetime.now(timezone.utc)
     payload = {
         "sub": str(user_id),
@@ -1776,12 +1853,14 @@ def make_access_token(user_id: int):
         "exp": now + timedelta(minutes=JWT_EXPIRES_MINUTES),
         "type": "access"
     }
+    if session_id:
+        payload["sid"] = session_id
     return jwt.encode(payload, get_jwt_secret(), algorithm=JWT_ALGORITHM)
 
 
-def current_user_id(
-    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_security)
-) -> int:
+def _decode_access_payload(
+    credentials: HTTPAuthorizationCredentials | None,
+) -> tuple[int, str | None]:
     if credentials is None or credentials.scheme.lower() != "bearer":
         raise HTTPException(status_code=401, detail="Giris yapmalisiniz")
     try:
@@ -1799,9 +1878,45 @@ def current_user_id(
         user_id = int(user_id_text)
         if user_id <= 0:
             raise InvalidTokenError("Gecersiz kullanici")
-        return user_id
+        sid = payload.get("sid")
+        if sid and isinstance(sid, str):
+            try:
+                with engine.begin() as conn:
+                    row = conn.execute(
+                        text("""
+                            SELECT revoked_at FROM user_sessions
+                            WHERE session_id = :sid AND user_id = :uid
+                            LIMIT 1
+                        """),
+                        {"sid": sid, "uid": user_id},
+                    ).mappings().first()
+                    if row is not None and row["revoked_at"] is not None:
+                        raise InvalidTokenError("Oturum sonlandirildi")
+                    if row is not None:
+                        conn.execute(
+                            text("UPDATE user_sessions SET last_seen_at = :now WHERE session_id = :sid"),
+                            {"now": datetime.now(timezone.utc).replace(tzinfo=None), "sid": sid},
+                        )
+            except InvalidTokenError:
+                raise
+            except SQLAlchemyError:
+                pass
+        return user_id, sid if isinstance(sid, str) else None
     except InvalidTokenError:
         raise HTTPException(status_code=401, detail="Gecersiz veya suresi dolmus token")
+
+
+def current_user_id(
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_security)
+) -> int:
+    user_id, _ = _decode_access_payload(credentials)
+    return user_id
+
+
+def current_session_info(
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_security)
+) -> tuple[int, str | None]:
+    return _decode_access_payload(credentials)
 
 
 @app.post("/api/v1/users/register", status_code=201, tags=["Users"])
@@ -1846,7 +1961,11 @@ def register_user(body: UserRegister):
 
 
 @app.post("/api/v1/users/login", tags=["Users"])
-def login_user(body: UserLogin):
+def login_user(
+    body: UserLogin,
+    request: Request,
+    x_device_name: str | None = Header(default=None, alias="X-Device-Name"),
+):
     email = str(body.email).strip().lower()
     try:
         with engine.connect() as connection:
@@ -1860,10 +1979,49 @@ def login_user(body: UserLogin):
     # Kullanici yoksa da ayrintili hata bilgisi vermiyoruz.
     if user is None or not password_hasher.verify(body.password, user["password_hash"]):
         raise HTTPException(status_code=401, detail="E-posta veya sifre hatali")
+
+    uid = int(user["id"])
+    session_id = secrets.token_hex(16)
+    device_name = (x_device_name or "").strip()[:120]
+    if not device_name:
+        ua = (request.headers.get("user-agent") or "").strip()
+        if "Android" in ua:
+            device_name = "Android Cihaz"
+        elif "iPhone" in ua or "iOS" in ua:
+            device_name = "iOS Cihaz"
+        elif "Dart" in ua:
+            device_name = "Mobil Uygulama"
+        else:
+            device_name = ua[:80] if ua else "Bilinmeyen Cihaz"
+    ip_addr = (request.headers.get("x-forwarded-for") or "").split(",")[0].strip()
+    if not ip_addr and request.client:
+        ip_addr = request.client.host or ""
+
+    try:
+        with engine.begin() as connection:
+            _ensure_extra_tables(connection)
+            now_dt = datetime.now(timezone.utc).replace(tzinfo=None)
+            connection.execute(
+                text("""
+                    INSERT INTO user_sessions (session_id, user_id, device_name, ip_address, created_at, last_seen_at)
+                    VALUES (:sid, :uid, :device, :ip, :now, :now)
+                """),
+                {
+                    "sid": session_id,
+                    "uid": uid,
+                    "device": device_name,
+                    "ip": ip_addr[:64],
+                    "now": now_dt,
+                },
+            )
+    except SQLAlchemyError:
+        session_id = None
+
     return {
-        "access_token": make_access_token(int(user["id"])),
+        "access_token": make_access_token(uid, session_id=session_id),
         "token_type": "bearer",
-        "expires_in": JWT_EXPIRES_MINUTES * 60
+        "expires_in": JWT_EXPIRES_MINUTES * 60,
+        "session_id": session_id,
     }
 
 
@@ -2513,3 +2671,524 @@ def get_wallet_valuation(
             code="DATABASE_UNAVAILABLE",
             detail="Portfoy degeri su anda hesaplanamiyor"
         )
+
+
+# ==================================================
+# EK TABLOLAR: OTURUMLAR (COKLU CIHAZ) VE LIMIT EMIRLER
+# ==================================================
+
+_EXTRA_TABLES_READY = False
+
+
+def _ensure_extra_tables(connection):
+    global _EXTRA_TABLES_READY
+    if _EXTRA_TABLES_READY:
+        return
+    connection.execute(text("""
+        CREATE TABLE IF NOT EXISTS user_sessions (
+            session_id VARCHAR(64) PRIMARY KEY,
+            user_id BIGINT NOT NULL,
+            device_name VARCHAR(120) NOT NULL,
+            ip_address VARCHAR(64) DEFAULT '',
+            created_at DATETIME NOT NULL,
+            last_seen_at DATETIME NOT NULL,
+            revoked_at DATETIME NULL,
+            INDEX idx_user_sessions_user (user_id, revoked_at)
+        )
+    """))
+    connection.execute(text("""
+        CREATE TABLE IF NOT EXISTS limit_orders (
+            order_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+            wallet_id BIGINT NOT NULL,
+            user_id BIGINT NOT NULL,
+            symbol VARCHAR(15) NOT NULL,
+            side VARCHAR(10) NOT NULL,
+            order_type VARCHAR(24) NOT NULL,
+            quantity INT NOT NULL,
+            trigger_price DECIMAL(18, 6) NOT NULL,
+            status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+            executed_price DECIMAL(18, 6) NULL,
+            error_message VARCHAR(255) NULL,
+            created_at DATETIME NOT NULL,
+            executed_at DATETIME NULL,
+            INDEX idx_limit_orders_symbol_status (symbol, status),
+            INDEX idx_limit_orders_wallet (wallet_id, status)
+        )
+    """))
+    _EXTRA_TABLES_READY = True
+
+
+# ==================================================
+# SIFRE DEGISTIRME VE COKLU CIHAZ OTURUM YONETIMI
+# ==================================================
+
+class ChangePasswordRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(min_length=8, max_length=128)
+
+
+@app.post("/api/v1/users/change-password", tags=["Users"])
+def change_password(
+    body: ChangePasswordRequest,
+    user_id: int = Depends(current_user_id),
+):
+    if body.current_password == body.new_password:
+        raise ApiError(422, "SAME_PASSWORD", "Yeni sifre mevcut sifre ile ayni olamaz")
+    try:
+        with engine.begin() as connection:
+            user = connection.execute(
+                text("SELECT id, password_hash FROM users WHERE id = :uid"),
+                {"uid": user_id},
+            ).mappings().first()
+            if user is None:
+                raise ApiError(401, "UNAUTHORIZED", "Kullanici bulunamadi")
+            if not password_hasher.verify(body.current_password, user["password_hash"]):
+                raise ApiError(400, "INVALID_PASSWORD", "Mevcut sifre hatali")
+            new_hash = password_hasher.hash(body.new_password)
+            connection.execute(
+                text("UPDATE users SET password_hash = :h WHERE id = :uid"),
+                {"h": new_hash, "uid": user_id},
+            )
+        return {"status": "ok", "message": "Sifre basariyla guncellendi"}
+    except HTTPException:
+        raise
+    except SQLAlchemyError:
+        raise ApiError(503, "DATABASE_UNAVAILABLE", "Sifre su anda degistirilemiyor")
+
+
+@app.get("/api/v1/users/sessions", tags=["Users"])
+def list_user_sessions(session_info: tuple[int, str | None] = Depends(current_session_info)):
+    user_id, current_sid = session_info
+    try:
+        with engine.begin() as connection:
+            _ensure_extra_tables(connection)
+            rows = connection.execute(
+                text("""
+                    SELECT session_id, device_name, ip_address, created_at, last_seen_at
+                    FROM user_sessions
+                    WHERE user_id = :uid AND revoked_at IS NULL
+                    ORDER BY last_seen_at DESC
+                """),
+                {"uid": user_id},
+            ).mappings().all()
+        items = [
+            {
+                "session_id": r["session_id"],
+                "device_name": r["device_name"],
+                "ip_address": r["ip_address"] or "",
+                "created_at": format_datetime(r["created_at"]),
+                "last_seen_at": format_datetime(r["last_seen_at"]),
+                "is_current": r["session_id"] == current_sid,
+            }
+            for r in rows
+        ]
+        return {"sessions": items, "count": len(items)}
+    except SQLAlchemyError:
+        raise ApiError(503, "DATABASE_UNAVAILABLE", "Aktif cihazlar alinamadi")
+
+
+@app.post("/api/v1/users/sessions/logout-all", tags=["Users"])
+def logout_all_sessions(user_id: int = Depends(current_user_id)):
+    now_dt = datetime.now(timezone.utc).replace(tzinfo=None)
+    try:
+        with engine.begin() as connection:
+            _ensure_extra_tables(connection)
+            res = connection.execute(
+                text("""
+                    UPDATE user_sessions
+                    SET revoked_at = :now
+                    WHERE user_id = :uid AND revoked_at IS NULL
+                """),
+                {"now": now_dt, "uid": user_id},
+            )
+        return {"status": "ok", "revoked_count": int(res.rowcount or 0)}
+    except SQLAlchemyError:
+        raise ApiError(503, "DATABASE_UNAVAILABLE", "Oturumlar kapatilamadi")
+
+
+@app.delete("/api/v1/users/sessions/{session_id}", tags=["Users"])
+def revoke_single_session(
+    session_id: str,
+    user_id: int = Depends(current_user_id),
+):
+    now_dt = datetime.now(timezone.utc).replace(tzinfo=None)
+    try:
+        with engine.begin() as connection:
+            _ensure_extra_tables(connection)
+            res = connection.execute(
+                text("""
+                    UPDATE user_sessions
+                    SET revoked_at = :now
+                    WHERE session_id = :sid AND user_id = :uid AND revoked_at IS NULL
+                """),
+                {"now": now_dt, "sid": session_id, "uid": user_id},
+            )
+            if not res.rowcount:
+                raise ApiError(404, "SESSION_NOT_FOUND", "Oturum bulunamadi")
+        return {"status": "ok", "session_id": session_id}
+    except HTTPException:
+        raise
+    except SQLAlchemyError:
+        raise ApiError(503, "DATABASE_UNAVAILABLE", "Oturum kapatilamadi")
+
+
+# ==================================================
+# PARA YATIRMA (SANAL BAKIYE EKLEME)
+# ==================================================
+
+class DepositRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    amount: Decimal = Field(gt=Decimal("0"), le=Decimal("10000000"))
+
+
+@app.post("/api/v1/wallets/{wallet_id}/deposit", tags=["Wallets"])
+def deposit_to_wallet(
+    wallet_id: str,
+    body: DepositRequest,
+    user_id: int = Depends(current_user_id),
+):
+    numeric_wallet_id = parse_wallet_id(wallet_id)
+    amount = money_round(body.amount)
+    if amount <= Decimal("0"):
+        raise ApiError(422, "INVALID_AMOUNT", "Tutar sifirdan buyuk olmali")
+    try:
+        with engine.begin() as connection:
+            wallet = connection.execute(
+                text("""
+                    SELECT wallet_id, currency, cash_balance
+                    FROM wallets
+                    WHERE wallet_id = :wid AND user_id = :uid
+                    FOR UPDATE
+                """),
+                {"wid": numeric_wallet_id, "uid": user_id},
+            ).mappings().first()
+            if wallet is None:
+                raise ApiError(404, "WALLET_NOT_FOUND", "Cuzdan bulunamadi")
+            new_balance = money_round(Decimal(str(wallet["cash_balance"])) + amount)
+            connection.execute(
+                text("UPDATE wallets SET cash_balance = :bal WHERE wallet_id = :wid"),
+                {"bal": new_balance, "wid": numeric_wallet_id},
+            )
+        return {
+            "wallet_id": f"wallet:{numeric_wallet_id}",
+            "deposited_amount": format(amount, ".2f"),
+            "cash_balance": format(new_balance, ".2f"),
+            "currency": wallet["currency"],
+        }
+    except HTTPException:
+        raise
+    except SQLAlchemyError:
+        raise ApiError(503, "DATABASE_UNAVAILABLE", "Para ekleme islemi tamamlanamadi")
+
+
+# ==================================================
+# LIMIT EMIRLER (LIMIT ALIM / KAR AL / ZARAR DURDUR)
+# ==================================================
+
+class LimitOrderCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    symbol: str = Field(min_length=1, max_length=15)
+    side: Literal["BUY", "SELL"]
+    order_type: Literal["LIMIT_BUY", "TAKE_PROFIT_SELL", "STOP_LOSS_SELL"]
+    quantity: int = Field(gt=0, le=1000000)
+    trigger_price: Decimal = Field(gt=Decimal("0"), le=Decimal("10000000"))
+
+    @field_validator("symbol")
+    @classmethod
+    def norm_symbol(cls, v: str) -> str:
+        s = v.strip().upper()
+        if not re.fullmatch(r"[A-Z0-9]{1,15}", s):
+            raise ValueError("Gecersiz hisse kodu")
+        return s
+
+    @model_validator(mode="after")
+    def check_consistency(self):
+        if self.order_type == "LIMIT_BUY" and self.side != "BUY":
+            raise ValueError("LIMIT_BUY icin side BUY olmali")
+        if self.order_type in ("TAKE_PROFIT_SELL", "STOP_LOSS_SELL") and self.side != "SELL":
+            raise ValueError("Satis emri icin side SELL olmali")
+        return self
+
+
+def _serialize_limit_order(row) -> dict:
+    return {
+        "order_id": int(row["order_id"]),
+        "wallet_id": f"wallet:{row['wallet_id']}",
+        "symbol": row["symbol"],
+        "side": row["side"],
+        "order_type": row["order_type"],
+        "quantity": int(row["quantity"]),
+        "trigger_price": format(Decimal(str(row["trigger_price"])), ".2f"),
+        "status": row["status"],
+        "executed_price": (
+            format(Decimal(str(row["executed_price"])), ".2f")
+            if row["executed_price"] is not None else None
+        ),
+        "error_message": row["error_message"],
+        "created_at": format_datetime(row["created_at"]),
+        "executed_at": format_datetime(row["executed_at"]),
+    }
+
+
+def _execute_single_limit_order(connection, order_row, price: Decimal, quote_time: datetime):
+    wid = int(order_row["wallet_id"])
+    uid = int(order_row["user_id"])
+    symbol = order_row["symbol"]
+    side = order_row["side"]
+    qty = int(order_row["quantity"])
+    now_dt = datetime.now(timezone.utc).replace(tzinfo=None)
+    total = money_round(price * Decimal(qty))
+
+    wallet = connection.execute(
+        text("""
+            SELECT wallet_id, currency, cash_balance, realized_pnl
+            FROM wallets WHERE wallet_id = :wid AND user_id = :uid FOR UPDATE
+        """),
+        {"wid": wid, "uid": uid},
+    ).mappings().first()
+    if wallet is None:
+        connection.execute(
+            text("UPDATE limit_orders SET status='FAILED', error_message='Cuzdan bulunamadi', executed_at=:now WHERE order_id=:oid"),
+            {"now": now_dt, "oid": order_row["order_id"]},
+        )
+        return
+
+    cash = Decimal(str(wallet["cash_balance"]))
+    realized = Decimal(str(wallet["realized_pnl"]))
+
+    pos = connection.execute(
+        text("SELECT quantity, average_cost FROM positions WHERE wallet_id=:wid AND symbol=:sym FOR UPDATE"),
+        {"wid": wid, "sym": symbol},
+    ).mappings().first()
+    cur_qty = int(pos["quantity"]) if pos else 0
+    cur_avg = Decimal(str(pos["average_cost"])) if pos else Decimal("0")
+
+    if side == "BUY":
+        if cash < total:
+            connection.execute(
+                text("UPDATE limit_orders SET status='FAILED', error_message='Yetersiz bakiye', executed_at=:now WHERE order_id=:oid"),
+                {"now": now_dt, "oid": order_row["order_id"]},
+            )
+            return
+        new_cash = money_round(cash - total)
+        new_qty = cur_qty + qty
+        new_avg = ((Decimal(cur_qty) * cur_avg + total) / Decimal(new_qty)).quantize(Decimal("0.000001"), rounding=ROUND_HALF_UP)
+        connection.execute(
+            text("UPDATE wallets SET cash_balance=:bal WHERE wallet_id=:wid"),
+            {"bal": new_cash, "wid": wid},
+        )
+        if pos is None:
+            connection.execute(
+                text("INSERT INTO positions (wallet_id, symbol, quantity, average_cost) VALUES (:wid, :sym, :qty, :avg)"),
+                {"wid": wid, "sym": symbol, "qty": new_qty, "avg": new_avg},
+            )
+        else:
+            connection.execute(
+                text("UPDATE positions SET quantity=:qty, average_cost=:avg WHERE wallet_id=:wid AND symbol=:sym"),
+                {"qty": new_qty, "avg": new_avg, "wid": wid, "sym": symbol},
+            )
+    else:
+        if cur_qty < qty:
+            connection.execute(
+                text("UPDATE limit_orders SET status='FAILED', error_message='Yetersiz hisse adedi', executed_at=:now WHERE order_id=:oid"),
+                {"now": now_dt, "oid": order_row["order_id"]},
+            )
+            return
+        new_cash = money_round(cash + total)
+        trade_pnl = money_round((price - cur_avg) * Decimal(qty))
+        new_realized = money_round(realized + trade_pnl)
+        new_qty = cur_qty - qty
+        connection.execute(
+            text("UPDATE wallets SET cash_balance=:bal, realized_pnl=:rpnl WHERE wallet_id=:wid"),
+            {"bal": new_cash, "rpnl": new_realized, "wid": wid},
+        )
+        if new_qty == 0:
+            connection.execute(
+                text("DELETE FROM positions WHERE wallet_id=:wid AND symbol=:sym"),
+                {"wid": wid, "sym": symbol},
+            )
+        else:
+            connection.execute(
+                text("UPDATE positions SET quantity=:qty WHERE wallet_id=:wid AND symbol=:sym"),
+                {"qty": new_qty, "wid": wid, "sym": symbol},
+            )
+
+    connection.execute(
+        text("""
+            INSERT INTO trades (
+                wallet_id, symbol, side, quantity, price, total_amount,
+                currency, quote_as_of, executed_at, idempotency_key
+            ) VALUES (
+                :wid, :sym, :side, :qty, :price, :total,
+                'TRY', :qasof, :now, :ikey
+            )
+        """),
+        {
+            "wid": wid,
+            "sym": symbol,
+            "side": side,
+            "qty": qty,
+            "price": price,
+            "total": total,
+            "qasof": quote_time,
+            "now": now_dt,
+            "ikey": f"limit-order-{order_row['order_id']}",
+        },
+    )
+    connection.execute(
+        text("""
+            UPDATE limit_orders
+            SET status='EXECUTED', executed_price=:price, executed_at=:now
+            WHERE order_id=:oid
+        """),
+        {"price": price, "now": now_dt, "oid": order_row["order_id"]},
+    )
+
+
+def _process_limit_orders_for_symbol(connection, symbol: str, latest_price: Decimal, quote_time: datetime):
+    _ensure_extra_tables(connection)
+    pending = connection.execute(
+        text("""
+            SELECT order_id, wallet_id, user_id, symbol, side, order_type, quantity, trigger_price
+            FROM limit_orders
+            WHERE symbol = :sym AND status = 'PENDING'
+            ORDER BY order_id ASC
+        """),
+        {"sym": symbol},
+    ).mappings().all()
+    for order in pending:
+        trig = Decimal(str(order["trigger_price"]))
+        otype = order["order_type"]
+        triggered = (
+            (otype == "LIMIT_BUY" and latest_price <= trig)
+            or (otype == "TAKE_PROFIT_SELL" and latest_price >= trig)
+            or (otype == "STOP_LOSS_SELL" and latest_price <= trig)
+        )
+        if triggered:
+            _execute_single_limit_order(connection, order, latest_price, quote_time)
+
+
+@app.post("/api/v1/wallets/{wallet_id}/limit-orders", tags=["Wallets"], status_code=201)
+def create_limit_order(
+    wallet_id: str,
+    body: LimitOrderCreate,
+    user_id: int = Depends(current_user_id),
+):
+    numeric_wallet_id = parse_wallet_id(wallet_id)
+    now_dt = datetime.now(timezone.utc).replace(tzinfo=None)
+    try:
+        with engine.begin() as connection:
+            _ensure_extra_tables(connection)
+            get_owned_wallet(connection, numeric_wallet_id, user_id)
+            stock = connection.execute(
+                text("SELECT symbol FROM stocks WHERE symbol=:sym AND is_active=TRUE"),
+                {"sym": body.symbol},
+            ).first()
+            if stock is None:
+                raise ApiError(404, "STOCK_NOT_FOUND", "Hisse bulunamadi")
+
+            if body.side == "SELL":
+                pos = connection.execute(
+                    text("SELECT quantity FROM positions WHERE wallet_id=:wid AND symbol=:sym"),
+                    {"wid": numeric_wallet_id, "sym": body.symbol},
+                ).mappings().first()
+                if pos is None or int(pos["quantity"]) < body.quantity:
+                    raise ApiError(409, "INSUFFICIENT_POSITION", "Yetersiz hisse adedi")
+
+            res = connection.execute(
+                text("""
+                    INSERT INTO limit_orders (
+                        wallet_id, user_id, symbol, side, order_type, quantity,
+                        trigger_price, status, created_at
+                    ) VALUES (
+                        :wid, :uid, :sym, :side, :otype, :qty,
+                        :trig, 'PENDING', :now
+                    )
+                """),
+                {
+                    "wid": numeric_wallet_id,
+                    "uid": user_id,
+                    "sym": body.symbol,
+                    "side": body.side,
+                    "otype": body.order_type,
+                    "qty": body.quantity,
+                    "trig": body.trigger_price,
+                    "now": now_dt,
+                },
+            )
+            oid = int(res.lastrowid)
+
+            # Guncel fiyat zaten tetikliyorsa hemen uygula.
+            q = connection.execute(
+                text("SELECT price, as_of FROM quotes WHERE symbol=:sym ORDER BY as_of DESC, id DESC LIMIT 1"),
+                {"sym": body.symbol},
+            ).mappings().first()
+            if q is not None:
+                _process_limit_orders_for_symbol(
+                    connection, body.symbol, Decimal(str(q["price"])), q["as_of"]
+                )
+
+            row = connection.execute(
+                text("SELECT * FROM limit_orders WHERE order_id=:oid"),
+                {"oid": oid},
+            ).mappings().first()
+        return _serialize_limit_order(row)
+    except HTTPException:
+        raise
+    except SQLAlchemyError:
+        raise ApiError(503, "DATABASE_UNAVAILABLE", "Limit emir olusturulamadi")
+
+
+@app.get("/api/v1/wallets/{wallet_id}/limit-orders", tags=["Wallets"])
+def list_limit_orders(
+    wallet_id: str,
+    user_id: int = Depends(current_user_id),
+):
+    numeric_wallet_id = parse_wallet_id(wallet_id)
+    try:
+        with engine.begin() as connection:
+            _ensure_extra_tables(connection)
+            get_owned_wallet(connection, numeric_wallet_id, user_id)
+            rows = connection.execute(
+                text("""
+                    SELECT * FROM limit_orders
+                    WHERE wallet_id = :wid AND user_id = :uid
+                    ORDER BY created_at DESC, order_id DESC
+                    LIMIT 100
+                """),
+                {"wid": numeric_wallet_id, "uid": user_id},
+            ).mappings().all()
+        return {"orders": [_serialize_limit_order(r) for r in rows]}
+    except HTTPException:
+        raise
+    except SQLAlchemyError:
+        raise ApiError(503, "DATABASE_UNAVAILABLE", "Limit emirler alinamadi")
+
+
+@app.delete("/api/v1/wallets/{wallet_id}/limit-orders/{order_id}", tags=["Wallets"])
+def cancel_limit_order(
+    wallet_id: str,
+    order_id: int,
+    user_id: int = Depends(current_user_id),
+):
+    numeric_wallet_id = parse_wallet_id(wallet_id)
+    try:
+        with engine.begin() as connection:
+            _ensure_extra_tables(connection)
+            get_owned_wallet(connection, numeric_wallet_id, user_id)
+            res = connection.execute(
+                text("""
+                    UPDATE limit_orders
+                    SET status = 'CANCELLED'
+                    WHERE order_id = :oid AND wallet_id = :wid AND user_id = :uid AND status = 'PENDING'
+                """),
+                {"oid": order_id, "wid": numeric_wallet_id, "uid": user_id},
+            )
+            if not res.rowcount:
+                raise ApiError(404, "ORDER_NOT_FOUND", "Bekleyen limit emir bulunamadi")
+        return {"status": "ok", "order_id": order_id}
+    except HTTPException:
+        raise
+    except SQLAlchemyError:
+        raise ApiError(503, "DATABASE_UNAVAILABLE", "Limit emir iptal edilemedi")

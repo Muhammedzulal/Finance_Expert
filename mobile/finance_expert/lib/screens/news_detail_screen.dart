@@ -193,7 +193,7 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
                     .map(
                       (s) => ActionChip(
                         backgroundColor: AppColors.card,
-                        side: const BorderSide(color: AppColors.border),
+                        side: BorderSide(color: AppColors.border),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),

@@ -7,13 +7,13 @@ import '../data/finance_repository.dart';
 import '../data/settings_store.dart';
 import '../models/models.dart';
 import '../models/price_alert.dart';
-import '../services/price_alert_service.dart';
 import '../services/auth_service.dart';
+import '../services/price_alert_service.dart';
 import '../theme/app_colors.dart';
 import '../utils/format.dart';
 import '../widgets/common.dart';
 import 'market_screen.dart';
-import 'news_detail_screen.dart';
+import 'news_screen.dart';
 import 'price_alerts_screen.dart';
 import 'profile_screen.dart';
 import 'stock_detail_screen.dart';
@@ -31,6 +31,7 @@ class _MainScreenState extends State<MainScreen> {
 
   final List<Widget> _pages = const [
     HomeTab(),
+    NewsScreen(),
     MarketScreen(),
     WalletScreen(),
     ProfileScreen(),
@@ -52,7 +53,6 @@ class _MainScreenState extends State<MainScreen> {
     super.dispose();
   }
 
-  /// Fiyat alarmı tetiklenince hangi ekranda olunursa olsun bildirim gösterir.
   Future<void> _onAlert() async {
     final PriceAlertEvent? e = _alerts.lastTriggered.value;
     final int count = _alerts.lastTriggeredCount;
@@ -63,7 +63,6 @@ class _MainScreenState extends State<MainScreen> {
     );
     if (settings['stock'] == false || !mounted) return;
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
-    // Önceki alarm bildirimi hâlâ ekrandaysa yenisi üst üste binmez.
     messenger.hideCurrentSnackBar();
     final String text = count > 1
         ? '${e.message}\n+${count - 1} alarm daha tetiklendi.'
@@ -73,7 +72,7 @@ class _MainScreenState extends State<MainScreen> {
       SnackBar(
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 6),
-        backgroundColor: const Color(0xFF1E293B),
+        backgroundColor: AppColors.card,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
           side: BorderSide(color: color.withValues(alpha: 0.6)),
@@ -90,7 +89,7 @@ class _MainScreenState extends State<MainScreen> {
             Expanded(
               child: Text(
                 text,
-                style: const TextStyle(color: Colors.white),
+                style: TextStyle(color: AppColors.textPrimary),
               ),
             ),
           ],
@@ -114,21 +113,22 @@ class _MainScreenState extends State<MainScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0B1221),
+      backgroundColor: AppColors.background,
       body: IndexedStack(index: _selectedIndex, children: _pages),
       bottomNavigationBar: Container(
-        height: 80,
-        decoration: const BoxDecoration(
-          color: Color(0xFF0B1221),
-          border: Border(top: BorderSide(color: Color(0xFF1E293B), width: 1)),
+        height: 78,
+        decoration: BoxDecoration(
+          color: AppColors.card,
+          border: Border(top: BorderSide(color: AppColors.border, width: 1)),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
             _buildNavItem(0, Icons.home_outlined, 'Ana Sayfa'),
-            _buildNavItem(1, Icons.show_chart_rounded, 'Piyasa'),
-            _buildNavItem(2, Icons.account_balance_wallet_outlined, 'Cüzdan'),
-            _buildNavItem(3, Icons.person_outline_rounded, 'Profil'),
+            _buildNavItem(1, Icons.newspaper_rounded, 'Haberler'),
+            _buildNavItem(2, Icons.show_chart_rounded, 'Piyasa'),
+            _buildNavItem(3, Icons.account_balance_wallet_outlined, 'Cüzdan'),
+            _buildNavItem(4, Icons.person_outline_rounded, 'Profil'),
           ],
         ),
       ),
@@ -137,52 +137,46 @@ class _MainScreenState extends State<MainScreen> {
 
   Widget _buildNavItem(int index, IconData icon, String label) {
     final bool isSelected = _selectedIndex == index;
-    return GestureDetector(
-      onTap: () => setState(() => _selectedIndex = index),
-      behavior: HitTestBehavior.opaque,
-      child: SizedBox(
-        width: 76,
+    return Expanded(
+      child: GestureDetector(
+        onTap: () => setState(() => _selectedIndex = index),
+        behavior: HitTestBehavior.opaque,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            // Üstteki yeşil aktif sekme çizgisi
             AnimatedContainer(
               duration: const Duration(milliseconds: 200),
               height: 3,
-              width: isSelected ? 28 : 0,
+              width: isSelected ? 26 : 0,
               decoration: BoxDecoration(
-                color: const Color(0xFF10B981),
+                color: AppColors.accent,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
-            // İkon Kutusu
             Container(
-              padding: const EdgeInsets.all(7),
+              padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
                 color: isSelected
-                    ? const Color(0xFF10B981).withValues(alpha: 0.15)
+                    ? AppColors.accent.withValues(alpha: 0.15)
                     : Colors.transparent,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Icon(
                 icon,
-                size: 22,
-                color: isSelected
-                    ? const Color(0xFF10B981)
-                    : const Color(0xFF94A3B8),
+                size: 21,
+                color: isSelected ? AppColors.accent : AppColors.muted,
               ),
             ),
-            // Sekme Başlığı
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: Text(
                 label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: 10.5,
                   fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-                  color: isSelected
-                      ? const Color(0xFF10B981)
-                      : const Color(0xFF94A3B8),
+                  color: isSelected ? AppColors.accent : AppColors.muted,
                 ),
               ),
             ),
@@ -193,8 +187,7 @@ class _MainScreenState extends State<MainScreen> {
   }
 }
 
-
-/// Ana Sayfa: portföy özeti ve AI yorumlu piyasa gündemi.
+/// Ana Sayfa: Portföy özeti ve Hisseler listesi (haberler ayrı sekmede).
 class HomeTab extends StatefulWidget {
   const HomeTab({super.key});
 
@@ -207,9 +200,9 @@ class _HomeTabState extends State<HomeTab> {
 
   Loaded<Valuation>? _valuation;
   String? _valuationError;
-  Loaded<List<NewsItem>>? _news;
-  String? _newsError;
-  final Map<String, NewsAnalysis?> _analyses = {};
+  Loaded<List<Stock>>? _stocks;
+  Map<String, Quote?> _quotes = const {};
+  String? _stocksError;
   bool _loading = true;
   Timer? _autoRefreshTimer;
 
@@ -218,7 +211,6 @@ class _HomeTabState extends State<HomeTab> {
     super.initState();
     AppEvents.portfolioChanged.addListener(_loadValuation);
     _loadAll();
-    // Her 1 dakikada bir Piyasa Gündemi, AI analizleri ve portföyü sessizce yenile.
     _autoRefreshTimer = Timer.periodic(
       const Duration(seconds: 60),
       (_) => _refreshSilently(),
@@ -238,7 +230,7 @@ class _HomeTabState extends State<HomeTab> {
     if (!mounted || _refreshing) return;
     _refreshing = true;
     try {
-      await Future.wait([_loadValuation(), _loadNews()]);
+      await Future.wait([_loadValuation(), _loadStocks()]);
     } finally {
       _refreshing = false;
     }
@@ -246,7 +238,7 @@ class _HomeTabState extends State<HomeTab> {
 
   Future<void> _loadAll() async {
     setState(() => _loading = true);
-    await Future.wait([_loadValuation(), _loadNews()]);
+    await Future.wait([_loadValuation(), _loadStocks()]);
     if (mounted) setState(() => _loading = false);
   }
 
@@ -260,39 +252,38 @@ class _HomeTabState extends State<HomeTab> {
       });
     } catch (e) {
       if (!mounted) return;
-      // Eldeki portföy verisi hata yüzünden silinmez.
       if (_valuation != null) return;
       setState(() => _valuationError = e.toString());
     }
   }
 
-  Future<void> _loadNews() async {
+  Future<void> _loadStocks() async {
     try {
-      final Loaded<List<NewsItem>> n = await _repo.news(limit: 5);
+      final Loaded<List<Stock>> s = await _repo.stocks();
       if (!mounted) return;
+      final List<Stock> active = s.data.where((x) => x.isActive).toList();
       setState(() {
-        _news = n;
-        _newsError = null;
+        _stocks = Loaded<List<Stock>>(
+          active,
+          fromCache: s.fromCache,
+          cachedAt: s.cachedAt,
+        );
+        _stocksError = null;
       });
-      // Her haberin AI analizini arka planda getir.
-      final List<NewsAnalysis?> results = await Future.wait(
-        n.data.map((item) => _repo.analysis(item.newsId)),
+      final Map<String, Quote?> quotes = await _repo.quotes(
+        active.take(25).map((e) => e.symbol),
       );
       if (!mounted) return;
-      setState(() {
-        for (int i = 0; i < n.data.length; i++) {
-          _analyses[n.data[i].newsId] = results[i];
-        }
-      });
+      setState(() => _quotes = quotes);
     } catch (e) {
       if (!mounted) return;
-      if (_news != null) return;
-      setState(() => _newsError = e.toString());
+      if (_stocks != null) return;
+      setState(() => _stocksError = e.toString());
     }
   }
 
   bool get _offline =>
-      (_valuation?.fromCache ?? false) || (_news?.fromCache ?? false);
+      (_valuation?.fromCache ?? false) || (_stocks?.fromCache ?? false);
 
   @override
   Widget build(BuildContext context) {
@@ -308,13 +299,13 @@ class _HomeTabState extends State<HomeTab> {
             const SizedBox(height: 24),
             if (_offline)
               OfflineBanner(
-                cachedAt: _valuation?.cachedAt ?? _news?.cachedAt,
+                cachedAt: _valuation?.cachedAt ?? _stocks?.cachedAt,
               ),
             _buildBalanceCard(),
             const SizedBox(height: 28),
-            const SectionTitle('Piyasa Gündemi'),
+            SectionTitle('Hisseler (${_stocks?.data.length ?? 0})'),
             const SizedBox(height: 14),
-            ..._buildNews(),
+            ..._buildStocks(),
           ],
         ),
       ),
@@ -329,7 +320,7 @@ class _HomeTabState extends State<HomeTab> {
       width: double.infinity,
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           colors: [AppColors.cardBlue, AppColors.cardDark],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -365,163 +356,148 @@ class _HomeTabState extends State<HomeTab> {
               _valuationError ?? 'Portföy bilgisi alınamadı.',
               style: const TextStyle(color: AppColors.negative, fontSize: 13),
             )
-          else
+          else ...[
             Text(
               formatMoney(v.displayTotal),
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: AppColors.textPrimary,
                 fontSize: 30,
                 fontWeight: FontWeight.bold,
               ),
             ),
-          const SizedBox(height: 16),
-          Divider(color: Colors.white.withValues(alpha: 0.08), height: 1),
-          const SizedBox(height: 14),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Nakit: ${formatMoney(v?.cashBalance)}',
-                style: const TextStyle(color: AppColors.muted, fontSize: 13),
-              ),
-              Text(
-                pnlPercent == null ? 'K/Z —' : formatPercent(pnlPercent),
-                style: TextStyle(
-                  color: pnlPercent == null
-                      ? AppColors.muted
-                      : (positive ? AppColors.accent : AppColors.negative),
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Text(
+                  'Nakit: ${formatMoney(v.cashBalance)}',
+                  style: const TextStyle(color: AppColors.muted, fontSize: 13),
                 ),
-              ),
-            ],
-          ),
+                const Spacer(),
+                if (pnlPercent != null)
+                  Pill(
+                    text: formatPercent(pnlPercent),
+                    color: positive ? AppColors.accent : AppColors.negative,
+                  ),
+              ],
+            ),
+          ],
         ],
       ),
     );
   }
 
-  List<Widget> _buildNews() {
-    if (_news == null && _loading) return const [LoadingBox()];
-    if (_news == null) {
-      return [
-        ErrorBox(
-          message: _newsError ?? 'Haberler alınamadı.',
-          onRetry: _loadNews,
-        ),
-      ];
+  List<Widget> _buildStocks() {
+    if (_loading && _stocks == null) {
+      return const [LoadingBox(height: 140)];
     }
-    if (_news!.data.isEmpty) {
+    if (_stocksError != null && _stocks == null) {
+      return [ErrorBox(message: _stocksError!, onRetry: _loadAll)];
+    }
+    final List<Stock> list = _stocks?.data ?? const [];
+    if (list.isEmpty) {
       return const [
         EmptyBox(
-          message: 'Henüz haber yok. Veri toplama servisi çalıştığında burada görünecek.',
-          icon: Icons.newspaper_rounded,
+          message: 'Gösterilecek hisse bulunamadı.',
+          icon: Icons.show_chart_rounded,
         ),
       ];
     }
-    final List<Widget> cards = [];
-    for (final NewsItem item in _news!.data) {
-      cards.add(_buildNewsCard(item));
-      cards.add(const SizedBox(height: 12));
-    }
-    return cards;
-  }
-
-  Widget _buildNewsCard(NewsItem item) {
-    final bool analysisLoaded = _analyses.containsKey(item.newsId);
-    final NewsAnalysis? analysis = _analyses[item.newsId];
-    final String? symbol = item.symbols.isEmpty ? null : item.symbols.first;
-    final AnalysisImpact? impact =
-        (analysis != null && symbol != null) ? analysis.impactFor(symbol) : null;
-
-    Widget badge;
-    if (!analysisLoaded) {
-      badge = const Pill(
-        text: 'AI analizi yükleniyor',
-        color: AppColors.muted,
-        icon: Icons.auto_awesome_rounded,
-      );
-    } else if (analysis == null || !analysis.isCompleted) {
-      badge = const Pill(
-        text: 'AI analizi bekleniyor',
-        color: AppColors.muted,
-        icon: Icons.hourglass_empty_rounded,
-      );
-    } else if (analysis.isRuleBased) {
-      badge = const Pill(
-        text: 'Otomatik özet',
-        color: AppColors.muted,
-        icon: Icons.notes_rounded,
-      );
-    } else if (impact == null) {
-      badge = const Pill(
-        text: 'AI özeti hazır',
-        color: AppColors.accent,
-        icon: Icons.auto_awesome_rounded,
-      );
-    } else {
-      final style = impactStyle(impact.direction);
-      badge = Pill(text: style.label, color: style.color, icon: style.icon);
-    }
-
-    return InkWell(
-      borderRadius: BorderRadius.circular(16),
-      onTap: () => Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => NewsDetailScreen(
-            item: item,
-            analysis: analysisLoaded ? analysis : null,
+    return list.map((stock) {
+      final Quote? quote = _quotes[stock.symbol];
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: InkWell(
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => StockDetailScreen(
+                symbol: stock.symbol,
+                companyName: stock.companyName,
+              ),
+            ),
+          ),
+          borderRadius: BorderRadius.circular(16),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            decoration: BoxDecoration(
+              color: AppColors.card,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: AppColors.chip,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    stock.symbol.length > 4
+                        ? stock.symbol.substring(0, 4)
+                        : stock.symbol,
+                    style: const TextStyle(
+                      color: AppColors.accent,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 11.5,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        stock.symbol,
+                        style: TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        stock.companyName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: AppColors.muted,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      quote == null ? '—' : formatMoney(quote.price),
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      quote == null ? stock.market : quote.provider,
+                      style: const TextStyle(
+                        color: AppColors.subtle,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
-      ),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
-          color: AppColors.card,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              [
-                item.source.toUpperCase(),
-                if (item.symbols.isNotEmpty) item.symbols.join(', '),
-                formatShortTime(item.publishedAt),
-              ].join(' · '),
-              style: const TextStyle(
-                color: AppColors.accent,
-                fontSize: 11,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 0.6,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              item.title,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 15,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            if (analysis?.summary != null) ...[
-              const SizedBox(height: 8),
-              Text(
-                analysis!.summary!,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: AppColors.muted, fontSize: 13),
-              ),
-            ],
-            const SizedBox(height: 14),
-            badge,
-          ],
-        ),
-      ),
-    );
+      );
+    }).toList();
   }
 }

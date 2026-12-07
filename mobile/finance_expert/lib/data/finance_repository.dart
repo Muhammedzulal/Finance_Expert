@@ -124,12 +124,16 @@ class FinanceRepository {
   }
 
   /// GET /api/v1/stocks/{symbol}/history
-  Future<Loaded<PriceHistory>> history(String symbol, {int limit = 100}) =>
+  Future<Loaded<PriceHistory>> history(
+    String symbol, {
+    int limit = 100,
+    String? range,
+  }) =>
       _load(
-        'history:$symbol:$limit',
+        'history:$symbol:${range ?? limit}',
         () => _api.get(
           '/api/v1/stocks/$symbol/history',
-          query: {'limit': limit},
+          query: {'limit': limit, 'range': ?range},
         ),
         PriceHistory.fromJson,
       );
@@ -190,20 +194,75 @@ class FinanceRepository {
   }
 
   /// Sanal cüzdana bakiye ekler ve yeni nakit bakiyesini döndürür.
-  /// Şimdilik yalnızca demo modunda çalışır; backend'de bu uç nokta yok.
   Future<double> deposit(double amount) async {
-    try {
-      final dynamic json = await _api.post(
-        '/api/v1/wallets/$_walletId/deposits',
-        {'amount': amount.toStringAsFixed(2)},
-      );
-      return double.tryParse('${(json as Map)['cash_balance']}') ?? 0;
-    } on ApiException catch (e) {
-      if (e.statusCode == 404 || e.statusCode == 405) {
-        throw ApiException('Para yatırma özelliği henüz backend’de yok.');
-      }
-      rethrow;
-    }
+    final dynamic json = await _api.post(
+      '/api/v1/wallets/$_walletId/deposit',
+      {'amount': amount.toStringAsFixed(2)},
+    );
+    return double.tryParse('${(json as Map)['cash_balance']}') ?? 0;
+  }
+
+  /// POST /api/v1/users/change-password
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    await _api.post('/api/v1/users/change-password', {
+      'current_password': currentPassword,
+      'new_password': newPassword,
+    });
+  }
+
+  /// GET /api/v1/users/sessions
+  Future<List<ActiveSession>> sessions() async {
+    final dynamic json = await _api.get('/api/v1/users/sessions');
+    final List<dynamic> items =
+        (json is Map && json['sessions'] is List) ? json['sessions'] as List : const [];
+    return items.map(ActiveSession.fromJson).toList();
+  }
+
+  /// POST /api/v1/users/sessions/logout-all
+  Future<void> logoutAllSessions() async {
+    await _api.post('/api/v1/users/sessions/logout-all', {});
+  }
+
+  /// DELETE /api/v1/users/sessions/{session_id}
+  Future<void> revokeSession(String sessionId) async {
+    await _api.delete('/api/v1/users/sessions/$sessionId');
+  }
+
+  /// GET /api/v1/wallets/{id}/limit-orders
+  Future<List<LimitOrder>> limitOrders() async {
+    final dynamic json = await _api.get('/api/v1/wallets/$_walletId/limit-orders');
+    final List<dynamic> items =
+        (json is Map && json['orders'] is List) ? json['orders'] as List : const [];
+    return items.map(LimitOrder.fromJson).toList();
+  }
+
+  /// POST /api/v1/wallets/{id}/limit-orders
+  Future<LimitOrder> createLimitOrder({
+    required String symbol,
+    required String side,
+    required String orderType,
+    required int quantity,
+    required double triggerPrice,
+  }) async {
+    final dynamic json = await _api.post(
+      '/api/v1/wallets/$_walletId/limit-orders',
+      {
+        'symbol': symbol,
+        'side': side,
+        'order_type': orderType,
+        'quantity': quantity,
+        'trigger_price': triggerPrice.toStringAsFixed(2),
+      },
+    );
+    return _parseOrThrow(json, LimitOrder.fromJson);
+  }
+
+  /// DELETE /api/v1/wallets/{id}/limit-orders/{order_id}
+  Future<void> cancelLimitOrder(int orderId) async {
+    await _api.delete('/api/v1/wallets/$_walletId/limit-orders/$orderId');
   }
 
   /// Yeni bir al/sat emri için tekrar gönderimde de aynı kalacak anahtar.

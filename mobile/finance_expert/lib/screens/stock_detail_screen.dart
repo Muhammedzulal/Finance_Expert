@@ -37,6 +37,9 @@ class _StockDetailScreenState extends State<StockDetailScreen> {
   int? _ownedQuantity;
   String? _error;
   bool _loading = true;
+  bool _loadingChart = false;
+  String _selectedRange = '1mo';
+  bool _candlestick = false;
   Timer? _autoRefreshTimer;
 
   @override
@@ -179,7 +182,7 @@ class _StockDetailScreenState extends State<StockDetailScreen> {
     try {
       final results = await Future.wait([
         _repo.quote(widget.symbol),
-        _repo.history(widget.symbol),
+        _repo.history(widget.symbol, range: _selectedRange),
       ]);
       if (!mounted) return;
       setState(() {
@@ -189,6 +192,26 @@ class _StockDetailScreenState extends State<StockDetailScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _error = e.toString());
+    }
+  }
+
+  Future<void> _changeRange(String range) async {
+    if (_selectedRange == range) return;
+    setState(() {
+      _selectedRange = range;
+      _loadingChart = true;
+    });
+    try {
+      final Loaded<PriceHistory> h = await _repo.history(
+        widget.symbol,
+        range: range,
+      );
+      if (mounted && _selectedRange == range) {
+        setState(() => _history = h);
+      }
+    } catch (_) {
+    } finally {
+      if (mounted) setState(() => _loadingChart = false);
     }
   }
 
@@ -311,7 +334,7 @@ class _StockDetailScreenState extends State<StockDetailScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           colors: [AppColors.cardBlue, AppColors.cardDark],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -332,8 +355,8 @@ class _StockDetailScreenState extends State<StockDetailScreen> {
             children: [
               Text(
                 quote == null ? 'Fiyat yok' : formatMoney(quote.price),
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: AppColors.textPrimary,
                   fontSize: 30,
                   fontWeight: FontWeight.bold,
                 ),
@@ -365,11 +388,95 @@ class _StockDetailScreenState extends State<StockDetailScreen> {
               fontSize: 12,
             ),
           ),
-          const SizedBox(height: 20),
-          if (history != null)
-            PriceChart(points: history.points)
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              ...[
+                ('1d', '1G'),
+                ('5d', '5G'),
+                ('1mo', '1A'),
+                ('1y', '1Y'),
+              ].map((entry) {
+                final bool active = _selectedRange == entry.$1;
+                return Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: InkWell(
+                    onTap: () => _changeRange(entry.$1),
+                    borderRadius: BorderRadius.circular(10),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 11,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: active ? AppColors.accent : AppColors.chip,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        entry.$2,
+                        style: TextStyle(
+                          color: active ? Colors.white : AppColors.textPrimary,
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }),
+              const Spacer(),
+              Container(
+                decoration: BoxDecoration(
+                  color: AppColors.chip,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      tooltip: 'Çizgi Grafik',
+                      constraints: const BoxConstraints(
+                        minWidth: 34,
+                        minHeight: 32,
+                      ),
+                      padding: EdgeInsets.zero,
+                      icon: Icon(
+                        Icons.show_chart_rounded,
+                        size: 18,
+                        color: !_candlestick
+                            ? AppColors.accent
+                            : AppColors.muted,
+                      ),
+                      onPressed: () => setState(() => _candlestick = false),
+                    ),
+                    IconButton(
+                      tooltip: 'Mum Grafik',
+                      constraints: const BoxConstraints(
+                        minWidth: 34,
+                        minHeight: 32,
+                      ),
+                      padding: EdgeInsets.zero,
+                      icon: Icon(
+                        Icons.candlestick_chart_rounded,
+                        size: 18,
+                        color: _candlestick
+                            ? AppColors.accent
+                            : AppColors.muted,
+                      ),
+                      onPressed: () => setState(() => _candlestick = true),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          if (_loadingChart)
+            const LoadingBox(height: 190)
+          else if (history != null)
+            PriceChart(points: history.points, candlestick: _candlestick)
           else
-            const LoadingBox(height: 180),
+            const LoadingBox(height: 190),
           if (_ownedQuantity != null) ...[
             const SizedBox(height: 16),
             Divider(color: Colors.white.withValues(alpha: 0.08), height: 1),
@@ -438,7 +545,7 @@ class _StockDetailScreenState extends State<StockDetailScreen> {
                 backgroundColor: AppColors.card,
                 foregroundColor: Colors.white,
                 disabledForegroundColor: AppColors.subtle,
-                side: const BorderSide(color: AppColors.border),
+                side: BorderSide(color: AppColors.border),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),

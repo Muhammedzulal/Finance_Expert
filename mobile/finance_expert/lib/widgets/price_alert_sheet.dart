@@ -138,9 +138,9 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: Container(
-        decoration: const BoxDecoration(
-          color: Color(0xFF111A2E),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        decoration: BoxDecoration(
+          color: AppColors.card,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
           border: Border(top: BorderSide(color: AppColors.border)),
         ),
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
@@ -337,7 +337,7 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
             contentPadding: const EdgeInsets.symmetric(vertical: 16),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: AppColors.border),
+              borderSide: BorderSide(color: AppColors.border),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
@@ -369,7 +369,7 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
                   fontSize: 12,
                 ),
                 backgroundColor: AppColors.chip,
-                side: const BorderSide(color: AppColors.border),
+                side: BorderSide(color: AppColors.border),
                 onPressed: () => setState(() => controller.clear()),
               ),
             ],
