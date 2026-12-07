@@ -131,6 +131,22 @@ class AuthService {
     return login(email, password);
   }
 
+  /// E-posta değiştiğinde yerel oturum profilini günceller.
+  Future<void> updateEmail(String newEmail) async {
+    final UserProfile? u = currentUser;
+    if (u == null) return;
+    final UserProfile updated = UserProfile(
+      id: u.id,
+      fullName: u.fullName,
+      email: newEmail,
+      walletNumber: u.walletNumber,
+    );
+    currentUser = updated;
+    try {
+      await _storage.write(key: _profileKey, value: jsonEncode(updated.toJson()));
+    } catch (_) {}
+  }
+
   /// Token, kullanıcı bilgisi ve önbellek silinir.
   Future<void> logout() async {
     ApiClient.instance.token = null;

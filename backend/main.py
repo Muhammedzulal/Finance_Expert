@@ -2757,8 +2757,55 @@ def change_password(
         raise ApiError(503, "DATABASE_UNAVAILABLE", "Sifre su anda degistirilemiyor")
 
 
+class ChangeEmailRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    current_password: str = Field(min_length=1, max_length=128)
+    new_email: EmailStr
+
+
+@app.post("/api/v1/users/change-email", tags=["Users"])
+def change_email(
+    body: ChangeEmailRequest,
+    user_id: int = Depends(current_user_id),
+):
+    new_email = str(body.new_email).strip().lower()
+    try:
+        with engine.begin() as connection:
+            user = connection.execute(
+                text("SELECT id, email, password_hash FROM users WHERE id = :uid"),
+                {"uid": user_id},
+            ).mappings().first()
+            if user is None:
+                raise ApiError(401, "UNAUTHORIZED", "Kullanici bulunamadi")
+            if not password_hasher.verify(body.current_password, user["password_hash"]):
+                raise ApiError(400, "INVALID_PASSWORD", "Mevcut sifre hatali")
+            if str(user["email"]).strip().lower() == new_email:
+                raise ApiError(422, "SAME_EMAIL", "Yeni e-posta mevcut e-posta ile ayni")
+            exists = connection.execute(
+                text("SELECT id FROM users WHERE email = :email AND id <> :uid LIMIT 1"),
+                {"email": new_email, "uid": user_id},
+            ).first()
+            if exists is not None:
+                raise ApiError(409, "EMAIL_EXISTS", "Bu e-posta adresi zaten kullaniliyor")
+            connection.execute(
+                text("UPDATE users SET email = :email WHERE id = :uid"),
+                {"email": new_email, "uid": user_id},
+            )
+        return {"status": "ok", "email": new_email, "message": "E-posta basariyla guncellendi"}
+    except HTTPException:
+        raise
+    except IntegrityError:
+        raise ApiError(409, "EMAIL_EXISTS", "Bu e-posta adresi zaten kullaniliyor")
+    except SQLAlchemyError:
+        raise ApiError(503, "DATABASE_UNAVAILABLE", "E-posta su anda degistirilemiyor")
+
+
 @app.get("/api/v1/users/sessions", tags=["Users"])
-def list_user_sessions(session_info: tuple[int, str | None] = Depends(current_session_info)):
+def list_user_sessions(
+    request: Request,
+    x_device_name: str | None = Header(default=None, alias="X-Device-Name"),
+    session_info: tuple[int, str | None] = Depends(current_session_info),
+):
     user_id, current_sid = session_info
     try:
         with engine.begin() as connection:
@@ -2772,6 +2819,34 @@ def list_user_sessions(session_info: tuple[int, str | None] = Depends(current_se
                 """),
                 {"uid": user_id},
             ).mappings().all()
+            if not rows:
+                now_dt = datetime.now(timezone.utc).replace(tzinfo=None)
+                fallback_sid = current_sid or f"legacy-{user_id}"
+                device_name = (x_device_name or "Bu Cihaz").strip()[:120] or "Bu Cihaz"
+                ip_addr = (request.headers.get("x-forwarded-for") or "").split(",")[0].strip()
+                connection.execute(
+                    text("""
+                        INSERT IGNORE INTO user_sessions (session_id, user_id, device_name, ip_address, created_at, last_seen_at)
+                        VALUES (:sid, :uid, :device, :ip, :now, :now)
+                    """),
+                    {
+                        "sid": fallback_sid,
+                        "uid": user_id,
+                        "device": device_name,
+                        "ip": ip_addr[:64],
+                        "now": now_dt,
+                    },
+                )
+                current_sid = fallback_sid
+                rows = connection.execute(
+                    text("""
+                        SELECT session_id, device_name, ip_address, created_at, last_seen_at
+                        FROM user_sessions
+                        WHERE user_id = :uid AND revoked_at IS NULL
+                        ORDER BY last_seen_at DESC
+                    """),
+                    {"uid": user_id},
+                ).mappings().all()
         items = [
             {
                 "session_id": r["session_id"],
@@ -2779,7 +2854,7 @@ def list_user_sessions(session_info: tuple[int, str | None] = Depends(current_se
                 "ip_address": r["ip_address"] or "",
                 "created_at": format_datetime(r["created_at"]),
                 "last_seen_at": format_datetime(r["last_seen_at"]),
-                "is_current": r["session_id"] == current_sid,
+                "is_current": r["session_id"] == current_sid or len(rows) == 1,
             }
             for r in rows
         ]
@@ -3201,8 +3276,8 @@ def cancel_limit_order(
 @app.get("/api/v1/app/version", tags=["App"])
 def get_app_version():
     return {
-        "latest_version": os.getenv("APP_LATEST_VERSION", "1.1.0"),
-        "build_number": int(os.getenv("APP_LATEST_BUILD", "2")),
+        "latest_version": os.getenv("APP_LATEST_VERSION", "1.2.0"),
+        "build_number": int(os.getenv("APP_LATEST_BUILD", "3")),
         "apk_url": os.getenv(
             "APP_APK_URL",
             "https://github.com/Muhammedzulal/Finance_Expert/releases/latest/download/app-release.apk",

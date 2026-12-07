@@ -3,13 +3,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../data/finance_repository.dart';
+import '../data/saved_news_store.dart';
 import '../models/models.dart';
 import '../theme/app_colors.dart';
 import '../utils/format.dart';
 import '../widgets/common.dart';
 import 'news_detail_screen.dart';
 
-/// Alt bardaki bağımsız Haberler sekmesi: canlı piyasa haberleri ve AI analizleri.
+/// Alt bardaki bağımsız Haberler sekmesi: Tümü ve Kaydedilenler görünümü.
 class NewsScreen extends StatefulWidget {
   const NewsScreen({super.key});
 
@@ -24,13 +25,18 @@ class _NewsScreenState extends State<NewsScreen> {
   String? _error;
   final Map<String, NewsAnalysis?> _analyses = {};
   bool _loading = true;
+  bool _showSavedOnly = false;
   Timer? _timer;
 
   @override
   void initState() {
     super.initState();
+    SavedNewsStore.instance.load();
     _load();
-    _timer = Timer.periodic(const Duration(seconds: 60), (_) => _load(silent: true));
+    _timer = Timer.periodic(
+      const Duration(seconds: 60),
+      (_) => _load(silent: true),
+    );
   }
 
   @override
@@ -74,42 +80,94 @@ class _NewsScreenState extends State<NewsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final List<NewsItem> items = _news?.data ?? const [];
     return SafeArea(
-      child: RefreshIndicator(
-        color: AppColors.accent,
-        onRefresh: () => _load(),
-        child: ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
-            const ScreenHeader(title: 'Haberler'),
-            const SizedBox(height: 8),
-            const Text(
-              'Canlı piyasa gündemi ve yapay zekâ etki analizleri.',
-              style: TextStyle(color: AppColors.muted, fontSize: 13),
+      child: ValueListenableBuilder<List<NewsItem>>(
+        valueListenable: SavedNewsStore.instance,
+        builder: (context, savedItems, _) {
+          final List<NewsItem> items =
+              _showSavedOnly ? savedItems : (_news?.data ?? const []);
+          return RefreshIndicator(
+            color: AppColors.accent,
+            onRefresh: () => _load(),
+            child: ListView(
+              padding: const EdgeInsets.all(20),
+              children: [
+                const ScreenHeader(title: 'Haberler'),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    ChoiceChip(
+                      selected: !_showSavedOnly,
+                      selectedColor: AppColors.accent,
+                      backgroundColor: AppColors.card,
+                      side: BorderSide(
+                        color: !_showSavedOnly
+                            ? AppColors.accent
+                            : AppColors.border,
+                      ),
+                      label: Text(
+                        'Tümü',
+                        style: TextStyle(
+                          color: !_showSavedOnly
+                              ? Colors.white
+                              : AppColors.textPrimary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      onSelected: (_) => setState(() => _showSavedOnly = false),
+                    ),
+                    const SizedBox(width: 8),
+                    ChoiceChip(
+                      selected: _showSavedOnly,
+                      selectedColor: AppColors.accent,
+                      backgroundColor: AppColors.card,
+                      side: BorderSide(
+                        color: _showSavedOnly
+                            ? AppColors.accent
+                            : AppColors.border,
+                      ),
+                      label: Text(
+                        'Kaydedilenler (${savedItems.length})',
+                        style: TextStyle(
+                          color: _showSavedOnly
+                              ? Colors.white
+                              : AppColors.textPrimary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      onSelected: (_) => setState(() => _showSavedOnly = true),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                if (!_showSavedOnly && (_news?.fromCache ?? false))
+                  OfflineBanner(cachedAt: _news?.cachedAt),
+                if (!_showSavedOnly && _loading && _news == null)
+                  const LoadingBox(height: 160)
+                else if (!_showSavedOnly && _error != null && _news == null)
+                  ErrorBox(message: _error!, onRetry: () => _load())
+                else if (items.isEmpty)
+                  EmptyBox(
+                    message: _showSavedOnly
+                        ? 'Henüz kaydettiğiniz bir haber yok.'
+                        : 'Henüz haber kaydı yok.',
+                    icon: _showSavedOnly
+                        ? Icons.bookmark_border_rounded
+                        : Icons.newspaper_outlined,
+                  )
+                else
+                  ...items.map(_buildNewsCard),
+              ],
             ),
-            const SizedBox(height: 18),
-            if (_news?.fromCache ?? false)
-              OfflineBanner(cachedAt: _news?.cachedAt),
-            if (_loading && _news == null)
-              const LoadingBox(height: 160)
-            else if (_error != null && _news == null)
-              ErrorBox(message: _error!, onRetry: () => _load())
-            else if (items.isEmpty)
-              const EmptyBox(
-                message: 'Henüz haber kaydı yok.',
-                icon: Icons.newspaper_outlined,
-              )
-            else
-              ...items.map(_buildNewsCard),
-          ],
-        ),
+          );
+        },
       ),
     );
   }
 
   Widget _buildNewsCard(NewsItem item) {
     final NewsAnalysis? analysis = _analyses[item.newsId];
+    final bool saved = SavedNewsStore.instance.isSaved(item.newsId);
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: InkWell(
@@ -137,6 +195,15 @@ class _NewsScreenState extends State<NewsScreen> {
                   if (item.symbols.isNotEmpty)
                     Pill(text: item.symbols.first, color: AppColors.accent),
                   const Spacer(),
+                  if (saved)
+                    const Padding(
+                      padding: EdgeInsets.only(right: 6),
+                      child: Icon(
+                        Icons.bookmark_rounded,
+                        color: AppColors.accent,
+                        size: 16,
+                      ),
+                    ),
                   Text(
                     formatShortTime(item.publishedAt),
                     style: const TextStyle(color: AppColors.subtle, fontSize: 11),
@@ -153,7 +220,8 @@ class _NewsScreenState extends State<NewsScreen> {
                   height: 1.35,
                 ),
               ),
-              if (analysis?.summary != null && analysis!.summary!.isNotEmpty) ...[
+              if (analysis?.summary != null &&
+                  analysis!.summary!.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 Text(
                   analysis.summary!,

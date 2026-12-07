@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../data/finance_repository.dart';
+import '../data/saved_news_store.dart';
 import '../models/models.dart';
 import '../theme/app_colors.dart';
 import '../utils/format.dart';
@@ -29,6 +30,11 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
   @override
   void initState() {
     super.initState();
+    SavedNewsStore.instance.load().then((_) {
+      if (mounted) {
+        setState(() => _saved = SavedNewsStore.instance.isSaved(widget.item.newsId));
+      }
+    });
     if (widget.analysis != null) {
       _analysis = widget.analysis;
       _analysisLoaded = true;
@@ -103,7 +109,18 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
                       : Icons.bookmark_border_rounded,
                   label: _saved ? 'Kaydedildi' : 'Kaydet',
                   highlighted: _saved,
-                  onTap: () => setState(() => _saved = !_saved),
+                  onTap: () async {
+                    final bool nowSaved =
+                        await SavedNewsStore.instance.toggle(widget.item);
+                    if (!mounted) return;
+                    setState(() => _saved = nowSaved);
+                    showAppSnack(
+                      context,
+                      nowSaved
+                          ? 'Haber kaydedilenlere eklendi.'
+                          : 'Haber kaydedilenlerden çıkarıldı.',
+                    );
+                  },
                 ),
                 const SizedBox(width: 10),
                 _topButton(
