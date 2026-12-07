@@ -1879,9 +1879,23 @@ def _decode_access_payload(
         if user_id <= 0:
             raise InvalidTokenError("Gecersiz kullanici")
         sid = payload.get("sid")
-        if sid and isinstance(sid, str):
-            try:
-                with engine.begin() as conn:
+        iat_raw = payload.get("iat")
+        iat_dt = (
+            datetime.fromtimestamp(float(iat_raw), tz=timezone.utc).replace(tzinfo=None)
+            if isinstance(iat_raw, (int, float))
+            else None
+        )
+        try:
+            with engine.begin() as conn:
+                if iat_dt is not None:
+                    rev = conn.execute(
+                        text("SELECT revoked_before FROM user_token_revocations WHERE user_id = :uid LIMIT 1"),
+                        {"uid": user_id},
+                    ).mappings().first()
+                    if rev is not None and rev["revoked_before"] is not None:
+                        if iat_dt <= rev["revoked_before"]:
+                            raise InvalidTokenError("Tum oturumlar sonlandirildi")
+                if sid and isinstance(sid, str):
                     row = conn.execute(
                         text("""
                             SELECT revoked_at FROM user_sessions
@@ -1897,10 +1911,10 @@ def _decode_access_payload(
                             text("UPDATE user_sessions SET last_seen_at = :now WHERE session_id = :sid"),
                             {"now": datetime.now(timezone.utc).replace(tzinfo=None), "sid": sid},
                         )
-            except InvalidTokenError:
-                raise
-            except SQLAlchemyError:
-                pass
+        except InvalidTokenError:
+            raise
+        except SQLAlchemyError:
+            pass
         return user_id, sid if isinstance(sid, str) else None
     except InvalidTokenError:
         raise HTTPException(status_code=401, detail="Gecersiz veya suresi dolmus token")
@@ -2715,6 +2729,12 @@ def _ensure_extra_tables(connection):
             INDEX idx_limit_orders_wallet (wallet_id, status)
         )
     """))
+    connection.execute(text("""
+        CREATE TABLE IF NOT EXISTS user_token_revocations (
+            user_id BIGINT PRIMARY KEY,
+            revoked_before DATETIME NOT NULL
+        )
+    """))
     _EXTRA_TABLES_READY = True
 
 
@@ -2869,6 +2889,14 @@ def logout_all_sessions(user_id: int = Depends(current_user_id)):
     try:
         with engine.begin() as connection:
             _ensure_extra_tables(connection)
+            connection.execute(
+                text("""
+                    INSERT INTO user_token_revocations (user_id, revoked_before)
+                    VALUES (:uid, :now)
+                    ON DUPLICATE KEY UPDATE revoked_before = VALUES(revoked_before)
+                """),
+                {"uid": user_id, "now": now_dt},
+            )
             res = connection.execute(
                 text("""
                     UPDATE user_sessions

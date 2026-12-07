@@ -35,7 +35,7 @@ def _env_yukle():
 _env_yukle()
 
 # Docker Compose AI_MODEL ile değiştirir (docker-compose.yml); varsayılan Groq modeli
-MODEL = os.environ.get("AI_MODEL", "llama-3.3-70b-versatile")
+MODEL = os.environ.get("AI_MODEL", "openai/gpt-oss-120b")
 # v2: Berke'nin news-impact-v2 kuralları (Türkçe cevap formatı)
 # v3: + isteğe bağlı piyasa (fiyat/RSI) bağlamı
 PROMPT_VERSION = "news-impact-v3-tr"

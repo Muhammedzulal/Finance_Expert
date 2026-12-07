@@ -295,7 +295,7 @@ class _HomeTabState extends State<HomeTab> {
         _stocksError = null;
       });
       final Map<String, Quote?> quotes = await _repo.quotes(
-        active.take(25).map((e) => e.symbol),
+        active.map((e) => e.symbol),
       );
       if (!mounted) return;
       setState(() => _quotes = quotes);
