@@ -542,10 +542,16 @@ color: AppColors.textPrimary,
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
               ),
               style: OutlinedButton.styleFrom(
-                backgroundColor: AppColors.card,
-                foregroundColor: Colors.white,
-                disabledForegroundColor: AppColors.subtle,
-                side: BorderSide(color: AppColors.border),
+                backgroundColor: (_ownedQuantity ?? 0) > 0
+                    ? AppColors.negative.withValues(alpha: 0.14)
+                    : AppColors.chip,
+                foregroundColor: AppColors.negative,
+                disabledForegroundColor: AppColors.muted,
+                side: BorderSide(
+                  color: (_ownedQuantity ?? 0) > 0
+                      ? AppColors.negative
+                      : AppColors.border,
+                ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../config.dart';
 import '../services/api_client.dart';
 import '../services/auth_service.dart';
+import '../theme/app_colors.dart';
 import 'main_screen.dart';
 import 'register_screen.dart';
 
@@ -89,7 +90,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0B1221),
+      backgroundColor: AppColors.background,
       body: Stack(
         children: [
           // Sağ üst köşe yeşil ambiyans ışığı (Glow)
@@ -159,8 +160,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: 12),
                   // Ana Slogan
                   RichText(
-                    text: const TextSpan(
-                      style: TextStyle(
+                    text: TextSpan(
+                      style: const TextStyle(
                         fontSize: 32,
                         fontWeight: FontWeight.bold,
                         height: 1.2,
@@ -168,11 +169,11 @@ class _LoginScreenState extends State<LoginScreen> {
                       children: [
                         TextSpan(
                           text: 'Finansal geleceğinizi\n',
-                          style: TextStyle(color: Colors.white),
+                          style: TextStyle(color: AppColors.textPrimary),
                         ),
-                        TextSpan(
+                        const TextSpan(
                           text: 'akıllıca yönetin.',
-                          style: TextStyle(color: Color(0xFF10B981)),
+                          style: TextStyle(color: AppColors.accent),
                         ),
                       ],
                     ),
@@ -180,14 +181,14 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: 14),
                   const Text(
                     'Yapay zekâ destekli yatırım asistanınıza hoş geldiniz.',
-                    style: TextStyle(color: Color(0xFF94A3B8), fontSize: 14),
+                    style: TextStyle(color: AppColors.muted, fontSize: 14),
                   ),
                   const SizedBox(height: 40),
                   // E-posta Alanı
-                  const Text(
+                  Text(
                     'E-posta',
                     style: TextStyle(
-                      color: Colors.white,
+                      color: AppColors.textPrimary,
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                     ),
@@ -195,7 +196,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: 8),
                   TextField(
                     controller: _emailController,
-                    style: const TextStyle(color: Colors.white),
+                    style: TextStyle(color: AppColors.textPrimary),
                     keyboardType: TextInputType.emailAddress,
                     decoration: _inputDecoration(
                       hint: 'E-posta adresiniz',
@@ -204,10 +205,10 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   const SizedBox(height: 20),
                   // Şifre Alanı
-                  const Text(
+                  Text(
                     'Şifre',
                     style: TextStyle(
-                      color: Colors.white,
+                      color: AppColors.textPrimary,
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                     ),
@@ -218,7 +219,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     obscureText: true,
                     textInputAction: TextInputAction.done,
                     onSubmitted: (_) => _loading ? null : _login(),
-                    style: const TextStyle(color: Colors.white),
+                    style: TextStyle(color: AppColors.textPrimary),
                     decoration: _inputDecoration(
                       hint: 'Şifreniz',
                       icon: Icons.lock_outline_rounded,
@@ -355,11 +356,11 @@ class _LoginScreenState extends State<LoginScreen> {
       hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 14),
       prefixIcon: Icon(icon, color: const Color(0xFF64748B), size: 20),
       filled: true,
-      fillColor: const Color(0xFF161F30),
+      fillColor: AppColors.card,
       contentPadding: const EdgeInsets.symmetric(vertical: 16),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: Color(0xFF26334D), width: 1),
+        borderSide: BorderSide(color: AppColors.border, width: 1),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),

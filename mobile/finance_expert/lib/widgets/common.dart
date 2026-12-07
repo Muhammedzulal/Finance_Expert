@@ -397,9 +397,16 @@ class Pill extends StatelessWidget {
 void showAppSnack(BuildContext context, String message, {bool error = false}) {
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(
-      content: Text(message),
-      backgroundColor: error ? const Color(0xFF7F1D1D) : AppColors.card,
+      content: Text(
+        message,
+        style: TextStyle(color: error ? Colors.white : AppColors.textPrimary),
+      ),
+      backgroundColor: error ? const Color(0xFF991B1B) : AppColors.card,
       behavior: SnackBarBehavior.floating,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: error ? AppColors.negative : AppColors.border),
+      ),
     ),
   );
 }

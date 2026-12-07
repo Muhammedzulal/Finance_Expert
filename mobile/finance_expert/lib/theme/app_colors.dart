@@ -25,8 +25,8 @@ class AppColors {
 
   static const Color accent = Color(0xFF10B981);
   static const Color blue = Color(0xFF2563EB);
-  static const Color negative = Color(0xFFF87171);
-  static const Color warning = Color(0xFFFBBF24);
-  static const Color muted = Color(0xFF64748B);
+  static const Color negative = Color(0xFFEF4444);
+  static const Color warning = Color(0xFFF59E0B);
+  static const Color muted = Color(0xFF7B8FA8);
   static const Color subtle = Color(0xFF64748B);
 }

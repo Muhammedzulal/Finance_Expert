@@ -302,9 +302,9 @@ class _WalletScreenState extends State<WalletScreen> {
             child: OutlinedButton(
               onPressed: () => _openTrade(false),
               style: OutlinedButton.styleFrom(
-                backgroundColor: AppColors.card,
-                foregroundColor: AppColors.textPrimary,
-                side: BorderSide(color: AppColors.border),
+                backgroundColor: AppColors.negative.withValues(alpha: 0.12),
+                foregroundColor: AppColors.negative,
+                side: BorderSide(color: AppColors.negative.withValues(alpha: 0.5)),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),
