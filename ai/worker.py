@@ -4,14 +4,16 @@ Döngü (docs/mimari.md, "Haberden ekrana akış"):
   1. POST /api/v1/internal/analysis-jobs/claim      -> bekleyen bir haber al
   2. İlgi filtresi (ilgi_filtresi.py): rutin, içeriksiz, pay dışı, toplu ve ilgisiz
      haberler modele gönderilmez; kuralla açıklayıcı bir analiz yazılır
-  3. Kalanları yerel LLM ile analiz et (analiz.py), varsa fiyat/RSI bağlamıyla (piyasa.py)
+  3. Kalanları Groq API ile analiz et (analiz.py), varsa fiyat/RSI bağlamıyla (piyasa.py)
   3a. Başarılıysa POST /api/v1/internal/analyses    -> analizi kaydet
   3b. Başarısızsa POST .../analysis-jobs/{id}/fail  -> hatayı bildir
 
 Ayarlar ortam değişkenlerinden ya da ai/.env dosyasından okunur:
   BACKEND_URL        (varsayılan http://127.0.0.1:8000)
   INTERNAL_API_KEY   (zorunlu; Ensar'dan alınır, git'e eklenmez)
-  BEKLEME_SANIYE     (iş yokken bekleme, varsayılan 30)
+  GROQ_API_KEY       (zorunlu; Groq Console'dan alınır, git'e eklenmez)
+  AI_MODEL           (isteğe bağlı; varsayılan llama-3.3-70b-versatile)
+  BEKLEME_SANIYE     (iş yokken bekleme, varsayılan 15)
 
 Kullanım:
   python ai/worker.py          # sürekli çalışır, Ctrl+C ile durur
@@ -53,6 +55,7 @@ def ayarlari_oku():
     return {
         "url": os.environ.get("BACKEND_URL", "http://127.0.0.1:8000").rstrip("/"),
         "anahtar": os.environ.get("INTERNAL_API_KEY", ""),
+        "groq_anahtar": os.environ.get("GROQ_API_KEY", "").strip(),
         "bekleme": int(os.environ.get("BEKLEME_SANIYE", "15")),
     }
 
@@ -147,6 +150,8 @@ def main():
     ayar = ayarlari_oku()
     if not ayar["anahtar"]:
         sys.exit("INTERNAL_API_KEY tanımlı değil. ai/.env dosyasına ekleyin (Ensar'dan alın).")
+    if not ayar["groq_anahtar"]:
+        sys.exit("GROQ_API_KEY tanımlı değil. Ortam değişkeni olarak ya da ai/.env dosyasına ekleyin.")
 
     sema = sema_oku()
     surum, uyari = sema_bilgisi(sema)

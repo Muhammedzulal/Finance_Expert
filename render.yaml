@@ -1,0 +1,51 @@
+# Render Blueprint: Backend + AI Worker (Groq) + Scraper tek ucretsiz Web Service olarak calisir.
+# Kullanim: Render Dashboard -> New -> Blueprint -> bu repoyu secin ve gizli degiskenleri doldurun.
+services:
+  - type: web
+    name: finance-expert-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile.render
+    plan: free
+    healthCheckPath: /health/db
+    envVars:
+      # Harici MySQL (Aiven, TiDB Cloud, Railway vb.) baglanti bilgileri
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "3306"
+      - key: DB_NAME
+        value: finance_expert
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_SSL
+        value: "true"
+
+      # Guvenlik anahtarlari (Render otomatik guclu rastgele deger uretir)
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: INTERNAL_API_KEY
+        generateValue: true
+
+      # Groq API (https://console.groq.com/keys)
+      - key: GROQ_API_KEY
+        sync: false
+      - key: AI_MODEL
+        value: llama-3.3-70b-versatile
+      - key: BEKLEME_SANIYE
+        value: "15"
+
+      # Scraper ve piyasa fiyat ayarlari
+      - key: SCRAPER_INTERVAL_SECONDS
+        value: "60"
+      - key: TRADE_ALLOWED_QUOTE_PROVIDERS
+        value: YFINANCE,MYNET
+      - key: TRADE_DEMO_ALLOW_DELAYED
+        value: "true"
+      - key: ENABLE_AI_WORKER
+        value: "true"
+      - key: ENABLE_SCRAPER
+        value: "true"
+      - key: PYTHONUNBUFFERED
+        value: "1"

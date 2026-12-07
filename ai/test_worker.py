@@ -1,10 +1,11 @@
-"""AI worker testleri. Ollama, MySQL veya gerçek backend GEREKMEZ.
+"""AI worker testleri. Groq API, MySQL veya gerçek backend GEREKMEZ.
 
 Sahte bir model ve backend'in iç uçlarını taklit eden küçük bir HTTP sunucusu
 kullanır. Çalıştırma:  python ai/test_worker.py
 """
 
 import json
+import os
 import re
 import sys
 import threading
@@ -15,10 +16,11 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+os.environ.setdefault("GROQ_API_KEY", "test-groq-anahtari")
 
 
-# ---- Sahte model: ollama modülünün yerine geçer ----
-def sahte_chat(model, messages, options, **kwargs):
+# ---- Sahte model: groq modülünün yerine geçer ----
+def sahte_chat_create(model, messages, **kwargs):
     istem = messages[1]["content"]
     kodlar = re.findall(r"^- ([A-Z0-9]+)", istem, re.M)
     if "YASAKLI" in istem:
@@ -29,10 +31,20 @@ def sahte_chat(model, messages, options, **kwargs):
                 "etki": "olumlu", "guven": "orta", "gerekce": gerekce} for k in kodlar]
     etkiler.append({"hisse": "UYDURMA", "etki": "olumlu", "guven": "yuksek", "gerekce": "x"})
     icerik = json.dumps({"ozet": "Haber özeti.", "etkiler": etkiler}, ensure_ascii=False)
-    return types.SimpleNamespace(message=types.SimpleNamespace(content=icerik))
+    return types.SimpleNamespace(
+        choices=[types.SimpleNamespace(message=types.SimpleNamespace(content=icerik))]
+    )
 
 
-sys.modules["ollama"] = types.SimpleNamespace(chat=sahte_chat)
+class SahteGroq:
+    def __init__(self, api_key=None):
+        self.api_key = api_key
+        self.chat = types.SimpleNamespace(
+            completions=types.SimpleNamespace(create=sahte_chat_create)
+        )
+
+
+sys.modules["groq"] = types.SimpleNamespace(Groq=SahteGroq)
 
 import analiz  # noqa: E402
 import bicim  # noqa: E402

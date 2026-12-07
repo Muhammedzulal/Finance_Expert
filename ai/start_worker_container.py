@@ -1,41 +1,22 @@
-"""Docker icinde Ollama modelinin hazir olmasini bekleyip mevcut worker'i baslatir.
-
-Bu dosya Kutay'in analiz.py / worker.py koduna dokunmaz.
-Model indirilmeden haberleri 'failed' durumuna dusurmemek icin bekler.
-"""
-import json
+"""Docker icinde Groq API yapilandirmasini dogrulayip AI worker'i baslatir."""
 import os
 import subprocess
 import sys
-import time
-import urllib.error
-import urllib.request
 
-MODEL = os.environ.get("AI_MODEL", "qwen3.5:4b")
-OLLAMA_HOST = os.environ.get("OLLAMA_HOST", "http://ollama:11434").rstrip("/")
-
-
-def model_hazir_mi():
-    try:
-        with urllib.request.urlopen(OLLAMA_HOST + "/api/tags", timeout=5) as cevap:
-            veriler = json.load(cevap)
-        adlar = {m.get("name") or m.get("model") for m in veriler.get("models", [])}
-        return MODEL in adlar
-    except (OSError, ValueError, KeyError):
-        return False
+MODEL = os.environ.get("AI_MODEL", "llama-3.3-70b-versatile")
 
 
 def main():
-    while not model_hazir_mi():
+    api_key = os.environ.get("GROQ_API_KEY", "").strip()
+    if not api_key or api_key == "GROQ_API_KEY_BURAYA":
         print(
-            f"Ollama modeli henuz hazir degil: {MODEL}. "
-            "Kurulum: docker compose --env-file .env.compose exec ollama "
-            f"ollama pull {MODEL}",
+            "HATA: GROQ_API_KEY tanimli degil. .env.compose dosyasina gecerli bir "
+            "Groq API anahtari ekleyin (https://console.groq.com/keys).",
             flush=True,
         )
-        time.sleep(20)
+        raise SystemExit(1)
 
-    print(f"Ollama modeli hazir: {MODEL}. AI worker basliyor.", flush=True)
+    print(f"Groq API hazir (model: {MODEL}). AI worker basliyor.", flush=True)
     raise SystemExit(subprocess.call([sys.executable, "/app/ai/worker.py"]))
 
 

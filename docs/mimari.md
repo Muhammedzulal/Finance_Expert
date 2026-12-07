@@ -11,10 +11,10 @@ Güncelleme: 2 Kasım 2026. Mobil istemci Flutter/Dart'tır.
   fiyatlar, sanal işlemler ve yeni okuma uçları.
 - `backend/database.py`, `database/finance_expert_schema.sql`: SQLAlchemy/PyMySQL
   bağlantısı ve MySQL şeması. Parasal hesaplar Decimal, depolama DECIMAL.
-- `ai/worker.py`: analiz işi alma, sonuç gönderme ve hata bildirme; Docker ortamında
-  Ollama servisine bağlanır. Model compose yapılandırmasından seçilir.
+- `ai/worker.py`: analiz işi alma, sonuç gönderme ve hata bildirme; Groq API
+  servisine bağlanır. Model `AI_MODEL` yapılandırmasından seçilir.
 - `Web_scaper`: KAP/RSS toplama; kaynak çıktıları ortak News formatına uyarlanmalıdır.
-- `docker-compose.yml`: MySQL, backend, Ollama ve AI worker servisleri.
+- `docker-compose.yml`: MySQL, backend, AI worker ve scraper servisleri.
 
 ```mermaid
 flowchart LR
@@ -23,7 +23,7 @@ flowchart LR
     P[Fiyat sağlayıcı] -->|Quote| B
     B <--> DB[(MySQL)]
     W[AI worker] <-->|İş alma / analiz / hata| B
-    W <--> L[Ollama]
+    W <--> L[Groq API]
     B <-->|HTTPS JSON + Bearer JWT| R[Flutter repository / API servisi]
     R <--> M[Dart veri modelleri ve ekran durumu]
     M <--> U[Flutter ekranları]

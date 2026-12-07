@@ -1,4 +1,4 @@
-"""Haber analizi çekirdeği: yerel LLM ile Analysis nesnesi üretir.
+"""Haber analizi çekirdeği: Groq API (LLM) ile Analysis nesnesi üretir.
 
 Backend'e bağlı çalıştırma: python ai/worker.py
 Gerçek veriyle tutarlılık:  python ai/tutarlilik.py
@@ -21,8 +21,21 @@ from pathlib import Path
 from bicim import metni_duzenle, uzunluk_sorunu, yon_celiskisi
 from jsonschema import Draft202012Validator, FormatChecker
 
-# Docker Compose AI_MODEL ile değiştirir (docker-compose.yml); varsayılan yerel model
-MODEL = os.environ.get("AI_MODEL", "qwen3.5:4b")
+def _env_yukle():
+    """ai/.env dosyasını (varsa) okur; mevcut ortam değişkenlerini ezmez."""
+    env = Path(__file__).resolve().parent / ".env"
+    if env.exists():
+        for satir in env.read_text(encoding="utf-8").splitlines():
+            satir = satir.strip()
+            if satir and not satir.startswith("#") and "=" in satir:
+                anahtar, deger = satir.split("=", 1)
+                os.environ.setdefault(anahtar.strip(), deger.strip().strip('"').strip("'"))
+
+
+_env_yukle()
+
+# Docker Compose AI_MODEL ile değiştirir (docker-compose.yml); varsayılan Groq modeli
+MODEL = os.environ.get("AI_MODEL", "llama-3.3-70b-versatile")
 # v2: Berke'nin news-impact-v2 kuralları (Türkçe cevap formatı)
 # v3: + isteğe bağlı piyasa (fiyat/RSI) bağlamı
 PROMPT_VERSION = "news-impact-v3-tr"
@@ -165,6 +178,27 @@ def piyasa_bolumu(haber):
             "yalnızca bağlam içindir):\n" + baglam + "\n")
 
 
+def groq_json_sor(sistem, icerik, sicaklik=0):
+    """Groq API üzerinden JSON yanıtı alır."""
+    api_key = os.environ.get("GROQ_API_KEY", "").strip()
+    if not api_key:
+        raise RuntimeError(
+            "GROQ_API_KEY tanımlı değil. Ortam değişkeni olarak ya da ai/.env dosyasına ekleyin."
+        )
+    from groq import Groq  # yalnız model çağrısında gerekir; filtre ve testler groq olmadan çalışır
+    istemci = Groq(api_key=api_key)
+    cevap = istemci.chat.completions.create(
+        model=MODEL,
+        messages=[
+            {"role": "system", "content": sistem},
+            {"role": "user", "content": icerik},
+        ],
+        response_format={"type": "json_object"},
+        temperature=sicaklik,
+    )
+    return json.loads(cevap.choices[0].message.content)
+
+
 def modele_sor(haber, sicaklik=0):
     ozet = haber.get("summary") or "(özet yok)"
     if haber["symbols"]:
@@ -172,18 +206,7 @@ def modele_sor(haber, sicaklik=0):
                                baslik=haber["title"], ozet=ozet)
     else:
         icerik = OZET_PROMPT.format(baslik=haber["title"], ozet=ozet)
-    import ollama  # yalnız model çağrısında gerekir; filtre ve testler ollama olmadan çalışır
-    cevap = ollama.chat(
-        model=MODEL,
-        messages=[
-            {"role": "system", "content": SISTEM},
-            {"role": "user", "content": icerik},
-        ],
-        format="json",
-        think=False,
-        options={"temperature": sicaklik},
-    )
-    return json.loads(cevap.message.content)
+    return groq_json_sor(SISTEM, icerik, sicaklik=sicaklik)
 
 
 def kodu_eslestir(yazilan, kalan):

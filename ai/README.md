@@ -1,6 +1,6 @@
 # AI modülü (Kutay)
 
-Haberleri yerel LLM ile analiz edip `contracts/` altındaki **Analysis** sözleşmesine
+Haberleri Groq API ile analiz edip `contracts/` altındaki **Analysis** sözleşmesine
 uygun sonuç üretir. Uygulama al/sat/tut önerisi üretmez; haberin olası etkisini açıklar.
 
 ## Dosyalar
@@ -14,18 +14,17 @@ uygun sonuç üretir. Uygulama al/sat/tut önerisi üretmez; haberin olası etki
 | `piyasa.py` | Modele verilen fiyat bağlamı (son kapanış, 1/5/20 günlük değişim, RSI, 50 günlük ortalama) |
 | `grafik_yorum.py` | Muhammed'in indikatörlerinden (SMA 50, EMA 20, RSI, Bollinger, % değişim) al/sat demeden Türkçe grafik yorumu |
 | `tutarlilik.py` | Model aynı habere aynı yorumu yapıyor mu? (gerçek modelle elle çalıştırılır) |
-| `test_worker.py` | Ollama, MySQL ve internet gerektirmeyen testler (CI'da çalışır) |
+| `test_worker.py` | Groq API, MySQL ve internet gerektirmeyen testler (CI'da çalışır) |
 | `sozlesme_taslagi/chart-commentary.schema.json` | Grafik yorumu çıktısının şema taslağı (testlerde doğrulanır) |
 
 ## Kurulum
 
 ```sh
-pip install ollama -r requirements-contracts.txt
+pip install groq -r requirements-contracts.txt
 pip install yfinance        # isteğe bağlı: fiyat bağlamı için
-ollama pull qwen3.5:4b
 ```
 
-`ai/.env.example` dosyasını `ai/.env` olarak kopyalayıp `INTERNAL_API_KEY` değerini yazın.
+`ai/.env.example` dosyasını `ai/.env` olarak kopyalayıp `INTERNAL_API_KEY` ve `GROQ_API_KEY` değerlerini yazın.
 `ai/.env` git'e eklenmez.
 
 ## Komutlar
@@ -35,8 +34,8 @@ python ai/test_worker.py              # testler
 python ai/ilgi_filtresi.py            # 47 gerçek haberin hangi kategoriye düştüğünü gösterir (model gerekmez)
 python ai/worker.py                   # backend'e bağlı sürekli çalışma
 python ai/worker.py --bir-kez         # bekleyen işleri bitirip çık
-python ai/tutarlilik.py               # tutarlılık ölçümü, varsayılan veri ai/ornekler/gercek_haberler.json (Ollama gerekir)
-python ai/grafik_yorum.py             # 8 sembol için grafik yorumu (Ollama + yfinance gerekir)
+python ai/tutarlilik.py               # tutarlılık ölçümü, varsayılan veri ai/ornekler/gercek_haberler.json (GROQ_API_KEY gerekir)
+python ai/grafik_yorum.py             # 8 sembol için grafik yorumu (GROQ_API_KEY + yfinance gerekir)
 python ai/grafik_yorum.py --dosya ai/ornekler/gercek_indikatorler.json   # internetsiz grafik yorumu
 ```
 
@@ -52,7 +51,7 @@ python ai/grafik_yorum.py --dosya ai/ornekler/gercek_indikatorler.json   # inter
 - Fiyat verisi yalnız bağlamdır; etki yönünü haberin içeriği belirler. Fiyat verisi
   alınamazsa analiz bağlamsız yapılır.
 - Sözleşme sürümü ve varsa zorunlu uyarı metni şemadan okunur.
-- Model adı `AI_MODEL` ortam değişkeninden okunur (varsayılan `qwen3.5:4b`).
+- Model adı `AI_MODEL` ortam değişkeninden okunur (varsayılan `llama-3.3-70b-versatile`).
 
 ## Analiz JSON şablonu ve Türkçe biçim
 

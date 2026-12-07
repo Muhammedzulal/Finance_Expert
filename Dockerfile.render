@@ -1,0 +1,24 @@
+FROM python:3.12-slim
+
+WORKDIR /app
+
+# Backend, AI worker (Groq) ve Scraper bagimliliklarini tek imajda kur.
+COPY backend/requirements.compose.txt /app/backend-requirements.txt
+COPY ai/requirements.compose.txt /app/ai-requirements.txt
+COPY Web_scaper/requirements.compose.txt /app/scraper-requirements.txt
+
+RUN pip install --no-cache-dir \
+    -r /app/backend-requirements.txt \
+    -r /app/ai-requirements.txt \
+    -r /app/scraper-requirements.txt
+
+COPY backend/main.py backend/database.py /app/backend/
+COPY ai/ /app/ai/
+COPY Web_scaper/ /app/Web_scaper/
+COPY contracts/ /app/contracts/
+COPY start_render.py /app/start_render.py
+
+ENV PYTHONUNBUFFERED=1
+EXPOSE 10000
+
+CMD ["python", "/app/start_render.py"]

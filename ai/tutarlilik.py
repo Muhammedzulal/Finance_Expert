@@ -6,7 +6,7 @@
   2. Benzer haber tutarlılığı: Aynı türdeki haberler (ör. hepsi "Pay Alım
      Satım Bildirimi") benzer yorum alıyor mu?
 
-Gerçek modeli (Ollama) kullanır, bu yüzden CI'da değil elle çalıştırılır:
+Gerçek modeli (Groq API) kullanır, bu yüzden CI'da değil elle çalıştırılır:
   python ai/tutarlilik.py                    # varsayılan: 8 haber x 5 tekrar
   python ai/tutarlilik.py --tekrar 10 --limit 14 --sicaklik 0
   python ai/tutarlilik.py --dosya haberler.json   # News listesi içeren JSON
