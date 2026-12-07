@@ -29,7 +29,7 @@ AI = Path(__file__).resolve().parent
 PROJE = AI.parent
 sys.path.insert(0, str(AI))
 
-from analiz import MAKS_DENEME, MODEL, tr_kucuk  # noqa: E402
+from analiz import MAKS_DENEME, MODEL, groq_json_sor, tr_kucuk  # noqa: E402
 from bicim import metni_duzenle  # noqa: E402
 
 PROMPT_VERSION = "chart-commentary-v1-tr"
@@ -197,20 +197,11 @@ SADECE şu JSON'u döndür: {{"yorum": "paragraf"}}"""
 
 
 def modele_yazdir(ad, sembol, tarih, gercekler, sicaklik=0):
-    import ollama
-    cevap = ollama.chat(
-        model=MODEL,
-        messages=[
-            {"role": "system", "content": SISTEM},
-            {"role": "user", "content": PROMPT.format(
-                ad=ad, sembol=sembol, tarih=tarih,
-                gercekler="\n".join(f"- {x}" for x in gercekler))},
-        ],
-        format="json",
-        think=False,
-        options={"temperature": sicaklik},
+    icerik = PROMPT.format(
+        ad=ad, sembol=sembol, tarih=tarih,
+        gercekler="\n".join(f"- {x}" for x in gercekler),
     )
-    return json.loads(cevap.message.content)
+    return groq_json_sor(SISTEM, icerik, sicaklik=sicaklik)
 
 
 # ------------------------------------------------------------- 4. Denetim

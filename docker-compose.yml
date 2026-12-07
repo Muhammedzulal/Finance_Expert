@@ -56,13 +56,6 @@ services:
       retries: 20
       start_period: 20s
 
-  # Ollama worker'in kullanacagi yerel LLM servisi.
-  ollama:
-    image: ollama/ollama:latest
-    restart: unless-stopped
-    volumes:
-      - finance_expert_week3_ollama_models:/root/.ollama
-
   ai_worker:
     build:
       context: .
@@ -71,15 +64,13 @@ services:
     environment:
       BACKEND_URL: http://backend:8000
       INTERNAL_API_KEY: ${INTERNAL_API_KEY:?INTERNAL_API_KEY ayarlanmali}
-      OLLAMA_HOST: http://ollama:11434
-      AI_MODEL: qwen3.5:4b
+      GROQ_API_KEY: ${GROQ_API_KEY:?GROQ_API_KEY ayarlanmali}
+      AI_MODEL: ${AI_MODEL:-llama-3.3-70b-versatile}
       BEKLEME_SANIYE: "15"
       PYTHONUNBUFFERED: "1"
     depends_on:
       backend:
         condition: service_healthy
-      ollama:
-        condition: service_started
 
   # Her 60 saniyede bir canli haberleri ve BIST hisse fiyatlarini ceken bot servisi.
   scraper:
@@ -98,4 +89,3 @@ services:
 
 volumes:
   finance_expert_week3_mysql_data:
-  finance_expert_week3_ollama_models:

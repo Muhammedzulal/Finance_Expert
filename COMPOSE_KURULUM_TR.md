@@ -1,7 +1,7 @@
 # Finance Expert - 3. hafta Docker Compose kurulumu
 
 Bu dosyalar **mevcut projeye ekleme** icindir. Docker Compose tum sistemi
-ayri bir gelistirme ortaminda calistirir: MySQL + FastAPI + Ollama + AI worker.
+ayri bir gelistirme ortaminda calistirir: MySQL + FastAPI + AI worker (Groq API) + Scraper.
 
 ## Neden baska port kullaniyoruz?
 
@@ -49,20 +49,17 @@ docker compose --env-file .env.compose ps
 - DB testi: http://127.0.0.1:8001/health/db
 - Compose MySQL: `localhost:3308`, **eski MySQL ile karistirma**.
 
-Ollama modeli kurulu degilse worker modeli bekler, bu bir hata degildir.
-Modeli **bir kez** indirmek icin:
+AI worker'in calismasi icin `.env.compose` dosyasinda gecerli bir `GROQ_API_KEY`
+tanimli olmalidir (https://console.groq.com/keys). Istege bagli olarak `AI_MODEL`
+degistirilebilir (varsayilan `llama-3.3-70b-versatile`).
 
-```
-docker compose --env-file .env.compose exec ollama ollama pull qwen3.5:4b
-```
-
-Daha sonra worker logunu kontrol et:
+Worker logunu kontrol et:
 
 ```
 docker compose --env-file .env.compose logs --tail=40 ai_worker
 ```
 
-Worker'inin gercek haber analizi icin haber verisine, modelin indirilmeye ve
+Worker'inin gercek haber analizi icin haber verisine, gecerli bir Groq API anahtarina ve
 backend API ile uyumlu JSON sozlesmesine ihtiyaci var.
 
 ## Durdurma (veriler silinmez)

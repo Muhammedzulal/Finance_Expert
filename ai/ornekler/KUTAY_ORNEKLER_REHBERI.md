@@ -69,7 +69,7 @@ Her sembol için 4 ana bölüm bulunur:
 3. `teknik_yorum_sablonu`:
    - `TechnicalAnalyzer` tarafından üretilen kural tabanlı nesnel Türkçe özet
 4. `son_25_gun_serisi` (`ai/grafik_yorum.py` için):
-   - Son 25 günün indikatör değerleri (Ollama ve çevrimdışı testler için hazır besleme)
+   - Son 25 günün indikatör değerleri (Groq API ve çevrimdışı testler için hazır besleme)
 
 ---
 
