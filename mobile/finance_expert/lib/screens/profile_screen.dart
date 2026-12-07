@@ -9,6 +9,7 @@ import '../app_state.dart';
 import '../data/finance_repository.dart';
 import '../models/models.dart';
 import '../services/auth_service.dart';
+import '../services/update_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/theme_controller.dart';
 import '../utils/format.dart';
@@ -421,6 +422,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       icon: Icons.verified_user_outlined,
                       title: 'Güvenlik',
                       onTap: () => _open(context, const SecurityScreen()),
+                    ),
+                    Divider(color: AppColors.border, height: 1),
+                    _buildMenuItem(
+                      icon: Icons.system_update_rounded,
+                      title: 'Güncellemeleri Kontrol Et',
+                      onTap: () => UpdateService.instance.checkForUpdate(
+                        context,
+                        manual: true,
+                      ),
                     ),
                   ],
                 ),

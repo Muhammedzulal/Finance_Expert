@@ -164,8 +164,8 @@ class _WalletScreenState extends State<WalletScreen> {
           const SizedBox(height: 10),
           Text(
             formatMoney(v.displayTotal),
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: AppColors.textPrimary,
               fontSize: 30,
               fontWeight: FontWeight.bold,
             ),
@@ -201,7 +201,7 @@ class _WalletScreenState extends State<WalletScreen> {
     );
   }
 
-  Widget _summaryRow(String label, String value, {Color color = Colors.white}) {
+  Widget _summaryRow(String label, String value, {Color? color}) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -214,7 +214,7 @@ class _WalletScreenState extends State<WalletScreen> {
             value,
             textAlign: TextAlign.right,
             style: TextStyle(
-              color: color,
+              color: color ?? AppColors.textPrimary,
               fontSize: 14,
               fontWeight: FontWeight.bold,
             ),
@@ -279,7 +279,7 @@ class _WalletScreenState extends State<WalletScreen> {
               onPressed: () => _openTrade(false),
               style: OutlinedButton.styleFrom(
                 backgroundColor: AppColors.card,
-                foregroundColor: Colors.white,
+                foregroundColor: AppColors.textPrimary,
                 side: BorderSide(color: AppColors.border),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),

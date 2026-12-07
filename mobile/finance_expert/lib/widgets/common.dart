@@ -40,8 +40,8 @@ class ScreenHeader extends StatelessWidget {
                 title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: AppColors.textPrimary,
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
                 ),
@@ -79,9 +79,9 @@ class NotificationButton extends StatelessWidget {
       child: Stack(
         alignment: Alignment.center,
         children: [
-          const Icon(
+          Icon(
             Icons.notifications_none_rounded,
-            color: Colors.white,
+            color: AppColors.textPrimary,
             size: 22,
           ),
           Positioned(
@@ -119,9 +119,9 @@ class BackSquareButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: AppColors.border),
         ),
-        child: const Icon(
+        child: Icon(
           Icons.chevron_left_rounded,
-          color: Colors.white,
+          color: AppColors.textPrimary,
           size: 26,
         ),
       ),
@@ -318,8 +318,8 @@ class SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: const TextStyle(
-        color: Colors.white,
+      style: TextStyle(
+        color: AppColors.textPrimary,
         fontSize: 18,
         fontWeight: FontWeight.bold,
       ),

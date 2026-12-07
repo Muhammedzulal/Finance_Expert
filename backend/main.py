@@ -3192,3 +3192,24 @@ def cancel_limit_order(
         raise
     except SQLAlchemyError:
         raise ApiError(503, "DATABASE_UNAVAILABLE", "Limit emir iptal edilemedi")
+
+
+# ==================================================
+# MOBIL UYGULAMA OTOMATIK GUNCELLEME KONTROLU
+# ==================================================
+
+@app.get("/api/v1/app/version", tags=["App"])
+def get_app_version():
+    return {
+        "latest_version": os.getenv("APP_LATEST_VERSION", "1.1.0"),
+        "build_number": int(os.getenv("APP_LATEST_BUILD", "2")),
+        "apk_url": os.getenv(
+            "APP_APK_URL",
+            "https://github.com/Muhammedzulal/Finance_Expert/releases/latest/download/app-release.apk",
+        ),
+        "release_notes": os.getenv(
+            "APP_RELEASE_NOTES",
+            "Açık tema, çoklu cihaz oturumları, TradingView mum/çizgi grafikleri ve otomatik limit/stop-loss emirler.",
+        ),
+        "force_update": os.getenv("APP_FORCE_UPDATE", "false").strip().lower() == "true",
+    }

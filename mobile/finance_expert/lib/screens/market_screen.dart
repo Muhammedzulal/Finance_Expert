@@ -114,7 +114,7 @@ class _MarketScreenState extends State<MarketScreen> {
             // Arama Çubuğu
             TextField(
               controller: _searchController,
-              style: const TextStyle(color: Colors.white),
+              style: TextStyle(color: AppColors.textPrimary),
               textCapitalization: TextCapitalization.characters,
               decoration: InputDecoration(
                 hintText: 'Hisse kodu veya şirket ara...',
@@ -249,8 +249,8 @@ class _MarketScreenState extends State<MarketScreen> {
               children: [
                 Text(
                   quote == null ? '—' : formatMoney(quote.price),
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
                   ),

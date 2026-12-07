@@ -9,7 +9,9 @@ import '../models/models.dart';
 import '../models/price_alert.dart';
 import '../services/auth_service.dart';
 import '../services/price_alert_service.dart';
+import '../services/update_service.dart';
 import '../theme/app_colors.dart';
+import '../theme/theme_controller.dart';
 import '../utils/format.dart';
 import '../widgets/common.dart';
 import 'market_screen.dart';
@@ -44,6 +46,9 @@ class _MainScreenState extends State<MainScreen> {
     super.initState();
     _alerts.lastTriggered.addListener(_onAlert);
     _alerts.start();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) UpdateService.instance.checkForUpdate(context);
+    });
   }
 
   @override
@@ -112,26 +117,40 @@ class _MainScreenState extends State<MainScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: IndexedStack(index: _selectedIndex, children: _pages),
-      bottomNavigationBar: Container(
-        height: 78,
-        decoration: BoxDecoration(
-          color: AppColors.card,
-          border: Border(top: BorderSide(color: AppColors.border, width: 1)),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: [
-            _buildNavItem(0, Icons.home_outlined, 'Ana Sayfa'),
-            _buildNavItem(1, Icons.newspaper_rounded, 'Haberler'),
-            _buildNavItem(2, Icons.show_chart_rounded, 'Piyasa'),
-            _buildNavItem(3, Icons.account_balance_wallet_outlined, 'Cüzdan'),
-            _buildNavItem(4, Icons.person_outline_rounded, 'Profil'),
-          ],
-        ),
-      ),
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: ThemeController.instance,
+      builder: (context, mode, _) {
+        return KeyedSubtree(
+          key: ValueKey(mode),
+          child: Scaffold(
+            backgroundColor: AppColors.background,
+            body: IndexedStack(index: _selectedIndex, children: _pages),
+            bottomNavigationBar: Container(
+              height: 78,
+              decoration: BoxDecoration(
+                color: AppColors.card,
+                border: Border(
+                  top: BorderSide(color: AppColors.border, width: 1),
+                ),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  _buildNavItem(0, Icons.home_outlined, 'Ana Sayfa'),
+                  _buildNavItem(1, Icons.newspaper_rounded, 'Haberler'),
+                  _buildNavItem(2, Icons.show_chart_rounded, 'Piyasa'),
+                  _buildNavItem(
+                    3,
+                    Icons.account_balance_wallet_outlined,
+                    'Cüzdan',
+                  ),
+                  _buildNavItem(4, Icons.person_outline_rounded, 'Profil'),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 
