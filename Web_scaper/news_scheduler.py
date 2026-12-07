@@ -52,6 +52,19 @@ def run_all_scrapers_once(
         "duration_seconds": 0
     }
 
+    # 0. Hisse Fiyat Eşleştirmesi ve Toplama (Öncelikli: konteyner açılır açılmaz tüm 65 hisse güncellensin)
+    if include_prices:
+        try:
+            logger.info("📈 [FİYAT] BIST Hisse Fiyat Eşleme ve Toplayıcı çalıştırılıyor...")
+            quotes = price_scraper.fetch_and_append_quotes(
+                sync_backend=sync_backend,
+                include_history=include_price_history,
+            )
+            results["quotes"] = {"count": len(quotes), "status": "success"}
+        except Exception as e:
+            logger.error(f"❌ Fiyat toplayıcı hatası: {e}")
+            results["quotes"] = {"count": 0, "status": "error", "error": str(e)}
+
     # 1. Bloomberg HT Botu
     try:
         logger.info("📡 [1/5] Bloomberg HT botu çalıştırılıyor...")
@@ -100,19 +113,6 @@ def run_all_scrapers_once(
             results["sources"]["KAP"] = {"count": 0, "status": "error", "error": str(e)}
     else:
         results["sources"]["KAP"] = {"count": 0, "status": "skipped", "note": "KAP bağımsız cron ile çalıştırılır"}
-
-    # 6. Hisse Fiyat Eşleştirmesi ve Toplama
-    if include_prices:
-        try:
-            logger.info("📈 [FİYAT] BIST Hisse Fiyat Eşleme ve Toplayıcı çalıştırılıyor...")
-            quotes = price_scraper.fetch_and_append_quotes(
-                sync_backend=sync_backend,
-                include_history=include_price_history,
-            )
-            results["quotes"] = {"count": len(quotes), "status": "success"}
-        except Exception as e:
-            logger.error(f"❌ Fiyat toplayıcı hatası: {e}")
-            results["quotes"] = {"count": 0, "status": "error", "error": str(e)}
 
     duration = (datetime.now() - start_time).total_seconds()
     results["duration_seconds"] = round(duration, 2)

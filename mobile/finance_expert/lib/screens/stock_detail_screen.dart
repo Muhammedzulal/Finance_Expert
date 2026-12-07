@@ -289,6 +289,296 @@ class _StockDetailScreenState extends State<StockDetailScreen> {
     return analysis.formations[idx];
   }
 
+  Future<void> _openFullScreenChart(List<Quote> points) async {
+    final List<DetectedFormation> formations =
+        _chartAnalysis?.formations ?? const [];
+    final bool isDark = AppColors.card.computeLuminance() < 0.4;
+    final Color peakColor =
+        isDark ? const Color(0xFFFB923C) : const Color(0xFFEA580C);
+    final Color troughColor =
+        isDark ? const Color(0xFFC084FC) : const Color(0xFF7C3AED);
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.card,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (sheetCtx) {
+        return StatefulBuilder(
+          builder: (ctx, setSheetState) {
+            final DetectedFormation? active = formations.isEmpty
+                ? null
+                : formations[_selectedFormationIndex.clamp(
+                    0,
+                    formations.length - 1,
+                  )];
+
+            return SafeArea(
+              child: DraggableScrollableSheet(
+                initialChildSize: 0.88,
+                minChildSize: 0.65,
+                maxChildSize: 0.96,
+                expand: false,
+                builder: (_, scrollController) {
+                  return ListView(
+                    controller: scrollController,
+                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
+                    children: [
+                      Center(
+                        child: Container(
+                          width: 40,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: AppColors.border,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  '${widget.symbol} · Detaylı Formasyon Grafiği',
+                                  style: TextStyle(
+                                    color: AppColors.textPrimary,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  'İki parmakla grafiği yakınlaştırıp inceleyebilirsiniz.',
+                                  style: TextStyle(
+                                    color: AppColors.subtle,
+                                    fontSize: 11.5,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          IconButton(
+                            onPressed: () => Navigator.pop(sheetCtx),
+                            icon: Icon(
+                              Icons.close_rounded,
+                              color: AppColors.muted,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          ChoiceChip(
+                            selected: !_candlestick,
+                            label: const Text('Çizgi'),
+                            selectedColor: AppColors.accent,
+                            labelStyle: TextStyle(
+                              color: !_candlestick
+                                  ? Colors.white
+                                  : AppColors.textPrimary,
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                            ),
+                            backgroundColor: AppColors.background,
+                            onSelected: (_) {
+                              setState(() => _candlestick = false);
+                              setSheetState(() {});
+                            },
+                          ),
+                          const SizedBox(width: 8),
+                          ChoiceChip(
+                            selected: _candlestick,
+                            label: const Text('Mum'),
+                            selectedColor: AppColors.accent,
+                            labelStyle: TextStyle(
+                              color: _candlestick
+                                  ? Colors.white
+                                  : AppColors.textPrimary,
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                            ),
+                            backgroundColor: AppColors.background,
+                            onSelected: (_) {
+                              setState(() => _candlestick = true);
+                              setSheetState(() {});
+                            },
+                          ),
+                          const Spacer(),
+                          FilterChip(
+                            selected: _showFormationOverlay,
+                            label: const Text('Formasyon'),
+                            selectedColor: AppColors.warning,
+                            checkmarkColor: Colors.white,
+                            labelStyle: TextStyle(
+                              color: _showFormationOverlay
+                                  ? Colors.white
+                                  : AppColors.textPrimary,
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                            ),
+                            backgroundColor: AppColors.background,
+                            onSelected: (v) {
+                              setState(() => _showFormationOverlay = v);
+                              setSheetState(() {});
+                            },
+                          ),
+                        ],
+                      ),
+                      if (formations.length > 1) ...[
+                        const SizedBox(height: 10),
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: List.generate(formations.length, (idx) {
+                              final DetectedFormation f = formations[idx];
+                              final bool selected =
+                                  idx == _selectedFormationIndex;
+                              final Color c = f.signal == FormationSignal.bullish
+                                  ? AppColors.accent
+                                  : f.signal == FormationSignal.bearish
+                                      ? AppColors.negative
+                                      : AppColors.warning;
+                              return Padding(
+                                padding: const EdgeInsets.only(right: 6),
+                                child: ChoiceChip(
+                                  selected: selected,
+                                  checkmarkColor: Colors.white,
+                                  selectedColor: c,
+                                  backgroundColor: AppColors.background,
+                                  side: BorderSide(
+                                    color: selected ? c : AppColors.border,
+                                  ),
+                                  label: Text(
+                                    '${f.shortName} (%${f.confidence})',
+                                    style: TextStyle(
+                                      color: selected
+                                          ? Colors.white
+                                          : AppColors.textPrimary,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  onSelected: (_) {
+                                    setState(() {
+                                      _selectedFormationIndex = idx;
+                                      _showFormationOverlay = true;
+                                    });
+                                    setSheetState(() {});
+                                  },
+                                ),
+                              );
+                            }),
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 12),
+                      InteractiveViewer(
+                        minScale: 1.0,
+                        maxScale: 3.5,
+                        child: PriceChart(
+                          points: points,
+                          height: 340,
+                          candlestick: _candlestick,
+                          formation: active,
+                          showFormation: _showFormationOverlay,
+                        ),
+                      ),
+                      if (active != null) ...[
+                        const SizedBox(height: 16),
+                        Text(
+                          active.explanation,
+                          style: TextStyle(
+                            color: AppColors.textBody,
+                            fontSize: 13,
+                            height: 1.5,
+                          ),
+                        ),
+                        if (active.pivots.isNotEmpty) ...[
+                          const SizedBox(height: 14),
+                          Text(
+                            'Grafik Üzerindeki Noktalar',
+                            style: TextStyle(
+                              color: AppColors.textPrimary,
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: List.generate(active.pivots.length, (i) {
+                              final FormationPoint p = active.pivots[i];
+                              final Color c =
+                                  p.isPeak ? peakColor : troughColor;
+                              final String numBadge = p.label.trim().length <= 2
+                                  ? p.label.trim()
+                                  : '${i + 1}';
+                              return Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.background,
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(
+                                    color: c.withValues(alpha: 0.55),
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Container(
+                                      width: 18,
+                                      height: 18,
+                                      alignment: Alignment.center,
+                                      decoration: BoxDecoration(
+                                        color: c,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: Text(
+                                        numBadge,
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 9.5,
+                                          fontWeight: FontWeight.w900,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      '${p.label}: ${formatMoney(p.price)}',
+                                      style: TextStyle(
+                                        color: AppColors.textPrimary,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            }),
+                          ),
+                        ],
+                      ],
+                    ],
+                  );
+                },
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
   Future<void> _openTrade(bool isBuy) async {
     await Navigator.push(
       context,
@@ -527,6 +817,21 @@ class _StockDetailScreenState extends State<StockDetailScreen> {
                         () => _showFormationOverlay = !_showFormationOverlay,
                       ),
                     ),
+                    if (history != null && history.points.length >= 2)
+                      IconButton(
+                        tooltip: 'Grafiği Büyüt',
+                        constraints: const BoxConstraints(
+                          minWidth: 34,
+                          minHeight: 32,
+                        ),
+                        padding: EdgeInsets.zero,
+                        icon: Icon(
+                          Icons.open_in_full_rounded,
+                          size: 17,
+                          color: AppColors.textPrimary,
+                        ),
+                        onPressed: () => _openFullScreenChart(history.points),
+                      ),
                   ],
                 ),
               ),
@@ -534,17 +839,69 @@ class _StockDetailScreenState extends State<StockDetailScreen> {
           ),
           const SizedBox(height: 14),
           if (_loadingChart)
-            const LoadingBox(height: 220)
-          else if (history != null)
+            const LoadingBox(height: 260)
+          else if (history != null) ...[
             PriceChart(
               points: history.points,
-              height: 220,
+              height: 260,
               candlestick: _candlestick,
               formation: _activeFormation,
               showFormation: _showFormationOverlay,
-            )
+              onExpand: history.points.length >= 2
+                  ? () => _openFullScreenChart(history.points)
+                  : null,
+            ),
+            if ((_chartAnalysis?.formations.length ?? 0) > 1) ...[
+              const SizedBox(height: 10),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: List.generate(
+                    _chartAnalysis!.formations.length,
+                    (idx) {
+                      final DetectedFormation f =
+                          _chartAnalysis!.formations[idx];
+                      final bool selected = idx == _selectedFormationIndex;
+                      final Color c = f.signal == FormationSignal.bullish
+                          ? AppColors.accent
+                          : f.signal == FormationSignal.bearish
+                              ? AppColors.negative
+                              : AppColors.warning;
+                      return Padding(
+                        padding: const EdgeInsets.only(right: 6),
+                        child: ChoiceChip(
+                          selected: selected,
+                          visualDensity: VisualDensity.compact,
+                          checkmarkColor: Colors.white,
+                          selectedColor: c,
+                          backgroundColor: AppColors.background,
+                          side: BorderSide(
+                            color: selected ? c : AppColors.border,
+                          ),
+                          label: Text(
+                            '${f.shortName} (%${f.confidence})',
+                            style: TextStyle(
+                              color: selected
+                                  ? Colors.white
+                                  : AppColors.textPrimary,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          onSelected: (_) => setState(() {
+                            _selectedFormationIndex = idx;
+                            _showFormationOverlay = true;
+                          }),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ],
+          ]
           else
-            const LoadingBox(height: 220),
+            const LoadingBox(height: 260),
           if (_ownedQuantity != null) ...[
             const SizedBox(height: 16),
             Divider(color: AppColors.border, height: 1),

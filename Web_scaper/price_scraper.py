@@ -10,10 +10,12 @@ Bu modül:
 """
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
 import logging
 import os
 import re
+import threading
 import time
 import urllib.request
 from datetime import datetime, timezone
@@ -91,6 +93,8 @@ class StockPriceMatcher:
 
     def __init__(self):
         self._symbol_slug_cache: dict[str, str] = {}
+        self._slug_lock = threading.Lock()
+        self._slugs_warmed = False
         self._init_slug_cache()
 
     def _init_slug_cache(self):
@@ -126,31 +130,44 @@ class StockPriceMatcher:
         }
         self._symbol_slug_cache.update(common_slugs)
 
-    def _discover_mynet_slug(self, symbol: str) -> str | None:
-        """Mynet hisseler sayfasından sembole ait slug'ı bulur."""
-        clean_sym = symbol.upper().strip()
-        if clean_sym in self._symbol_slug_cache:
-            return self._symbol_slug_cache[clean_sym]
+    def warm_mynet_slugs(self) -> None:
+        """Mynet hisseler dizinini tek istekte okuyup tüm sembol slug'larını önbelleğe alır."""
+        with self._slug_lock:
+            if self._slugs_warmed:
+                return
+            self._slugs_warmed = True
 
         try:
             from bs4 import BeautifulSoup
             url = "https://finans.mynet.com/borsa/hisseler/"
             req = urllib.request.Request(url, headers=HEADERS)
             with urllib.request.urlopen(req, timeout=10) as r:
-                soup = BeautifulSoup(r.read(), 'html.parser')
-                for a in soup.find_all('a', href=True):
-                    href = a['href']
-                    if '/borsa/hisseler/' in href:
-                        slug = href.split('/borsa/hisseler/')[-1].strip('/')
+                soup = BeautifulSoup(r.read(), "html.parser")
+                discovered: dict[str, str] = {}
+                for a in soup.find_all("a", href=True):
+                    href = a["href"]
+                    if "/borsa/hisseler/" in href:
+                        slug = href.split("/borsa/hisseler/")[-1].strip("/")
                         if slug:
-                            s = slug.split('-')[0].upper()
-                            self._symbol_slug_cache[s] = slug
-                            if s == clean_sym:
-                                return slug
+                            s = slug.split("-")[0].upper()
+                            discovered[s] = slug
+                if discovered:
+                    with self._slug_lock:
+                        self._symbol_slug_cache.update(discovered)
         except Exception as e:
-            logger.warning(f"⚠️ Mynet slug keşif hatası: {e}")
+            logger.warning(f"⚠️ Mynet slug dizini alınamadı: {e}")
 
-        return None
+    def _discover_mynet_slug(self, symbol: str) -> str | None:
+        """Mynet hisseler sayfasından sembole ait slug'ı bulur."""
+        clean_sym = symbol.upper().strip()
+        with self._slug_lock:
+            cached = self._symbol_slug_cache.get(clean_sym)
+        if cached:
+            return cached
+
+        self.warm_mynet_slugs()
+        with self._slug_lock:
+            return self._symbol_slug_cache.get(clean_sym)
 
     def fetch_price_from_mynet(self, symbol: str) -> tuple[str | None, str | None]:
         """Mynet Finans sayfasından anlık hisse fiyatını çeker.
@@ -341,11 +358,14 @@ def fetch_and_append_quotes(
     include_history: bool = True,
     history_days: int = 30,
 ) -> list[dict]:
-    """Hedef hisse sembolleri için fiyatları (ve geçmiş seriyi) çeker, yerel arşivi günceller ve backend'e iletir."""
+    """Hedef hisse sembolleri için güncel fiyatları paralel çekip hemen backend'e aktarır,
+    ardından istenirse geçmiş kapanış serisini ekler."""
     target_symbols = symbols or DEFAULT_TRACKED_SYMBOLS
     matcher = StockPriceMatcher()
 
-    logger.info(f"🔄 [{datetime.now().strftime('%H:%M:%S')}] {len(target_symbols)} hisse için piyasa fiyatları toplanıyor...")
+    logger.info(
+        f"🔄 [{datetime.now().strftime('%H:%M:%S')}] {len(target_symbols)} hisse için piyasa fiyatları paralel toplanıyor..."
+    )
     existing_quotes = load_existing_quotes()
     existing_keys = {
         (q.get("symbol"), q.get("provider"), q.get("as_of"))
@@ -354,48 +374,89 @@ def fetch_and_append_quotes(
     }
     new_quotes: list[dict] = []
 
-    for sym in target_symbols:
-        # 1. Grafik için çok günlük kapanış geçmişi (yfinance)
-        if include_history and history_days > 1:
-            hist_quotes = matcher.fetch_price_history_from_yfinance(sym, period="3mo", limit=history_days)
-            added_hist = 0
-            for hq in hist_quotes:
-                key = (hq["symbol"], hq["provider"], hq["as_of"])
-                if key not in existing_keys:
-                    existing_keys.add(key)
-                    existing_quotes.append(hq)
-                    new_quotes.append(hq)
-                    added_hist += 1
-            if added_hist:
-                logger.info(f"   📊 {sym}: {added_hist} günlük geçmiş fiyat eklendi (son: {hist_quotes[-1]['price']} TRY)")
+    client = BackendClient() if sync_backend else None
+    active_symbols = client.get_active_stocks() if client else None
 
-        # 2. Güncel anlık/son fiyat
-        q = matcher.get_stock_quote(sym)
-        if q:
-            key = (q["symbol"], q["provider"], q["as_of"])
-            if key not in existing_keys:
-                existing_keys.add(key)
-                existing_quotes.append(q)
-                new_quotes.append(q)
-            logger.info(f"   📈 {q['symbol']}: {q['price']} TRY ({q['provider']})")
-
-    # Tarihe göre sırala (eskiden yeniye) ve son 3000 kaydı sakla (21+ hisse x 30+ gün rahatça sığar)
-    existing_quotes.sort(key=lambda item: (item.get("symbol", ""), item.get("as_of", "")))
-    existing_quotes = existing_quotes[-3000:]
-    save_quotes(existing_quotes)
-
-    if sync_backend and new_quotes:
-        client = BackendClient()
-        active_symbols = client.get_active_stocks()
-        logger.info(f"📡 {len(new_quotes)} adet fiyat kaydı backend'e aktarılıyor ({client.base_url})...")
-        stats = client.send_quotes_batch(new_quotes, active_symbols=active_symbols)
+    def _flush_to_backend(batch: list[dict], label: str) -> None:
+        if not (client and batch):
+            return
+        logger.info(f"📡 {len(batch)} adet {label} kaydı backend'e aktarılıyor ({client.base_url})...")
+        stats = client.send_quotes_batch(batch, active_symbols=active_symbols)
         logger.info(
-            f"   Sonuç: {stats['created']} yeni, {stats['duplicate']} tekrar, "
+            f"   Sonuç ({label}): {stats['created']} yeni, {stats['duplicate']} tekrar, "
             f"{stats.get('skipped_unknown', 0)} atlanan, {stats['failed']} hata."
         )
         for d in stats.get("details", []):
             if d.get("status") == "failed":
                 logger.error(f"   ❌ Fiyat hatası [{d.get('symbol')}] HTTP {d.get('code')}: {d.get('error')}")
+
+    # 1. Önce Mynet slug dizinini tek seferde ısıt ve TÜM hisselerin güncel fiyatlarını paralel çek (~10 sn)
+    matcher.warm_mynet_slugs()
+    live_batch: list[dict] = []
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        futures = {pool.submit(matcher.get_stock_quote, sym): sym for sym in target_symbols}
+        for fut in as_completed(futures):
+            sym = futures[fut]
+            try:
+                q = fut.result()
+            except Exception as e:
+                logger.warning(f"⚠️ Güncel fiyat hatası [{sym}]: {e}")
+                continue
+            if q:
+                key = (q["symbol"], q["provider"], q["as_of"])
+                if key not in existing_keys:
+                    existing_keys.add(key)
+                    existing_quotes.append(q)
+                    new_quotes.append(q)
+                    live_batch.append(q)
+                logger.info(f"   📈 {q['symbol']}: {q['price']} TRY ({q['provider']})")
+
+    # Güncel fiyatların tamamını geçmiş çekimini beklemeden ANINDA backend'e yaz!
+    _flush_to_backend(live_batch, "güncel fiyat")
+
+    # 2. Grafik için çok günlük kapanış geçmişi (yfinance) — paralel ve paket paket aktarılır
+    if include_history and history_days > 1:
+        hist_batch: list[dict] = []
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            futures = {
+                pool.submit(
+                    matcher.fetch_price_history_from_yfinance,
+                    sym,
+                    "3mo",
+                    history_days,
+                ): sym
+                for sym in target_symbols
+            }
+            for fut in as_completed(futures):
+                sym = futures[fut]
+                try:
+                    hist_quotes = fut.result()
+                except Exception as e:
+                    logger.warning(f"⚠️ Geçmiş fiyat hatası [{sym}]: {e}")
+                    continue
+                added_hist = 0
+                for hq in hist_quotes:
+                    key = (hq["symbol"], hq["provider"], hq["as_of"])
+                    if key not in existing_keys:
+                        existing_keys.add(key)
+                        existing_quotes.append(hq)
+                        new_quotes.append(hq)
+                        hist_batch.append(hq)
+                        added_hist += 1
+                if added_hist:
+                    logger.info(
+                        f"   📊 {sym}: {added_hist} günlük geçmiş fiyat eklendi (son: {hist_quotes[-1]['price']} TRY)"
+                    )
+                if len(hist_batch) >= 200:
+                    _flush_to_backend(hist_batch, "geçmiş fiyat")
+                    hist_batch = []
+        if hist_batch:
+            _flush_to_backend(hist_batch, "geçmiş fiyat")
+
+    # Tarihe göre sırala (eskiden yeniye) ve son 3000 kaydı sakla
+    existing_quotes.sort(key=lambda item: (item.get("symbol", ""), item.get("as_of", "")))
+    existing_quotes = existing_quotes[-3000:]
+    save_quotes(existing_quotes)
 
     return new_quotes
 
