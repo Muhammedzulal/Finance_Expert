@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -26,6 +28,7 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
   NewsAnalysis? _analysis;
   bool _analysisLoaded = false;
   bool _saved = false;
+  Timer? _analysisTimer;
 
   @override
   void initState() {
@@ -40,7 +43,23 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
       _analysisLoaded = true;
     } else {
       _loadAnalysis();
+      _analysisTimer = Timer.periodic(
+        const Duration(seconds: 20),
+        (_) {
+          if (_analysis != null) {
+            _analysisTimer?.cancel();
+          } else {
+            _loadAnalysis();
+          }
+        },
+      );
     }
+  }
+
+  @override
+  void dispose() {
+    _analysisTimer?.cancel();
+    super.dispose();
   }
 
   Future<void> _loadAnalysis() async {
@@ -48,6 +67,9 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
       widget.item.newsId,
     );
     if (!mounted) return;
+    if (a != null) {
+      _analysisTimer?.cancel();
+    }
     setState(() {
       _analysis = a;
       _analysisLoaded = true;

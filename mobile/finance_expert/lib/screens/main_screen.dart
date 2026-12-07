@@ -243,7 +243,7 @@ class _HomeTabState extends State<HomeTab> {
     AppEvents.portfolioChanged.addListener(_loadValuation);
     _loadAll();
     _autoRefreshTimer = Timer.periodic(
-      const Duration(seconds: 60),
+      const Duration(seconds: 20),
       (_) => _refreshSilently(),
     );
   }

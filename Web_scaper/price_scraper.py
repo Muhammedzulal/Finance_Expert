@@ -332,24 +332,29 @@ class StockPriceMatcher:
         return quotes
 
 
+_QUOTES_FILE_LOCK = threading.Lock()
+
+
 def load_existing_quotes() -> list[dict]:
     """Yerel kaydedilmiş quote geçmişini yükler."""
-    if QUOTES_FILE.exists():
-        try:
-            with open(QUOTES_FILE, "r", encoding="utf-8") as f:
-                return json.load(f)
-        except Exception:
-            pass
+    with _QUOTES_FILE_LOCK:
+        if QUOTES_FILE.exists():
+            try:
+                with open(QUOTES_FILE, "r", encoding="utf-8") as f:
+                    return json.load(f)
+            except Exception:
+                pass
     return []
 
 
 def save_quotes(quotes: list[dict]):
     """Quote listesini yerel dosyaya yazar."""
-    try:
-        with open(QUOTES_FILE, "w", encoding="utf-8") as f:
-            json.dump(quotes, f, ensure_ascii=False, indent=4)
-    except Exception as e:
-        logger.error(f"❌ Fiyatlar dosyaya yazılamadı: {e}")
+    with _QUOTES_FILE_LOCK:
+        try:
+            with open(QUOTES_FILE, "w", encoding="utf-8") as f:
+                json.dump(quotes, f, ensure_ascii=False, indent=4)
+        except Exception as e:
+            logger.error(f"❌ Fiyatlar dosyaya yazılamadı: {e}")
 
 
 def fetch_and_append_quotes(

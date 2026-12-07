@@ -35,9 +35,9 @@ class _MarketScreenState extends State<MarketScreen> {
     super.initState();
     _searchController.addListener(() => setState(() {}));
     _load();
-    // Her 1 dakikada bir hisse fiyatlarını sessizce güncelle.
+    // Her 20 saniyede bir hisse fiyatlarını sessizce güncelle.
     _autoRefreshTimer = Timer.periodic(
-      const Duration(seconds: 60),
+      const Duration(seconds: 20),
       (_) => _load(silent: true),
     );
   }

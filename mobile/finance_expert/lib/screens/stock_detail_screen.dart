@@ -29,7 +29,8 @@ class StockDetailScreen extends StatefulWidget {
   State<StockDetailScreen> createState() => _StockDetailScreenState();
 }
 
-class _StockDetailScreenState extends State<StockDetailScreen> {
+class _StockDetailScreenState extends State<StockDetailScreen>
+    with WidgetsBindingObserver {
   final FinanceRepository _repo = FinanceRepository.instance;
 
   Loaded<Quote?>? _quote;
@@ -50,18 +51,27 @@ class _StockDetailScreenState extends State<StockDetailScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     AppEvents.portfolioChanged.addListener(_loadPosition);
     PriceAlertService.instance.addListener(_onAlertsChanged);
     _load();
-    // Her 1 dakikada bir son fiyat, haber ve AI yorumlarını sessizce yenile.
+    // Her 20 saniyede bir son fiyat, grafik, haber ve pozisyonu sessizce yenile.
     _autoRefreshTimer = Timer.periodic(
-      const Duration(seconds: 60),
+      const Duration(seconds: 20),
       (_) => _refreshSilently(),
     );
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _refreshSilently();
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _autoRefreshTimer?.cancel();
     AppEvents.portfolioChanged.removeListener(_loadPosition);
     PriceAlertService.instance.removeListener(_onAlertsChanged);
@@ -89,6 +99,39 @@ class _StockDetailScreenState extends State<StockDetailScreen> {
     symbol: widget.symbol,
     currentPrice: _quote?.data?.price,
   );
+
+  Widget _chartToolbarBtn({
+    required String tooltip,
+    required IconData icon,
+    required bool active,
+    required Color activeColor,
+    Color? idleColor,
+    required VoidCallback onTap,
+  }) {
+    return Tooltip(
+      message: tooltip,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: Container(
+          width: 32,
+          height: 30,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: active
+                ? activeColor.withValues(alpha: 0.16)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Icon(
+            icon,
+            size: 17,
+            color: active ? activeColor : (idleColor ?? AppColors.muted),
+          ),
+        ),
+      ),
+    );
+  }
 
   Widget _buildAlertButton() {
     final PriceAlert? alert = PriceAlertService.instance.alertFor(
@@ -192,13 +235,21 @@ class _StockDetailScreenState extends State<StockDetailScreen> {
       if (!mounted) return;
       final Loaded<PriceHistory> loadedHistory =
           results[1] as Loaded<PriceHistory>;
+      final ChartAnalysisResult nextAnalysis = ChartPatternAnalyzer.analyze(
+        loadedHistory.data.points,
+      );
       setState(() {
         _quote = results[0] as Loaded<Quote?>;
         _history = loadedHistory;
-        _chartAnalysis = ChartPatternAnalyzer.analyze(
-          loadedHistory.data.points,
-        );
-        _selectedFormationIndex = 0;
+        _chartAnalysis = nextAnalysis;
+        if (nextAnalysis.formations.isEmpty) {
+          _selectedFormationIndex = 0;
+        } else {
+          _selectedFormationIndex = _selectedFormationIndex.clamp(
+            0,
+            nextAnalysis.formations.length - 1,
+          );
+        }
       });
     } catch (e) {
       if (!mounted) return;
@@ -723,119 +774,98 @@ class _StockDetailScreenState extends State<StockDetailScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          Row(
-            children: [
-              ...[
-                ('1d', '1G'),
-                ('5d', '5G'),
-                ('1mo', '1A'),
-                ('1y', '1Y'),
-              ].map((entry) {
-                final bool active = _selectedRange == entry.$1;
-                return Padding(
-                  padding: const EdgeInsets.only(right: 6),
-                  child: InkWell(
-                    onTap: () => _changeRange(entry.$1),
-                    borderRadius: BorderRadius.circular(10),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 11,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: active ? AppColors.accent : AppColors.chip,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        entry.$2,
-                        style: TextStyle(
-                          color: active ? Colors.white : AppColors.textPrimary,
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              }),
-              const Spacer(),
-              Container(
-                decoration: BoxDecoration(
-                  color: AppColors.chip,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Row(
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    IconButton(
-                      tooltip: 'Çizgi Grafik',
-                      constraints: const BoxConstraints(
-                        minWidth: 34,
-                        minHeight: 32,
-                      ),
-                      padding: EdgeInsets.zero,
-                      icon: Icon(
-                        Icons.show_chart_rounded,
-                        size: 18,
-                        color: !_candlestick
-                            ? AppColors.accent
-                            : AppColors.muted,
-                      ),
-                      onPressed: () => setState(() => _candlestick = false),
-                    ),
-                    IconButton(
-                      tooltip: 'Mum Grafik',
-                      constraints: const BoxConstraints(
-                        minWidth: 34,
-                        minHeight: 32,
-                      ),
-                      padding: EdgeInsets.zero,
-                      icon: Icon(
-                        Icons.candlestick_chart_rounded,
-                        size: 18,
-                        color: _candlestick
-                            ? AppColors.accent
-                            : AppColors.muted,
-                      ),
-                      onPressed: () => setState(() => _candlestick = true),
-                    ),
-                    IconButton(
-                      tooltip: 'Formasyon Çizimi',
-                      constraints: const BoxConstraints(
-                        minWidth: 34,
-                        minHeight: 32,
-                      ),
-                      padding: EdgeInsets.zero,
-                      icon: Icon(
-                        Icons.auto_graph_rounded,
-                        size: 18,
-                        color: _showFormationOverlay
-                            ? AppColors.warning
-                            : AppColors.muted,
-                      ),
-                      onPressed: () => setState(
-                        () => _showFormationOverlay = !_showFormationOverlay,
-                      ),
-                    ),
-                    if (history != null && history.points.length >= 2)
-                      IconButton(
-                        tooltip: 'Grafiği Büyüt',
-                        constraints: const BoxConstraints(
-                          minWidth: 34,
-                          minHeight: 32,
+                    ('1d', '1G'),
+                    ('5d', '5G'),
+                    ('1mo', '1A'),
+                    ('1y', '1Y'),
+                  ].map((entry) {
+                    final bool active = _selectedRange == entry.$1;
+                    return Padding(
+                      padding: const EdgeInsets.only(right: 5),
+                      child: InkWell(
+                        onTap: () => _changeRange(entry.$1),
+                        borderRadius: BorderRadius.circular(9),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: active ? AppColors.accent : AppColors.chip,
+                            borderRadius: BorderRadius.circular(9),
+                          ),
+                          child: Text(
+                            entry.$2,
+                            style: TextStyle(
+                              color: active
+                                  ? Colors.white
+                                  : AppColors.textPrimary,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                         ),
-                        padding: EdgeInsets.zero,
-                        icon: Icon(
-                          Icons.open_in_full_rounded,
-                          size: 17,
-                          color: AppColors.textPrimary,
-                        ),
-                        onPressed: () => _openFullScreenChart(history.points),
                       ),
-                  ],
+                    );
+                  }).toList(),
                 ),
-              ),
-            ],
+                Container(
+                  padding: const EdgeInsets.all(2),
+                  decoration: BoxDecoration(
+                    color: AppColors.chip,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _chartToolbarBtn(
+                        tooltip: 'Çizgi Grafik',
+                        icon: Icons.show_chart_rounded,
+                        active: !_candlestick,
+                        activeColor: AppColors.accent,
+                        onTap: () => setState(() => _candlestick = false),
+                      ),
+                      _chartToolbarBtn(
+                        tooltip: 'Mum Grafik',
+                        icon: Icons.candlestick_chart_rounded,
+                        active: _candlestick,
+                        activeColor: AppColors.accent,
+                        onTap: () => setState(() => _candlestick = true),
+                      ),
+                      _chartToolbarBtn(
+                        tooltip: 'Formasyon Çizimi',
+                        icon: Icons.auto_graph_rounded,
+                        active: _showFormationOverlay,
+                        activeColor: AppColors.warning,
+                        onTap: () => setState(
+                          () => _showFormationOverlay = !_showFormationOverlay,
+                        ),
+                      ),
+                      if (history != null && history.points.length >= 2)
+                        _chartToolbarBtn(
+                          tooltip: 'Grafiği Büyüt',
+                          icon: Icons.open_in_full_rounded,
+                          active: false,
+                          activeColor: AppColors.textPrimary,
+                          idleColor: AppColors.textPrimary,
+                          onTap: () => _openFullScreenChart(history.points),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 14),
           if (_loadingChart)

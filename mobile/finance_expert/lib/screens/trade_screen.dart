@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -38,7 +40,9 @@ class _TradeScreenState extends State<TradeScreen> {
   bool _loading = true;
   bool _loadingQuote = false;
   bool _submitting = false;
+  bool _refreshing = false;
   String? _error;
+  Timer? _autoRefreshTimer;
 
   String? _pendingKey;
   String? _pendingSignature;
@@ -50,13 +54,50 @@ class _TradeScreenState extends State<TradeScreen> {
     _quantityController.addListener(() => setState(() {}));
     _limitPriceController.addListener(() => setState(() {}));
     _load();
+    _autoRefreshTimer = Timer.periodic(
+      const Duration(seconds: 20),
+      (_) => _refreshSilently(),
+    );
   }
 
   @override
   void dispose() {
+    _autoRefreshTimer?.cancel();
     _quantityController.dispose();
     _limitPriceController.dispose();
     super.dispose();
+  }
+
+  Future<void> _refreshSilently() async {
+    if (!mounted || _refreshing || _submitting) return;
+    _refreshing = true;
+    try {
+      final String? sym = _symbol;
+      Valuation? valuation = _valuation;
+      List<LimitOrder> orders = _limitOrders;
+      Quote? quote = _quote;
+      try {
+        valuation = (await _repo.valuation()).data;
+      } catch (_) {}
+      try {
+        orders = await _repo.limitOrders();
+      } catch (_) {}
+      if (sym != null) {
+        try {
+          quote = (await _repo.quote(sym)).data;
+        } catch (_) {}
+      }
+      if (!mounted) return;
+      setState(() {
+        _valuation = valuation;
+        _limitOrders = orders;
+        if (sym == _symbol && quote != null) {
+          _quote = quote;
+        }
+      });
+    } finally {
+      _refreshing = false;
+    }
   }
 
   Future<void> _load() async {

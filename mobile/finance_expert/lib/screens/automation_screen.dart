@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -35,7 +37,9 @@ class _AutomationScreenState extends State<AutomationScreen> {
   bool _loading = true;
   bool _loadingQuote = false;
   bool _submitting = false;
+  bool _refreshing = false;
   String? _error;
+  Timer? _autoRefreshTimer;
 
   @override
   void initState() {
@@ -46,6 +50,10 @@ class _AutomationScreenState extends State<AutomationScreen> {
     _sellCtrl.addListener(_onInputChanged);
     _stopLossCtrl.addListener(_onInputChanged);
     _load();
+    _autoRefreshTimer = Timer.periodic(
+      const Duration(seconds: 20),
+      (_) => _refreshSilently(),
+    );
   }
 
   void _onInputChanged() {
@@ -54,11 +62,44 @@ class _AutomationScreenState extends State<AutomationScreen> {
 
   @override
   void dispose() {
+    _autoRefreshTimer?.cancel();
     _qtyCtrl.dispose();
     _buyCtrl.dispose();
     _sellCtrl.dispose();
     _stopLossCtrl.dispose();
     super.dispose();
+  }
+
+  Future<void> _refreshSilently() async {
+    if (!mounted || _refreshing || _submitting) return;
+    _refreshing = true;
+    try {
+      final String? sym = _symbol;
+      Valuation? valuation = _valuation;
+      List<TradeAutomation> autos = _automations;
+      Quote? quote = _quote;
+      try {
+        valuation = (await _repo.valuation()).data;
+      } catch (_) {}
+      try {
+        autos = await _repo.automations();
+      } catch (_) {}
+      if (sym != null) {
+        try {
+          quote = (await _repo.quote(sym)).data;
+        } catch (_) {}
+      }
+      if (!mounted) return;
+      setState(() {
+        _valuation = valuation;
+        _automations = autos;
+        if (sym == _symbol && quote != null) {
+          _quote = quote;
+        }
+      });
+    } finally {
+      _refreshing = false;
+    }
   }
 
   Future<void> _load() async {

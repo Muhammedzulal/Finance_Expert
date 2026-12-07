@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../data/finance_repository.dart';
@@ -20,16 +22,24 @@ class PriceAlertsScreen extends StatefulWidget {
 class _PriceAlertsScreenState extends State<PriceAlertsScreen> {
   final PriceAlertService _service = PriceAlertService.instance;
   bool _checking = false;
+  Timer? _autoRefreshTimer;
 
   @override
   void initState() {
     super.initState();
     _service.addListener(_onChange);
     _service.load();
+    _autoRefreshTimer = Timer.periodic(
+      const Duration(seconds: 20),
+      (_) {
+        if (!_checking) _service.check();
+      },
+    );
   }
 
   @override
   void dispose() {
+    _autoRefreshTimer?.cancel();
     _service.removeListener(_onChange);
     super.dispose();
   }

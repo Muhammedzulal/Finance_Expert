@@ -34,7 +34,7 @@ class _NewsScreenState extends State<NewsScreen> {
     SavedNewsStore.instance.load();
     _load();
     _timer = Timer.periodic(
-      const Duration(seconds: 60),
+      const Duration(seconds: 30),
       (_) => _load(silent: true),
     );
   }

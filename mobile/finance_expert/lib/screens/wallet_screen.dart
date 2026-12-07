@@ -37,9 +37,9 @@ class _WalletScreenState extends State<WalletScreen> {
     super.initState();
     AppEvents.portfolioChanged.addListener(_load);
     _load();
-    // Her 1 dakikada bir portföy değerlemesini sessizce yenile.
+    // Her 20 saniyede bir portföy değerlemesini sessizce yenile.
     _autoRefreshTimer = Timer.periodic(
-      const Duration(seconds: 60),
+      const Duration(seconds: 20),
       (_) => _load(silent: true),
     );
   }
