@@ -23,6 +23,8 @@ class DemoBackend {
   final Map<String, _Position> _positions = {};
   final List<Map<String, dynamic>> _trades = [];
   int _tradeCounter = 0;
+  final List<Map<String, dynamic>> _automations = [];
+  int _automationCounter = 0;
 
   static const Map<String, (String, double)> _stocks = {
     'THYAO': ('Türk Hava Yolları', 245.30),
@@ -86,7 +88,21 @@ class DemoBackend {
       if (method == 'GET' && p[2] == 'valuation') return _valuation();
       if (method == 'GET' && p[2] == 'trades') return _tradeList(query);
       if (method == 'POST' && p[2] == 'trades') return _placeTrade(b);
-      if (method == 'POST' && p[2] == 'deposits') return _deposit(b);
+      if (method == 'POST' && (p[2] == 'deposits' || p[2] == 'deposit')) {
+        return _deposit(b);
+      }
+      if (method == 'GET' && p[2] == 'automations') {
+        return {'automations': _automations.reversed.toList()};
+      }
+      if (method == 'POST' && p[2] == 'automations') {
+        return _createAutomation(b);
+      }
+    }
+    if (p.length == 4 &&
+        p[0] == 'wallets' &&
+        p[2] == 'automations' &&
+        method == 'DELETE') {
+      return _cancelAutomation(int.tryParse(p[3]) ?? -1);
     }
     throw ApiException('Demo modunda bu istek desteklenmiyor: $path',
         statusCode: 404);
@@ -472,6 +488,56 @@ class DemoBackend {
     };
     _trades.add(trade);
     return trade;
+  }
+
+  Map<String, dynamic> _createAutomation(Map<String, dynamic> b) {
+    final String symbol = _symbol((b['symbol'] ?? '').toString());
+    final int qty = int.tryParse('${b['quantity']}') ?? 0;
+    if (qty <= 0) {
+      throw ApiException('Adet en az 1 olmalı.', statusCode: 422);
+    }
+    final double? buyPrice = b['buy_price'] == null
+        ? null
+        : double.tryParse('${b['buy_price']}');
+    final double? sellPrice = b['sell_price'] == null
+        ? null
+        : double.tryParse('${b['sell_price']}');
+    final double? stopLossPrice = b['stop_loss_price'] == null
+        ? null
+        : double.tryParse('${b['stop_loss_price']}');
+    final bool repeat = b['repeat_cycle'] == true;
+    _automationCounter++;
+    final String now = _now();
+    final Map<String, dynamic> item = {
+      'automation_id': _automationCounter,
+      'wallet_id': 'wallet:1',
+      'symbol': symbol,
+      'quantity': qty,
+      'buy_price': buyPrice?.toStringAsFixed(2),
+      'sell_price': sellPrice?.toStringAsFixed(2),
+      'stop_loss_price': stopLossPrice?.toStringAsFixed(2),
+      'repeat_cycle': repeat,
+      'status': buyPrice != null ? 'WAITING_BUY' : 'WAITING_SELL',
+      'last_buy_price': null,
+      'last_sell_price': null,
+      'cycles_completed': 0,
+      'error_message': null,
+      'created_at': now,
+      'updated_at': now,
+    };
+    _automations.add(item);
+    return item;
+  }
+
+  Map<String, dynamic> _cancelAutomation(int id) {
+    for (final Map<String, dynamic> a in _automations) {
+      if (a['automation_id'] == id) {
+        a['status'] = 'CANCELLED';
+        a['updated_at'] = _now();
+        return {'status': 'ok', 'automation_id': id};
+      }
+    }
+    throw ApiException('Aktif otomasyon bulunamadı.', statusCode: 404);
   }
 }
 

@@ -236,6 +236,77 @@ class LimitOrder {
   }
 }
 
+class TradeAutomation {
+  final int automationId;
+  final String symbol;
+  final int quantity;
+  final double? buyPrice;
+  final double? sellPrice;
+  final double? stopLossPrice;
+  final bool repeatCycle;
+  final String status;
+  final double? lastBuyPrice;
+  final double? lastSellPrice;
+  final int cyclesCompleted;
+  final String? errorMessage;
+  final DateTime? createdAt;
+
+  const TradeAutomation({
+    required this.automationId,
+    required this.symbol,
+    required this.quantity,
+    required this.buyPrice,
+    required this.sellPrice,
+    required this.stopLossPrice,
+    required this.repeatCycle,
+    required this.status,
+    required this.lastBuyPrice,
+    required this.lastSellPrice,
+    required this.cyclesCompleted,
+    required this.errorMessage,
+    required this.createdAt,
+  });
+
+  bool get isActive =>
+      status == 'WAITING_BUY' || status == 'WAITING_SELL';
+
+  String get statusLabel {
+    switch (status) {
+      case 'WAITING_BUY':
+        return 'Alım Bekliyor';
+      case 'WAITING_SELL':
+        return 'Satım Bekliyor';
+      case 'COMPLETED':
+        return 'Tamamlandı';
+      case 'CANCELLED':
+        return 'İptal';
+      case 'FAILED':
+        return 'Başarısız';
+      default:
+        return status;
+    }
+  }
+
+  factory TradeAutomation.fromJson(dynamic json) {
+    final m = _map(json);
+    return TradeAutomation(
+      automationId: (m['automation_id'] as num).toInt(),
+      symbol: (m['symbol'] ?? '').toString(),
+      quantity: (m['quantity'] as num).toInt(),
+      buyPrice: parseNum(m['buy_price']),
+      sellPrice: parseNum(m['sell_price']),
+      stopLossPrice: parseNum(m['stop_loss_price']),
+      repeatCycle: m['repeat_cycle'] == true,
+      status: (m['status'] ?? 'WAITING_BUY').toString(),
+      lastBuyPrice: parseNum(m['last_buy_price']),
+      lastSellPrice: parseNum(m['last_sell_price']),
+      cyclesCompleted: (m['cycles_completed'] as num?)?.toInt() ?? 0,
+      errorMessage: m['error_message']?.toString(),
+      createdAt: parseDate(m['created_at']),
+    );
+  }
+}
+
 class PriceHistory {
   final String symbol;
   final List<Quote> points;

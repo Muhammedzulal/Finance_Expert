@@ -149,3 +149,49 @@ def test_attach_quote_change_directions():
 
     no_prev = api._attach_quote_change(base, Decimal("100.00"), None)
     assert no_prev["direction"] == "neutral" and no_prev["previous_price"] is None
+
+
+def test_trade_automation_validation():
+    from decimal import Decimal
+    from pydantic import ValidationError
+
+    valid = api.TradeAutomationCreate(
+        symbol="thyao",
+        quantity=10,
+        buy_price=Decimal("240.00"),
+        sell_price=Decimal("265.00"),
+        stop_loss_price=Decimal("225.00"),
+        repeat_cycle=True,
+    )
+    assert valid.symbol == "THYAO"
+
+    # En az bir fiyat zorunlu
+    with pytest.raises(ValidationError):
+        api.TradeAutomationCreate(symbol="THYAO", quantity=5)
+
+    # Satim fiyati alim fiyatindan yuksek olmali
+    with pytest.raises(ValidationError):
+        api.TradeAutomationCreate(
+            symbol="THYAO",
+            quantity=5,
+            buy_price=Decimal("250.00"),
+            sell_price=Decimal("240.00"),
+        )
+
+    # Stop-loss alim fiyatindan dusuk olmali
+    with pytest.raises(ValidationError):
+        api.TradeAutomationCreate(
+            symbol="THYAO",
+            quantity=5,
+            buy_price=Decimal("250.00"),
+            stop_loss_price=Decimal("260.00"),
+        )
+
+    # Dongusel otomasyon icin hem alim hem satim gerekli
+    with pytest.raises(ValidationError):
+        api.TradeAutomationCreate(
+            symbol="THYAO",
+            quantity=5,
+            buy_price=Decimal("240.00"),
+            repeat_cycle=True,
+        )

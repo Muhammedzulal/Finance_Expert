@@ -6,12 +6,14 @@ import '../app_state.dart';
 import '../data/finance_repository.dart';
 import '../models/models.dart';
 import '../models/price_alert.dart';
+import '../services/chart_pattern_analyzer.dart';
 import '../services/price_alert_service.dart';
 import '../theme/app_colors.dart';
 import '../utils/format.dart';
 import '../widgets/common.dart';
 import '../widgets/price_alert_sheet.dart';
 import '../widgets/price_chart.dart';
+import 'automation_screen.dart';
 import 'news_detail_screen.dart';
 import 'trade_screen.dart';
 
@@ -40,6 +42,9 @@ class _StockDetailScreenState extends State<StockDetailScreen> {
   bool _loadingChart = false;
   String _selectedRange = '1mo';
   bool _candlestick = false;
+  bool _showFormationOverlay = true;
+  int _selectedFormationIndex = 0;
+  ChartAnalysisResult? _chartAnalysis;
   Timer? _autoRefreshTimer;
 
   @override
@@ -185,9 +190,15 @@ class _StockDetailScreenState extends State<StockDetailScreen> {
         _repo.history(widget.symbol, range: _selectedRange),
       ]);
       if (!mounted) return;
+      final Loaded<PriceHistory> loadedHistory =
+          results[1] as Loaded<PriceHistory>;
       setState(() {
         _quote = results[0] as Loaded<Quote?>;
-        _history = results[1] as Loaded<PriceHistory>;
+        _history = loadedHistory;
+        _chartAnalysis = ChartPatternAnalyzer.analyze(
+          loadedHistory.data.points,
+        );
+        _selectedFormationIndex = 0;
       });
     } catch (e) {
       if (!mounted) return;
@@ -207,7 +218,11 @@ class _StockDetailScreenState extends State<StockDetailScreen> {
         range: range,
       );
       if (mounted && _selectedRange == range) {
-        setState(() => _history = h);
+        setState(() {
+          _history = h;
+          _chartAnalysis = ChartPatternAnalyzer.analyze(h.data.points);
+          _selectedFormationIndex = 0;
+        });
       }
     } catch (_) {
     } finally {
@@ -252,6 +267,27 @@ class _StockDetailScreenState extends State<StockDetailScreen> {
       (_quote?.fromCache ?? false) ||
       (_history?.fromCache ?? false) ||
       (_news?.fromCache ?? false);
+
+  Future<void> _openAutomation() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => AutomationScreen(initialSymbol: widget.symbol),
+      ),
+    );
+    _loadPrices();
+    _loadPosition();
+  }
+
+  DetectedFormation? get _activeFormation {
+    final ChartAnalysisResult? analysis = _chartAnalysis;
+    if (analysis == null || analysis.formations.isEmpty) return null;
+    final int idx = _selectedFormationIndex.clamp(
+      0,
+      analysis.formations.length - 1,
+    );
+    return analysis.formations[idx];
+  }
 
   Future<void> _openTrade(bool isBuy) async {
     await Navigator.push(
@@ -301,6 +337,8 @@ class _StockDetailScreenState extends State<StockDetailScreen> {
               _buildAlertSummary(),
               const SizedBox(height: 16),
               _buildTradeButtons(),
+              const SizedBox(height: 16),
+              _buildChartFormationCard(),
               const SizedBox(height: 28),
               const SectionTitle('Haberler ve AI Yorumları'),
               const SizedBox(height: 6),
@@ -471,6 +509,24 @@ class _StockDetailScreenState extends State<StockDetailScreen> {
                       ),
                       onPressed: () => setState(() => _candlestick = true),
                     ),
+                    IconButton(
+                      tooltip: 'Formasyon Çizimi',
+                      constraints: const BoxConstraints(
+                        minWidth: 34,
+                        minHeight: 32,
+                      ),
+                      padding: EdgeInsets.zero,
+                      icon: Icon(
+                        Icons.auto_graph_rounded,
+                        size: 18,
+                        color: _showFormationOverlay
+                            ? AppColors.warning
+                            : AppColors.muted,
+                      ),
+                      onPressed: () => setState(
+                        () => _showFormationOverlay = !_showFormationOverlay,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -478,11 +534,17 @@ class _StockDetailScreenState extends State<StockDetailScreen> {
           ),
           const SizedBox(height: 14),
           if (_loadingChart)
-            const LoadingBox(height: 190)
+            const LoadingBox(height: 220)
           else if (history != null)
-            PriceChart(points: history.points, candlestick: _candlestick)
+            PriceChart(
+              points: history.points,
+              height: 220,
+              candlestick: _candlestick,
+              formation: _activeFormation,
+              showFormation: _showFormationOverlay,
+            )
           else
-            const LoadingBox(height: 190),
+            const LoadingBox(height: 220),
           if (_ownedQuantity != null) ...[
             const SizedBox(height: 16),
             Divider(color: AppColors.border, height: 1),
@@ -511,61 +573,314 @@ class _StockDetailScreenState extends State<StockDetailScreen> {
   }
 
   Widget _buildTradeButtons() {
-    return Row(
+    return Column(
       children: [
-        Expanded(
-          child: SizedBox(
-            height: 50,
-            child: ElevatedButton.icon(
-              onPressed: () => _openTrade(true),
-              icon: const Icon(Icons.add_chart_rounded, size: 20),
-              label: const Text(
-                'Al',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.accent,
-                foregroundColor: Colors.white,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
+        Row(
+          children: [
+            Expanded(
+              child: SizedBox(
+                height: 50,
+                child: ElevatedButton.icon(
+                  onPressed: () => _openTrade(true),
+                  icon: const Icon(Icons.add_chart_rounded, size: 20),
+                  label: const Text(
+                    'Al',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.accent,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
                 ),
               ),
             ),
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: SizedBox(
-            height: 50,
-            child: OutlinedButton.icon(
-              onPressed: (_ownedQuantity ?? 0) > 0
-                  ? () => _openTrade(false)
-                  : null,
-              icon: const Icon(Icons.sell_outlined, size: 20),
-              label: const Text(
-                'Sat',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+            const SizedBox(width: 12),
+            Expanded(
+              child: SizedBox(
+                height: 50,
+                child: OutlinedButton.icon(
+                  onPressed: (_ownedQuantity ?? 0) > 0
+                      ? () => _openTrade(false)
+                      : null,
+                  icon: const Icon(Icons.sell_outlined, size: 20),
+                  label: const Text(
+                    'Sat',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: (_ownedQuantity ?? 0) > 0
+                        ? AppColors.negative.withValues(alpha: 0.14)
+                        : AppColors.chip,
+                    foregroundColor: AppColors.negative,
+                    disabledForegroundColor: AppColors.muted,
+                    side: BorderSide(
+                      color: (_ownedQuantity ?? 0) > 0
+                          ? AppColors.negative
+                          : AppColors.border,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                ),
               ),
-              style: OutlinedButton.styleFrom(
-                backgroundColor: (_ownedQuantity ?? 0) > 0
-                    ? AppColors.negative.withValues(alpha: 0.14)
-                    : AppColors.chip,
-                foregroundColor: AppColors.negative,
-                disabledForegroundColor: AppColors.muted,
-                side: BorderSide(
-                  color: (_ownedQuantity ?? 0) > 0
-                      ? AppColors.negative
-                      : AppColors.border,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        SizedBox(
+          width: double.infinity,
+          height: 46,
+          child: OutlinedButton.icon(
+            onPressed: _openAutomation,
+            icon: const Icon(Icons.auto_mode_rounded, size: 19),
+            label: const Text(
+              'Otomasyon Kur (Şu Fiyattan Al · Şu Fiyattan Sat)',
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5),
+            ),
+            style: OutlinedButton.styleFrom(
+              backgroundColor: AppColors.blue.withValues(alpha: 0.12),
+              foregroundColor: AppColors.blue,
+              side: BorderSide(color: AppColors.blue.withValues(alpha: 0.45)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
               ),
             ),
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildChartFormationCard() {
+    final ChartAnalysisResult? analysis = _chartAnalysis;
+    if (analysis == null) return const SizedBox.shrink();
+    final DetectedFormation? active = _activeFormation;
+
+    Color signalColor(FormationSignal signal) {
+      switch (signal) {
+        case FormationSignal.bullish:
+          return AppColors.accent;
+        case FormationSignal.bearish:
+          return AppColors.negative;
+        case FormationSignal.neutral:
+          return AppColors.warning;
+      }
+    }
+
+    IconData signalIcon(FormationSignal signal) {
+      switch (signal) {
+        case FormationSignal.bullish:
+          return Icons.trending_up_rounded;
+        case FormationSignal.bearish:
+          return Icons.trending_down_rounded;
+        case FormationSignal.neutral:
+          return Icons.trending_flat_rounded;
+      }
+    }
+
+    Widget metricBox(String label, String value, {Color? valueColor}) {
+      return Expanded(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          decoration: BoxDecoration(
+            color: AppColors.background,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: TextStyle(color: AppColors.subtle, fontSize: 10.5),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: valueColor ?? AppColors.textPrimary,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.auto_graph_rounded,
+                color: active != null
+                    ? signalColor(active.signal)
+                    : AppColors.accent,
+                size: 20,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Grafik & Formasyon Yorumu',
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              if (active != null)
+                Pill(
+                  text: active.signalLabel,
+                  color: signalColor(active.signal),
+                  icon: signalIcon(active.signal),
+                ),
+            ],
+          ),
+          if (analysis.formations.length > 1) ...[
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: List.generate(analysis.formations.length, (idx) {
+                final DetectedFormation f = analysis.formations[idx];
+                final bool selected = idx == _selectedFormationIndex;
+                final Color c = signalColor(f.signal);
+                return ChoiceChip(
+                  selected: selected,
+                  checkmarkColor: Colors.white,
+                  selectedColor: c,
+                  backgroundColor: AppColors.background,
+                  side: BorderSide(color: selected ? c : AppColors.border),
+                  label: Text(
+                    '${f.shortName} (%${f.confidence})',
+                    style: TextStyle(
+                      color: selected ? Colors.white : AppColors.textPrimary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  onSelected: (_) => setState(() {
+                    _selectedFormationIndex = idx;
+                    _showFormationOverlay = true;
+                  }),
+                );
+              }),
+            ),
+          ],
+          if (active != null) ...[
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    active.name,
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                Text(
+                  'Uyum %${active.confidence}',
+                  style: TextStyle(
+                    color: AppColors.subtle,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              active.explanation,
+              style: TextStyle(
+                color: AppColors.textBody,
+                fontSize: 13,
+                height: 1.5,
+              ),
+            ),
+          ],
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              metricBox(
+                'Destek',
+                formatMoney(analysis.support),
+                valueColor: AppColors.accent,
+              ),
+              const SizedBox(width: 8),
+              metricBox(
+                'Direnç',
+                formatMoney(analysis.resistance),
+                valueColor: AppColors.negative,
+              ),
+              if (active?.keyLevel != null) ...[
+                const SizedBox(width: 8),
+                metricBox(
+                  active!.keyLevelLabel ?? 'Kritik Seviye',
+                  formatMoney(active.keyLevel),
+                  valueColor: AppColors.warning,
+                ),
+              ],
+            ],
+          ),
+          if (analysis.rsi14 != null || analysis.sma20 != null) ...[
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                if (analysis.rsi14 != null)
+                  metricBox(
+                    'RSI (14)',
+                    analysis.rsi14!.toStringAsFixed(1),
+                    valueColor: analysis.rsi14! >= 70
+                        ? AppColors.negative
+                        : analysis.rsi14! <= 30
+                            ? AppColors.accent
+                            : AppColors.warning,
+                  ),
+                if (analysis.rsi14 != null && analysis.sma20 != null)
+                  const SizedBox(width: 8),
+                if (analysis.sma20 != null)
+                  metricBox('20 Ort. (SMA)', formatMoney(analysis.sma20)),
+              ],
+            ),
+          ],
+          const SizedBox(height: 12),
+          Text(
+            analysis.indicatorSummary,
+            style: TextStyle(
+              color: AppColors.muted,
+              fontSize: 12.5,
+              height: 1.45,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            'Grafik formasyon tespiti otomatik teknik analizdir; yatırım tavsiyesi değildir.',
+            style: TextStyle(color: AppColors.subtle, fontSize: 11),
+          ),
+        ],
+      ),
     );
   }
 

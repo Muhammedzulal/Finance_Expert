@@ -8,6 +8,7 @@ import '../models/models.dart';
 import '../theme/app_colors.dart';
 import '../utils/format.dart';
 import '../widgets/common.dart';
+import 'automation_screen.dart';
 import 'deposit_screen.dart';
 import 'stock_detail_screen.dart';
 import 'trade_screen.dart';
@@ -26,6 +27,7 @@ class _WalletScreenState extends State<WalletScreen> {
   Loaded<Valuation>? _valuation;
   Loaded<List<Trade>>? _trades;
   List<LimitOrder> _limitOrders = const [];
+  List<TradeAutomation> _automations = const [];
   String? _error;
   bool _loading = true;
   Timer? _autoRefreshTimer;
@@ -64,6 +66,7 @@ class _WalletScreenState extends State<WalletScreen> {
       final Loaded<Valuation> valuation = await _repo.valuation();
       Loaded<List<Trade>>? trades;
       List<LimitOrder>? limitOrders;
+      List<TradeAutomation>? automations;
       try {
         trades = await _repo.trades(limit: 10);
       } catch (_) {
@@ -74,12 +77,18 @@ class _WalletScreenState extends State<WalletScreen> {
       } catch (_) {
         limitOrders = null;
       }
+      try {
+        automations = await _repo.automations();
+      } catch (_) {
+        automations = null;
+      }
       if (!mounted) return;
       setState(() {
         _valuation = valuation;
         // İşlem geçmişi alınamadıysa eldeki liste korunur.
         _trades = trades ?? _trades;
         if (limitOrders != null) _limitOrders = limitOrders;
+        if (automations != null) _automations = automations;
         _error = null;
       });
     } catch (e) {
@@ -100,6 +109,27 @@ class _WalletScreenState extends State<WalletScreen> {
     } catch (_) {
       if (mounted) showAppSnack(context, 'Emir iptal edilemedi.', error: true);
     }
+  }
+
+  Future<void> _cancelAutomation(TradeAutomation auto) async {
+    try {
+      await _repo.cancelAutomation(auto.automationId);
+      if (mounted) {
+        showAppSnack(context, '${auto.symbol} otomasyonu iptal edildi.');
+      }
+      await _load();
+    } catch (_) {
+      if (mounted) {
+        showAppSnack(context, 'Otomasyon iptal edilemedi.', error: true);
+      }
+    }
+  }
+
+  void _openAutomation() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const AutomationScreen()),
+    ).then((_) => _load(silent: true));
   }
 
   void _openTrade(bool isBuy) {
@@ -137,6 +167,34 @@ class _WalletScreenState extends State<WalletScreen> {
                 const SizedBox(height: 14),
                 _buildWarnings(_valuation!.data.warnings),
               ],
+              const SizedBox(height: 28),
+              Row(
+                children: [
+                  Expanded(
+                    child: SectionTitle(
+                      'Al-Sat Otomasyonları (${_automations.where((a) => a.isActive).length})',
+                    ),
+                  ),
+                  TextButton.icon(
+                    onPressed: _openAutomation,
+                    icon: const Icon(
+                      Icons.auto_mode_rounded,
+                      size: 16,
+                      color: AppColors.accent,
+                    ),
+                    label: const Text(
+                      'Otomasyon Kur',
+                      style: TextStyle(
+                        color: AppColors.accent,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 12.5,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              _buildAutomations(),
               const SizedBox(height: 28),
               SectionTitle(
                 'Bekleyen Emirler (${_limitOrders.where((o) => o.isPending).length})',
@@ -433,6 +491,80 @@ class _WalletScreenState extends State<WalletScreen> {
         ),
       ),
     );
+  }
+
+  Widget _buildAutomations() {
+    final List<TradeAutomation> active =
+        _automations.where((a) => a.isActive).toList();
+    if (active.isEmpty) {
+      return const EmptyBox(
+        message:
+            'Aktif al-sat otomasyonun yok. "Otomasyon Kur" ile şu fiyattan al, şu fiyattan sat kuralı ekleyebilirsin.',
+        icon: Icons.auto_mode_rounded,
+      );
+    }
+    final List<Widget> rows = [];
+    for (int i = 0; i < active.length; i++) {
+      if (i > 0) rows.add(listDivider);
+      final TradeAutomation a = active[i];
+      final Color stColor =
+          a.status == 'WAITING_BUY' ? AppColors.blue : AppColors.warning;
+      final List<String> parts = [
+        if (a.buyPrice != null) 'Al: ${formatMoney(a.buyPrice)}',
+        if (a.sellPrice != null) 'Sat: ${formatMoney(a.sellPrice)}',
+        if (a.stopLossPrice != null) 'Stop: ${formatMoney(a.stopLossPrice)}',
+      ];
+      rows.add(
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Row(
+            children: [
+              SymbolBadge(symbol: a.symbol),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          '${a.symbol} · ${a.quantity} adet',
+                          style: TextStyle(
+                            color: AppColors.textPrimary,
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        Pill(text: a.statusLabel, color: stColor),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      parts.join(' · '),
+                      style: TextStyle(color: AppColors.muted, fontSize: 12),
+                    ),
+                  ],
+                ),
+              ),
+              TextButton(
+                onPressed: () => _cancelAutomation(a),
+                child: const Text(
+                  'İptal',
+                  style: TextStyle(
+                    color: AppColors.negative,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    return CardBox(child: Column(children: rows));
   }
 
   Widget _buildPendingOrders() {

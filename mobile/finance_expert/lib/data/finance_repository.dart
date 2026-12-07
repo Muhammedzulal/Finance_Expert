@@ -295,6 +295,45 @@ class FinanceRepository {
     await _api.delete('/api/v1/wallets/$_walletId/limit-orders/$orderId');
   }
 
+  /// GET /api/v1/wallets/{id}/automations
+  Future<List<TradeAutomation>> automations() async {
+    final dynamic json = await _api.get('/api/v1/wallets/$_walletId/automations');
+    final List<dynamic> items =
+        (json is Map && json['automations'] is List)
+            ? json['automations'] as List
+            : const [];
+    return items.map(TradeAutomation.fromJson).toList();
+  }
+
+  /// POST /api/v1/wallets/{id}/automations
+  Future<TradeAutomation> createAutomation({
+    required String symbol,
+    required int quantity,
+    double? buyPrice,
+    double? sellPrice,
+    double? stopLossPrice,
+    bool repeatCycle = false,
+  }) async {
+    final Map<String, dynamic> body = {
+      'symbol': symbol,
+      'quantity': quantity,
+      'buy_price': buyPrice?.toStringAsFixed(2),
+      'sell_price': sellPrice?.toStringAsFixed(2),
+      'stop_loss_price': stopLossPrice?.toStringAsFixed(2),
+      'repeat_cycle': repeatCycle,
+    };
+    final dynamic json = await _api.post(
+      '/api/v1/wallets/$_walletId/automations',
+      body,
+    );
+    return _parseOrThrow(json, TradeAutomation.fromJson);
+  }
+
+  /// DELETE /api/v1/wallets/{id}/automations/{automation_id}
+  Future<void> cancelAutomation(int automationId) async {
+    await _api.delete('/api/v1/wallets/$_walletId/automations/$automationId');
+  }
+
   /// Yeni bir al/sat emri için tekrar gönderimde de aynı kalacak anahtar.
   static String newIdempotencyKey() => const Uuid().v4();
 

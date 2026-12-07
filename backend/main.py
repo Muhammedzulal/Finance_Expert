@@ -1622,6 +1622,10 @@ def create_quote(
                 _process_limit_orders_for_symbol(connection, quote.symbol, quote.price, quote_time)
             except Exception:
                 logger.warning("Limit emir kontrolu atlandi (%s)", quote.symbol)
+            try:
+                _process_automations_for_symbol(connection, quote.symbol, quote.price, quote_time)
+            except Exception:
+                logger.warning("Otomasyon kontrolu atlandi (%s)", quote.symbol)
 
         return {
             "symbol": quote.symbol,
@@ -2930,6 +2934,28 @@ def _ensure_extra_tables(connection):
             revoked_before DATETIME NOT NULL
         )
     """))
+    connection.execute(text("""
+        CREATE TABLE IF NOT EXISTS trade_automations (
+            automation_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+            wallet_id BIGINT NOT NULL,
+            user_id BIGINT NOT NULL,
+            symbol VARCHAR(15) NOT NULL,
+            quantity INT NOT NULL,
+            buy_price DECIMAL(18, 6) NULL,
+            sell_price DECIMAL(18, 6) NULL,
+            stop_loss_price DECIMAL(18, 6) NULL,
+            repeat_cycle BOOLEAN NOT NULL DEFAULT FALSE,
+            status VARCHAR(24) NOT NULL DEFAULT 'WAITING_BUY',
+            last_buy_price DECIMAL(18, 6) NULL,
+            last_sell_price DECIMAL(18, 6) NULL,
+            cycles_completed INT NOT NULL DEFAULT 0,
+            error_message VARCHAR(255) NULL,
+            created_at DATETIME NOT NULL,
+            updated_at DATETIME NOT NULL,
+            INDEX idx_trade_automations_symbol_status (symbol, status),
+            INDEX idx_trade_automations_wallet (wallet_id, status)
+        )
+    """))
     _EXTRA_TABLES_READY = True
 
 
@@ -3490,6 +3516,371 @@ def cancel_limit_order(
         raise
     except SQLAlchemyError:
         raise ApiError(503, "DATABASE_UNAVAILABLE", "Limit emir iptal edilemedi")
+
+
+# ==================================================
+# AL-SAT OTOMASYONLARI (SU FIYATTAN AL, SU FIYATTAN SAT)
+# ==================================================
+
+class TradeAutomationCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    symbol: str = Field(min_length=1, max_length=15)
+    quantity: int = Field(gt=0, le=1000000)
+    buy_price: Decimal | None = Field(default=None, gt=Decimal("0"), le=Decimal("10000000"))
+    sell_price: Decimal | None = Field(default=None, gt=Decimal("0"), le=Decimal("10000000"))
+    stop_loss_price: Decimal | None = Field(default=None, gt=Decimal("0"), le=Decimal("10000000"))
+    repeat_cycle: bool = False
+
+    @field_validator("symbol")
+    @classmethod
+    def norm_auto_symbol(cls, v: str) -> str:
+        s = v.strip().upper()
+        if not re.fullmatch(r"[A-Z0-9]{1,15}", s):
+            raise ValueError("Gecersiz hisse kodu")
+        return s
+
+    @model_validator(mode="after")
+    def check_prices(self):
+        if self.buy_price is None and self.sell_price is None and self.stop_loss_price is None:
+            raise ValueError("En az bir alim, satim veya zarar durdur fiyati girilmelidir")
+        if self.buy_price is not None and self.sell_price is not None and self.sell_price <= self.buy_price:
+            raise ValueError("Satim hedef fiyati alim fiyatindan yuksek olmalidir")
+        if self.buy_price is not None and self.stop_loss_price is not None and self.stop_loss_price >= self.buy_price:
+            raise ValueError("Zarar durdur fiyati alim fiyatindan dusuk olmalidir")
+        if self.sell_price is not None and self.stop_loss_price is not None and self.stop_loss_price >= self.sell_price:
+            raise ValueError("Zarar durdur fiyati satim hedef fiyatindan dusuk olmalidir")
+        if self.repeat_cycle and (
+            self.buy_price is None or (self.sell_price is None and self.stop_loss_price is None)
+        ):
+            raise ValueError("Dongusel otomasyon icin hem alim hem satim hedefi belirlenmelidir")
+        return self
+
+
+def _serialize_automation(row) -> dict:
+    def _fmt(val):
+        return format(Decimal(str(val)), ".2f") if val is not None else None
+
+    return {
+        "automation_id": int(row["automation_id"]),
+        "wallet_id": f"wallet:{row['wallet_id']}",
+        "symbol": row["symbol"],
+        "quantity": int(row["quantity"]),
+        "buy_price": _fmt(row["buy_price"]),
+        "sell_price": _fmt(row["sell_price"]),
+        "stop_loss_price": _fmt(row["stop_loss_price"]),
+        "repeat_cycle": bool(row["repeat_cycle"]),
+        "status": row["status"],
+        "last_buy_price": _fmt(row["last_buy_price"]),
+        "last_sell_price": _fmt(row["last_sell_price"]),
+        "cycles_completed": int(row["cycles_completed"] or 0),
+        "error_message": row["error_message"],
+        "created_at": format_datetime(row["created_at"]),
+        "updated_at": format_datetime(row["updated_at"]),
+    }
+
+
+def _execute_automation_leg(connection, auto_row, side: str, price: Decimal, quote_time: datetime):
+    aid = int(auto_row["automation_id"])
+    wid = int(auto_row["wallet_id"])
+    uid = int(auto_row["user_id"])
+    symbol = auto_row["symbol"]
+    qty = int(auto_row["quantity"])
+    cycles = int(auto_row["cycles_completed"] or 0)
+    now_dt = datetime.now(timezone.utc).replace(tzinfo=None)
+    total = money_round(price * Decimal(qty))
+
+    wallet = connection.execute(
+        text("""
+            SELECT wallet_id, currency, cash_balance, realized_pnl
+            FROM wallets WHERE wallet_id = :wid AND user_id = :uid FOR UPDATE
+        """),
+        {"wid": wid, "uid": uid},
+    ).mappings().first()
+    if wallet is None:
+        connection.execute(
+            text("UPDATE trade_automations SET status='FAILED', error_message='Cuzdan bulunamadi', updated_at=:now WHERE automation_id=:aid"),
+            {"now": now_dt, "aid": aid},
+        )
+        return
+
+    cash = Decimal(str(wallet["cash_balance"]))
+    realized = Decimal(str(wallet["realized_pnl"]))
+
+    pos = connection.execute(
+        text("SELECT quantity, average_cost FROM positions WHERE wallet_id=:wid AND symbol=:sym FOR UPDATE"),
+        {"wid": wid, "sym": symbol},
+    ).mappings().first()
+    cur_qty = int(pos["quantity"]) if pos else 0
+    cur_avg = Decimal(str(pos["average_cost"])) if pos else Decimal("0")
+
+    if side == "BUY":
+        if cash < total:
+            connection.execute(
+                text("UPDATE trade_automations SET status='FAILED', error_message='Yetersiz bakiye', updated_at=:now WHERE automation_id=:aid"),
+                {"now": now_dt, "aid": aid},
+            )
+            return
+        new_cash = money_round(cash - total)
+        new_qty = cur_qty + qty
+        new_avg = ((Decimal(cur_qty) * cur_avg + total) / Decimal(new_qty)).quantize(
+            Decimal("0.000001"), rounding=ROUND_HALF_UP
+        )
+        connection.execute(
+            text("UPDATE wallets SET cash_balance=:bal WHERE wallet_id=:wid"),
+            {"bal": new_cash, "wid": wid},
+        )
+        if pos is None:
+            connection.execute(
+                text("INSERT INTO positions (wallet_id, symbol, quantity, average_cost) VALUES (:wid, :sym, :qty, :avg)"),
+                {"wid": wid, "sym": symbol, "qty": new_qty, "avg": new_avg},
+            )
+        else:
+            connection.execute(
+                text("UPDATE positions SET quantity=:qty, average_cost=:avg WHERE wallet_id=:wid AND symbol=:sym"),
+                {"qty": new_qty, "avg": new_avg, "wid": wid, "sym": symbol},
+            )
+        has_sell_leg = auto_row["sell_price"] is not None or auto_row["stop_loss_price"] is not None
+        next_status = "WAITING_SELL" if has_sell_leg else "COMPLETED"
+        next_cycles = cycles if has_sell_leg else cycles + 1
+        ikey = f"auto-{aid}-buy-{cycles + 1}"
+        connection.execute(
+            text("""
+                INSERT INTO trades (
+                    wallet_id, symbol, side, quantity, price, total_amount,
+                    currency, quote_as_of, executed_at, idempotency_key
+                ) VALUES (
+                    :wid, :sym, 'BUY', :qty, :price, :total,
+                    'TRY', :qasof, :now, :ikey
+                )
+            """),
+            {
+                "wid": wid, "sym": symbol, "qty": qty, "price": price,
+                "total": total, "qasof": quote_time, "now": now_dt, "ikey": ikey,
+            },
+        )
+        connection.execute(
+            text("""
+                UPDATE trade_automations
+                SET status=:st, last_buy_price=:price, cycles_completed=:cyc,
+                    error_message=NULL, updated_at=:now
+                WHERE automation_id=:aid
+            """),
+            {"st": next_status, "price": price, "cyc": next_cycles, "now": now_dt, "aid": aid},
+        )
+    else:
+        if cur_qty < qty:
+            connection.execute(
+                text("UPDATE trade_automations SET status='FAILED', error_message='Yetersiz hisse adedi', updated_at=:now WHERE automation_id=:aid"),
+                {"now": now_dt, "aid": aid},
+            )
+            return
+        new_cash = money_round(cash + total)
+        trade_pnl = money_round((price - cur_avg) * Decimal(qty))
+        new_realized = money_round(realized + trade_pnl)
+        new_qty = cur_qty - qty
+        connection.execute(
+            text("UPDATE wallets SET cash_balance=:bal, realized_pnl=:rpnl WHERE wallet_id=:wid"),
+            {"bal": new_cash, "rpnl": new_realized, "wid": wid},
+        )
+        if new_qty == 0:
+            connection.execute(
+                text("DELETE FROM positions WHERE wallet_id=:wid AND symbol=:sym"),
+                {"wid": wid, "sym": symbol},
+            )
+        else:
+            connection.execute(
+                text("UPDATE positions SET quantity=:qty WHERE wallet_id=:wid AND symbol=:sym"),
+                {"qty": new_qty, "wid": wid, "sym": symbol},
+            )
+        next_cycles = cycles + 1
+        repeat = bool(auto_row["repeat_cycle"]) and auto_row["buy_price"] is not None
+        next_status = "WAITING_BUY" if repeat else "COMPLETED"
+        ikey = f"auto-{aid}-sell-{next_cycles}"
+        connection.execute(
+            text("""
+                INSERT INTO trades (
+                    wallet_id, symbol, side, quantity, price, total_amount,
+                    realized_pnl, currency, quote_as_of, executed_at, idempotency_key
+                ) VALUES (
+                    :wid, :sym, 'SELL', :qty, :price, :total,
+                    :rpnl, 'TRY', :qasof, :now, :ikey
+                )
+            """),
+            {
+                "wid": wid, "sym": symbol, "qty": qty, "price": price,
+                "total": total, "rpnl": trade_pnl, "qasof": quote_time,
+                "now": now_dt, "ikey": ikey,
+            },
+        )
+        connection.execute(
+            text("""
+                UPDATE trade_automations
+                SET status=:st, last_sell_price=:price, cycles_completed=:cyc,
+                    error_message=NULL, updated_at=:now
+                WHERE automation_id=:aid
+            """),
+            {"st": next_status, "price": price, "cyc": next_cycles, "now": now_dt, "aid": aid},
+        )
+
+
+def _process_automations_for_symbol(connection, symbol: str, latest_price: Decimal, quote_time: datetime):
+    _ensure_extra_tables(connection)
+    active = connection.execute(
+        text("""
+            SELECT automation_id, wallet_id, user_id, symbol, quantity,
+                   buy_price, sell_price, stop_loss_price, repeat_cycle,
+                   status, cycles_completed
+            FROM trade_automations
+            WHERE symbol = :sym AND status IN ('WAITING_BUY', 'WAITING_SELL')
+            ORDER BY automation_id ASC
+        """),
+        {"sym": symbol},
+    ).mappings().all()
+    for row in active:
+        st = row["status"]
+        if st == "WAITING_BUY" and row["buy_price"] is not None:
+            if latest_price <= Decimal(str(row["buy_price"])):
+                _execute_automation_leg(connection, row, "BUY", latest_price, quote_time)
+        elif st == "WAITING_SELL":
+            hit_tp = row["sell_price"] is not None and latest_price >= Decimal(str(row["sell_price"]))
+            hit_sl = row["stop_loss_price"] is not None and latest_price <= Decimal(str(row["stop_loss_price"]))
+            if hit_tp or hit_sl:
+                _execute_automation_leg(connection, row, "SELL", latest_price, quote_time)
+
+
+@app.post("/api/v1/wallets/{wallet_id}/automations", tags=["Wallets"], status_code=201)
+def create_trade_automation(
+    wallet_id: str,
+    body: TradeAutomationCreate,
+    user_id: int = Depends(current_user_id),
+):
+    numeric_wallet_id = parse_wallet_id(wallet_id)
+    now_dt = datetime.now(timezone.utc).replace(tzinfo=None)
+    initial_status = "WAITING_BUY" if body.buy_price is not None else "WAITING_SELL"
+    try:
+        with engine.begin() as connection:
+            _ensure_extra_tables(connection)
+            get_owned_wallet(connection, numeric_wallet_id, user_id)
+            stock = connection.execute(
+                text("SELECT symbol FROM stocks WHERE symbol=:sym AND is_active=TRUE"),
+                {"sym": body.symbol},
+            ).first()
+            if stock is None:
+                raise ApiError(404, "STOCK_NOT_FOUND", "Hisse bulunamadi")
+
+            if initial_status == "WAITING_SELL":
+                pos = connection.execute(
+                    text("SELECT quantity FROM positions WHERE wallet_id=:wid AND symbol=:sym"),
+                    {"wid": numeric_wallet_id, "sym": body.symbol},
+                ).mappings().first()
+                if pos is None or int(pos["quantity"]) < body.quantity:
+                    raise ApiError(409, "INSUFFICIENT_POSITION", "Yetersiz hisse adedi")
+
+            res = connection.execute(
+                text("""
+                    INSERT INTO trade_automations (
+                        wallet_id, user_id, symbol, quantity,
+                        buy_price, sell_price, stop_loss_price,
+                        repeat_cycle, status, cycles_completed,
+                        created_at, updated_at
+                    ) VALUES (
+                        :wid, :uid, :sym, :qty,
+                        :bp, :sp, :slp,
+                        :rep, :st, 0,
+                        :now, :now
+                    )
+                """),
+                {
+                    "wid": numeric_wallet_id,
+                    "uid": user_id,
+                    "sym": body.symbol,
+                    "qty": body.quantity,
+                    "bp": body.buy_price,
+                    "sp": body.sell_price,
+                    "slp": body.stop_loss_price,
+                    "rep": body.repeat_cycle,
+                    "st": initial_status,
+                    "now": now_dt,
+                },
+            )
+            aid = int(res.lastrowid)
+
+            q = connection.execute(
+                text("SELECT price, as_of FROM quotes WHERE symbol=:sym ORDER BY as_of DESC, id DESC LIMIT 1"),
+                {"sym": body.symbol},
+            ).mappings().first()
+            if q is not None:
+                _process_automations_for_symbol(
+                    connection, body.symbol, Decimal(str(q["price"])), q["as_of"]
+                )
+
+            row = connection.execute(
+                text("SELECT * FROM trade_automations WHERE automation_id=:aid"),
+                {"aid": aid},
+            ).mappings().first()
+        return _serialize_automation(row)
+    except HTTPException:
+        raise
+    except SQLAlchemyError:
+        raise ApiError(503, "DATABASE_UNAVAILABLE", "Otomasyon olusturulamadi")
+
+
+@app.get("/api/v1/wallets/{wallet_id}/automations", tags=["Wallets"])
+def list_trade_automations(
+    wallet_id: str,
+    user_id: int = Depends(current_user_id),
+):
+    numeric_wallet_id = parse_wallet_id(wallet_id)
+    try:
+        with engine.begin() as connection:
+            _ensure_extra_tables(connection)
+            get_owned_wallet(connection, numeric_wallet_id, user_id)
+            rows = connection.execute(
+                text("""
+                    SELECT * FROM trade_automations
+                    WHERE wallet_id = :wid AND user_id = :uid
+                    ORDER BY created_at DESC, automation_id DESC
+                    LIMIT 100
+                """),
+                {"wid": numeric_wallet_id, "uid": user_id},
+            ).mappings().all()
+        return {"automations": [_serialize_automation(r) for r in rows]}
+    except HTTPException:
+        raise
+    except SQLAlchemyError:
+        raise ApiError(503, "DATABASE_UNAVAILABLE", "Otomasyonlar alinamadi")
+
+
+@app.delete("/api/v1/wallets/{wallet_id}/automations/{automation_id}", tags=["Wallets"])
+def cancel_trade_automation(
+    wallet_id: str,
+    automation_id: int,
+    user_id: int = Depends(current_user_id),
+):
+    numeric_wallet_id = parse_wallet_id(wallet_id)
+    now_dt = datetime.now(timezone.utc).replace(tzinfo=None)
+    try:
+        with engine.begin() as connection:
+            _ensure_extra_tables(connection)
+            get_owned_wallet(connection, numeric_wallet_id, user_id)
+            res = connection.execute(
+                text("""
+                    UPDATE trade_automations
+                    SET status = 'CANCELLED', updated_at = :now
+                    WHERE automation_id = :aid
+                      AND wallet_id = :wid
+                      AND user_id = :uid
+                      AND status IN ('WAITING_BUY', 'WAITING_SELL')
+                """),
+                {"now": now_dt, "aid": automation_id, "wid": numeric_wallet_id, "uid": user_id},
+            )
+            if not res.rowcount:
+                raise ApiError(404, "AUTOMATION_NOT_FOUND", "Aktif otomasyon bulunamadi")
+        return {"status": "ok", "automation_id": automation_id}
+    except HTTPException:
+        raise
+    except SQLAlchemyError:
+        raise ApiError(503, "DATABASE_UNAVAILABLE", "Otomasyon iptal edilemedi")
 
 
 # ==================================================
