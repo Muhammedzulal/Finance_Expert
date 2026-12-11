@@ -21,22 +21,28 @@ class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   bool _loading = false;
+  bool _obscurePassword = true;
   String? _error;
 
   @override
   void initState() {
     super.initState();
+    _emailController.addListener(() => setState(() {}));
     if (widget.sessionExpired) {
       _error = 'Oturumunuzun süresi doldu, lütfen tekrar giriş yapın.';
     }
   }
 
   Future<void> _login() async {
-    final String email = _emailController.text.trim();
+    final String email = _emailController.text.trim().toLowerCase();
     final String password = _passwordController.text;
     if (AppConfig.forceDemo) return _loginDemo();
-    if (!email.contains('@') || password.isEmpty) {
-      setState(() => _error = 'E-posta ve şifrenizi girin.');
+    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
+      setState(() => _error = 'Lütfen geçerli bir e-posta adresi girin.');
+      return;
+    }
+    if (password.isEmpty) {
+      setState(() => _error = 'Lütfen şifrenizi girin.');
       return;
     }
     setState(() {
@@ -123,27 +129,28 @@ class _LoginScreenState extends State<LoginScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const SizedBox(height: 32),
-                  // Yeşil Grafik İkonu Kutusu
+                  // Finance Expert Uygulama İkonu
                   Container(
-                    width: 60,
-                    height: 60,
+                    width: 64,
+                    height: 64,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF10B981),
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(18),
                       boxShadow: [
                         BoxShadow(
                           color: const Color(
                             0xFF10B981,
-                          ).withValues(alpha: 0.35),
+                          ).withValues(alpha: 0.32),
                           blurRadius: 20,
                           offset: const Offset(0, 6),
                         ),
                       ],
                     ),
-                    child: const Icon(
-                      Icons.insights_rounded,
-                      color: Colors.white,
-                      size: 32,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(18),
+                      child: Image.asset(
+                        'assets/icon/app_icon.png',
+                        fit: BoxFit.cover,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 32),
@@ -186,7 +193,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: 40),
                   // E-posta Alanı
                   Text(
-                    'E-posta',
+                    'E-posta Adresi',
                     style: TextStyle(
                       color: AppColors.textPrimary,
                       fontSize: 13,
@@ -198,9 +205,23 @@ class _LoginScreenState extends State<LoginScreen> {
                     controller: _emailController,
                     style: TextStyle(color: AppColors.textPrimary),
                     keyboardType: TextInputType.emailAddress,
+                    textInputAction: TextInputAction.next,
+                    autocorrect: false,
+                    autofillHints: const [AutofillHints.email],
                     decoration: _inputDecoration(
-                      hint: 'E-posta adresiniz',
+                      hint: 'ornek@eposta.com',
                       icon: Icons.email_outlined,
+                    ).copyWith(
+                      suffixIcon: _emailController.text.isNotEmpty
+                          ? IconButton(
+                              onPressed: _emailController.clear,
+                              icon: Icon(
+                                Icons.close_rounded,
+                                color: AppColors.subtle,
+                                size: 18,
+                              ),
+                            )
+                          : null,
                     ),
                   ),
                   const SizedBox(height: 20),
@@ -216,22 +237,63 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: 8),
                   TextField(
                     controller: _passwordController,
-                    obscureText: true,
+                    obscureText: _obscurePassword,
                     textInputAction: TextInputAction.done,
+                    autofillHints: const [AutofillHints.password],
                     onSubmitted: (_) => _loading ? null : _login(),
                     style: TextStyle(color: AppColors.textPrimary),
                     decoration: _inputDecoration(
-                      hint: 'Şifreniz',
+                      hint: 'Şifrenizi girin',
                       icon: Icons.lock_outline_rounded,
+                    ).copyWith(
+                      suffixIcon: IconButton(
+                        onPressed: () => setState(
+                          () => _obscurePassword = !_obscurePassword,
+                        ),
+                        icon: Icon(
+                          _obscurePassword
+                              ? Icons.visibility_outlined
+                              : Icons.visibility_off_outlined,
+                          color: AppColors.subtle,
+                          size: 20,
+                        ),
+                      ),
                     ),
                   ),
                   if (_error != null) ...[
                     const SizedBox(height: 16),
-                    Text(
-                      _error!,
-                      style: const TextStyle(
-                        color: AppColors.negative,
-                        fontSize: 13,
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.negative.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: AppColors.negative.withValues(alpha: 0.4),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.error_outline_rounded,
+                            color: AppColors.negative,
+                            size: 18,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              _error!,
+                              style: const TextStyle(
+                                color: AppColors.negative,
+                                fontSize: 13,
+                                height: 1.35,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],

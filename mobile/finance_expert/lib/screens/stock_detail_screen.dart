@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../app_state.dart';
 import '../data/finance_repository.dart';
+import '../data/watchlist_store.dart';
 import '../models/models.dart';
 import '../models/price_alert.dart';
 import '../services/chart_pattern_analyzer.dart';
@@ -46,6 +47,8 @@ class _StockDetailScreenState extends State<StockDetailScreen>
   bool _showFormationOverlay = true;
   int _selectedFormationIndex = 0;
   ChartAnalysisResult? _chartAnalysis;
+  ChartCommentary? _aiChartCommentary;
+  bool _loadingAiChart = false;
   Timer? _autoRefreshTimer;
 
   @override
@@ -54,6 +57,7 @@ class _StockDetailScreenState extends State<StockDetailScreen>
     WidgetsBinding.instance.addObserver(this);
     AppEvents.portfolioChanged.addListener(_loadPosition);
     PriceAlertService.instance.addListener(_onAlertsChanged);
+    WatchlistStore.instance.load();
     _load();
     // Her 20 saniyede bir son fiyat, grafik, haber ve pozisyonu sessizce yenile.
     _autoRefreshTimer = Timer.periodic(
@@ -129,6 +133,148 @@ class _StockDetailScreenState extends State<StockDetailScreen>
             color: active ? activeColor : (idleColor ?? AppColors.muted),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildFavoriteButton() {
+    return ValueListenableBuilder<Set<String>>(
+      valueListenable: WatchlistStore.instance,
+      builder: (context, favs, _) {
+        final bool isFav = favs.contains(widget.symbol.toUpperCase());
+        return InkWell(
+          onTap: () async {
+            final bool added =
+                await WatchlistStore.instance.toggle(widget.symbol);
+            if (!context.mounted) return;
+            showAppSnack(
+              context,
+              added
+                  ? '${widget.symbol} izleme listenize eklendi.'
+                  : '${widget.symbol} izleme listenizden çıkarıldı.',
+            );
+          },
+          borderRadius: BorderRadius.circular(14),
+          child: Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: isFav
+                  ? AppColors.warning.withValues(alpha: 0.15)
+                  : AppColors.card,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: isFav ? AppColors.warning : AppColors.border,
+              ),
+            ),
+            child: Icon(
+              isFav ? Icons.star_rounded : Icons.star_outline_rounded,
+              color: isFav ? AppColors.warning : AppColors.textPrimary,
+              size: 22,
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildAiChartCommentaryCard() {
+    final ChartCommentary? c = _aiChartCommentary;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: c != null && c.isAiModel
+              ? AppColors.accent.withValues(alpha: 0.4)
+              : AppColors.border,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.auto_awesome_rounded,
+                color: c != null && c.isAiModel
+                    ? AppColors.accent
+                    : AppColors.blue,
+                size: 20,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Yapay Zekâ Grafik Yorumu',
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              if (c != null)
+                Pill(
+                  text: c.isAiModel ? 'AI' : 'Özet',
+                  color: c.isAiModel ? AppColors.accent : AppColors.blue,
+                ),
+              const SizedBox(width: 4),
+              IconButton(
+                tooltip: 'Yorumu yenile',
+                visualDensity: VisualDensity.compact,
+                onPressed: _loadingAiChart
+                    ? null
+                    : () => _loadAiChartCommentary(force: true),
+                icon: _loadingAiChart
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: AppColors.accent,
+                        ),
+                      )
+                    : Icon(
+                        Icons.refresh_rounded,
+                        color: AppColors.accent,
+                        size: 19,
+                      ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          if (c == null && _loadingAiChart)
+            Text(
+              'Grafik göstergeleri analiz ediliyor...',
+              style: TextStyle(color: AppColors.muted, fontSize: 13),
+            )
+          else if (c == null)
+            Text(
+              'Bu hisse için grafik AI yorumu henüz oluşturulamadı.',
+              style: TextStyle(color: AppColors.muted, fontSize: 13),
+            )
+          else ...[
+            Text(
+              c.commentary,
+              style: TextStyle(
+                color: AppColors.textBody,
+                fontSize: 13.5,
+                height: 1.55,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              c.disclaimer,
+              style: TextStyle(
+                color: AppColors.subtle,
+                fontSize: 11,
+                height: 1.4,
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -222,8 +368,24 @@ class _StockDetailScreenState extends State<StockDetailScreen>
       _loadPrices(),
       _loadNews(),
       _loadPosition(),
+      _loadAiChartCommentary(),
     ]);
     if (mounted) setState(() => _loading = false);
+  }
+
+  Future<void> _loadAiChartCommentary({bool force = false}) async {
+    if (_loadingAiChart) return;
+    setState(() => _loadingAiChart = true);
+    try {
+      final ChartCommentary? c = await _repo.chartCommentary(
+        widget.symbol,
+        forceRefresh: force,
+      );
+      if (!mounted) return;
+      if (c != null) setState(() => _aiChartCommentary = c);
+    } finally {
+      if (mounted) setState(() => _loadingAiChart = false);
+    }
   }
 
   Future<void> _loadPrices() async {
@@ -657,7 +819,14 @@ class _StockDetailScreenState extends State<StockDetailScreen>
               ScreenHeader(
                 title: widget.symbol,
                 leading: const BackSquareButton(),
-                trailing: _buildAlertButton(),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _buildFavoriteButton(),
+                    const SizedBox(width: 8),
+                    _buildAlertButton(),
+                  ],
+                ),
               ),
               if ((widget.companyName ?? '').isNotEmpty) ...[
                 const SizedBox(height: 6),
@@ -680,6 +849,8 @@ class _StockDetailScreenState extends State<StockDetailScreen>
               _buildTradeButtons(),
               const SizedBox(height: 16),
               _buildChartFormationCard(),
+              const SizedBox(height: 16),
+              _buildAiChartCommentaryCard(),
               const SizedBox(height: 28),
               const SectionTitle('Haberler ve AI Yorumları'),
               const SizedBox(height: 6),

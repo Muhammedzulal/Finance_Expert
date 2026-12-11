@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 
 import '../app_state.dart';
 import '../data/finance_repository.dart';
+import '../data/local_cache.dart';
 import '../data/settings_store.dart';
+import '../data/watchlist_store.dart';
 import '../models/models.dart';
 import '../models/price_alert.dart';
 import '../services/auth_service.dart';
@@ -15,6 +17,7 @@ import '../theme/app_colors.dart';
 import '../theme/theme_controller.dart';
 import '../utils/format.dart';
 import '../widgets/common.dart';
+import 'automation_screen.dart';
 import 'deposit_screen.dart';
 import 'market_screen.dart';
 import 'news_detail_screen.dart';
@@ -242,6 +245,7 @@ class _HomeTabState extends State<HomeTab> {
   String? _valuationError;
   Loaded<List<Stock>>? _stocks;
   Map<String, Quote?> _quotes = const {};
+  List<TradeAutomation> _automations = const [];
   List<NewsItem> _latestNews = const [];
   final Map<String, NewsAnalysis?> _newsAnalyses = {};
   bool _showGainers = true;
@@ -252,6 +256,8 @@ class _HomeTabState extends State<HomeTab> {
   void initState() {
     super.initState();
     AppEvents.portfolioChanged.addListener(_loadValuation);
+    WatchlistStore.instance.load();
+    WatchlistStore.instance.addListener(_onWatchlistChanged);
     _loadAll();
     _autoRefreshTimer = Timer.periodic(
       const Duration(seconds: 20),
@@ -262,8 +268,13 @@ class _HomeTabState extends State<HomeTab> {
   @override
   void dispose() {
     _autoRefreshTimer?.cancel();
+    WatchlistStore.instance.removeListener(_onWatchlistChanged);
     AppEvents.portfolioChanged.removeListener(_loadValuation);
     super.dispose();
+  }
+
+  void _onWatchlistChanged() {
+    if (mounted) setState(() {});
   }
 
   bool _refreshing = false;
@@ -272,7 +283,12 @@ class _HomeTabState extends State<HomeTab> {
     if (!mounted || _refreshing) return;
     _refreshing = true;
     try {
-      await Future.wait([_loadValuation(), _loadStocks(), _loadLatestNews()]);
+      await Future.wait([
+        _loadValuation(),
+        _loadStocks(),
+        _loadAutomations(),
+        _loadLatestNews(),
+      ]);
     } finally {
       _refreshing = false;
     }
@@ -280,8 +296,21 @@ class _HomeTabState extends State<HomeTab> {
 
   Future<void> _loadAll() async {
     setState(() => _loading = true);
-    await Future.wait([_loadValuation(), _loadStocks(), _loadLatestNews()]);
+    await Future.wait([
+      _loadValuation(),
+      _loadStocks(),
+      _loadAutomations(),
+      _loadLatestNews(),
+    ]);
     if (mounted) setState(() => _loading = false);
+  }
+
+  Future<void> _loadAutomations() async {
+    try {
+      final List<TradeAutomation> autos = await _repo.automations();
+      if (!mounted) return;
+      setState(() => _automations = autos.where((a) => a.isActive).toList());
+    } catch (_) {}
   }
 
   Future<void> _loadValuation() async {
@@ -336,7 +365,69 @@ class _HomeTabState extends State<HomeTab> {
           _newsAnalyses[top[i].newsId] = analyses[i];
         }
       });
+      unawaited(_notifyImportantStockNews(top, analyses));
     } catch (_) {}
+  }
+
+  Future<void> _notifyImportantStockNews(
+    List<NewsItem> items,
+    List<NewsAnalysis?> analyses,
+  ) async {
+    final Set<String> tracked = {
+      ...WatchlistStore.instance.value,
+      ...(_valuation?.data.positions.map((p) => p.symbol.toUpperCase()) ??
+          const <String>[]),
+    };
+    if (tracked.isEmpty) return;
+
+    const String key = 'notified_ai_news_v1';
+    Set<String> alreadyNotified = {};
+    try {
+      final CachedPayload? cached = await LocalCache.db.read(key);
+      if (cached?.payload is List) {
+        alreadyNotified =
+            (cached!.payload as List).map((e) => e.toString()).toSet();
+      }
+    } catch (_) {}
+
+    bool changed = false;
+    for (int i = 0; i < items.length; i++) {
+      final NewsItem item = items[i];
+      final NewsAnalysis? analysis = analyses[i];
+      if (analysis == null || !analysis.isCompleted || analysis.isRuleBased) {
+        continue;
+      }
+      if (alreadyNotified.contains(item.newsId)) continue;
+      for (final AnalysisImpact imp in analysis.impacts) {
+        if (!tracked.contains(imp.symbol.toUpperCase())) continue;
+        if (imp.confidence < 0.7) continue;
+        if (imp.direction != 'positive' && imp.direction != 'negative') {
+          continue;
+        }
+        alreadyNotified.add(item.newsId);
+        changed = true;
+        final String dirText = imp.direction == 'positive'
+            ? 'Olumlu etki ihtimali'
+            : 'Olumsuz etki ihtimali';
+        await LocalNotificationService.instance.showIfEnabled(
+          category: 'stock',
+          title: '${imp.symbol}: $dirText',
+          body: '${item.title} — Yatırım tavsiyesi değildir.',
+        );
+        break;
+      }
+    }
+    if (changed) {
+      try {
+        final List<String> trimmed = alreadyNotified.toList();
+        await LocalCache.db.put(
+          key,
+          trimmed.length > 100
+              ? trimmed.sublist(trimmed.length - 100)
+              : trimmed,
+        );
+      } catch (_) {}
+    }
   }
 
   bool get _offline =>
@@ -389,6 +480,29 @@ class _HomeTabState extends State<HomeTab> {
             ),
             const SizedBox(height: 12),
             _buildMyPositions(),
+            if (WatchlistStore.instance.value.isNotEmpty) ...[
+              const SizedBox(height: 24),
+              _buildSectionHeader(
+                'İzleme Listem (${WatchlistStore.instance.value.length})',
+                actionLabel: 'Piyasa →',
+                onAction: () => widget.onNavigateToTab?.call(2),
+              ),
+              const SizedBox(height: 12),
+              _buildWatchlist(),
+            ],
+            if (_automations.isNotEmpty) ...[
+              const SizedBox(height: 24),
+              _buildSectionHeader(
+                'Aktif Otomasyonlar (${_automations.length})',
+                actionLabel: 'Yönet →',
+                onAction: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const AutomationScreen()),
+                ).then((_) => _loadAutomations()),
+              ),
+              const SizedBox(height: 12),
+              _buildAutomationProgress(),
+            ],
             const SizedBox(height: 24),
             _buildSectionHeader(
               'Günün Öne Çıkanları',
@@ -727,6 +841,126 @@ class _HomeTabState extends State<HomeTab> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildWatchlist() {
+    final Map<String, Stock> stocksMap = _stockBySymbol;
+    final List<String> symbols = WatchlistStore.instance.value.toList()..sort();
+    return CardBox(
+      child: Column(
+        children: [
+          for (int i = 0; i < symbols.length; i++) ...[
+            if (i > 0) listDivider,
+            _buildMoverRow(
+              stocksMap[symbols[i]] ??
+                  Stock(
+                    symbol: symbols[i],
+                    companyName: 'BIST Hissesi',
+                    market: 'BIST',
+                    isActive: true,
+                  ),
+              _quotes[symbols[i]],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAutomationProgress() {
+    return Column(
+      children: _automations.take(4).map((auto) {
+        final Quote? quote = _quotes[auto.symbol];
+        final double? price = quote?.price;
+        final bool waitingBuy = auto.status == 'WAITING_BUY';
+        final double? target = waitingBuy
+            ? auto.buyPrice
+            : (auto.sellPrice ?? auto.stopLossPrice);
+        double? pctDiff;
+        double progress = 0.25;
+        String hint = waitingBuy ? 'Alım hedefi bekleniyor' : 'Satış hedefi bekleniyor';
+        if (price != null && price > 0 && target != null && target > 0) {
+          pctDiff = ((target - price) / price * 100).abs();
+          progress = (1.0 - (pctDiff / 15.0)).clamp(0.08, 0.98);
+          hint = waitingBuy
+              ? 'Alım hedefine (%${pctDiff.toStringAsFixed(1)}) kaldı'
+              : 'Satış hedefine (%${pctDiff.toStringAsFixed(1)}) kaldı';
+        }
+        final Color c = waitingBuy ? AppColors.blue : AppColors.accent;
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: InkWell(
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => AutomationScreen(initialSymbol: auto.symbol),
+              ),
+            ).then((_) => _loadAutomations()),
+            borderRadius: BorderRadius.circular(14),
+            child: Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppColors.card,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Text(
+                        '${auto.symbol} · ${auto.quantity} adet',
+                        style: TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const Spacer(),
+                      Pill(
+                        text: target != null ? formatMoney(target) : auto.status,
+                        color: c,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: LinearProgressIndicator(
+                      value: progress,
+                      minHeight: 5,
+                      backgroundColor: AppColors.border,
+                      valueColor: AlwaysStoppedAnimation<Color>(c),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          hint,
+                          style: TextStyle(color: AppColors.muted, fontSize: 12),
+                        ),
+                      ),
+                      if (price != null)
+                        Text(
+                          'Güncel: ${formatMoney(price)}',
+                          style: TextStyle(
+                            color: AppColors.subtle,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      }).toList(),
     );
   }
 

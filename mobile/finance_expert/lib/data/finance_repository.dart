@@ -154,6 +154,42 @@ class FinanceRepository {
         PriceHistory.fromJson,
       );
 
+  /// GET /api/v1/stocks/{symbol}/chart-commentary — AI grafik yorumu
+  Future<ChartCommentary?> chartCommentary(
+    String symbol, {
+    bool forceRefresh = false,
+  }) async {
+    try {
+      final dynamic json = await _api.get(
+        '/api/v1/stocks/$symbol/chart-commentary',
+        query: forceRefresh ? {'force_refresh': 'true'} : null,
+      );
+      return _parseOrThrow<ChartCommentary>(json, ChartCommentary.fromJson);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// POST /api/v1/users/send-verification-code
+  Future<Map<String, dynamic>> sendEmailVerificationCode(String email) async {
+    final dynamic json = await _api.post('/api/v1/users/send-verification-code', {
+      'email': email.trim().toLowerCase(),
+    });
+    return Map<String, dynamic>.from(json as Map);
+  }
+
+  /// POST /api/v1/users/verify-email-code
+  Future<bool> verifyEmailCode({
+    required String email,
+    required String code,
+  }) async {
+    final dynamic json = await _api.post('/api/v1/users/verify-email-code', {
+      'email': email.trim().toLowerCase(),
+      'code': code.trim(),
+    });
+    return (json is Map && json['verified'] == true);
+  }
+
   // ---------------- Haber ve AI analizi ----------------
 
   /// GET /api/v1/news?symbol=...&limit=...
