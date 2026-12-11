@@ -61,7 +61,7 @@ class _NewsScreenState extends State<NewsScreen> {
         _loading = false;
       });
       final List<NewsAnalysis?> results = await Future.wait(
-        n.data.take(12).map((item) => _repo.analysis(item.newsId)),
+        n.data.take(25).map((item) => _repo.analysis(item.newsId)),
       );
       if (!mounted) return;
       setState(() {
@@ -169,6 +169,10 @@ class _NewsScreenState extends State<NewsScreen> {
 
   Widget _buildNewsCard(NewsItem item) {
     final NewsAnalysis? analysis = _analyses[item.newsId];
+    final AnalysisImpact? primaryImpact =
+        (analysis != null && analysis.isCompleted && analysis.impacts.isNotEmpty)
+            ? analysis.impacts.first
+            : null;
     final bool saved = SavedNewsStore.instance.isSaved(item.newsId);
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -222,12 +226,40 @@ class _NewsScreenState extends State<NewsScreen> {
                   height: 1.35,
                 ),
               ),
+              if (primaryImpact != null) ...[
+                const SizedBox(height: 8),
+                Builder(
+                  builder: (_) {
+                    final style = impactStyle(primaryImpact.direction);
+                    return Row(
+                      children: [
+                        Pill(
+                          text: style.label,
+                          color: style.color,
+                          icon: style.icon,
+                        ),
+                        if (!analysis!.isRuleBased) ...[
+                          const SizedBox(width: 8),
+                          Text(
+                            'Dayanak %${(primaryImpact.confidence * 100).round()}',
+                            style: TextStyle(
+                              color: AppColors.subtle,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ],
+                    );
+                  },
+                ),
+              ],
               if (analysis?.summary != null &&
                   analysis!.summary!.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 Text(
                   analysis.summary!,
-                  maxLines: 2,
+                  maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: AppColors.muted,

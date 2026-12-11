@@ -6,6 +6,7 @@ Uçlar:
   - POST /api/v1/internal/quotes (Fiyat/Quote aktarımı)
 """
 
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
 import logging
 import os
@@ -297,8 +298,9 @@ class BackendClient:
         self,
         quote_items: list[dict[str, Any]],
         active_symbols: set[str] | None = None,
+        max_workers: int = 8,
     ) -> dict[str, Any]:
-        """Fiyat listesini topluca aktarır ve istatistik döner."""
+        """Fiyat listesini paralel olarak topluca aktarır ve istatistik döner."""
         stats: dict[str, Any] = {
             "total": len(quote_items),
             "created": 0,
@@ -307,6 +309,7 @@ class BackendClient:
             "skipped_unknown": 0,
             "details": [],
         }
+        to_send: list[dict[str, Any]] = []
         for item in quote_items:
             sym = item.get("symbol")
             if active_symbols is not None and sym not in active_symbols:
@@ -318,14 +321,28 @@ class BackendClient:
                     "error": f"Backend'de kayıtlı veya aktif olmayan hisse: {sym}",
                 })
                 continue
-            code, msg = self.send_quote(item)
-            if code == 201:
-                stats["created"] += 1
-                stats["details"].append({"symbol": sym, "status": "created", "code": code})
-            elif code == 200:
-                stats["duplicate"] += 1
-                stats["details"].append({"symbol": sym, "status": "duplicate", "code": code})
-            else:
-                stats["failed"] += 1
-                stats["details"].append({"symbol": sym, "status": "failed", "code": code, "error": msg})
+            to_send.append(item)
+
+        if not to_send:
+            return stats
+
+        workers = max(1, min(max_workers, len(to_send)))
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            futures = {pool.submit(self.send_quote, item): item for item in to_send}
+            for fut in as_completed(futures):
+                item = futures[fut]
+                sym = item.get("symbol")
+                try:
+                    code, msg = fut.result()
+                except Exception as exc:
+                    code, msg = 0, str(exc)
+                if code == 201:
+                    stats["created"] += 1
+                    stats["details"].append({"symbol": sym, "status": "created", "code": code})
+                elif code == 200:
+                    stats["duplicate"] += 1
+                    stats["details"].append({"symbol": sym, "status": "duplicate", "code": code})
+                else:
+                    stats["failed"] += 1
+                    stats["details"].append({"symbol": sym, "status": "failed", "code": code, "error": msg})
         return stats

@@ -13,8 +13,8 @@
 
 import re
 
-OZET_EN_FAZLA = 400      # karakter
-GEREKCE_EN_FAZLA = 300   # karakter
+OZET_EN_FAZLA = 600      # karakter
+GEREKCE_EN_FAZLA = 450   # karakter
 
 
 def tr_kucuk(metin):

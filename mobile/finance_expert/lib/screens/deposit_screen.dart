@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -5,6 +7,7 @@ import '../app_state.dart';
 import '../data/finance_repository.dart';
 import '../models/models.dart';
 import '../services/api_client.dart';
+import '../services/local_notification_service.dart';
 import '../theme/app_colors.dart';
 import '../utils/format.dart';
 import '../widgets/common.dart';
@@ -68,6 +71,14 @@ class _DepositScreenState extends State<DepositScreen> {
     try {
       final double newBalance = await FinanceRepository.instance.deposit(amount);
       AppEvents.portfolioChanged.value++;
+      unawaited(
+        LocalNotificationService.instance.showIfEnabled(
+          category: 'balance',
+          title: 'Bakiye Eklendi',
+          body:
+              'Cüzdanınıza ${formatMoney(amount)} eklendi. Yeni nakit bakiye: ${formatMoney(newBalance)}',
+        ),
+      );
       if (!mounted) return;
       setState(() => _cash = newBalance);
       await showDialog<void>(

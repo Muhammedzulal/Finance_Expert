@@ -1372,13 +1372,18 @@ color: AppColors.textPrimary,
       );
     }
     if (analysis == null || !analysis.isCompleted) {
+      final String msg = analysis?.status == 'processing'
+          ? 'Yapay zekâ bu haberi analiz ediyor...'
+          : analysis?.status == 'failed'
+              ? 'Bu haber için yapay zekâ analizi üretilemedi.'
+              : 'Bu haber analiz sırasında bekliyor...';
       return Row(
         children: [
-          Icon(Icons.hourglass_empty_rounded, color: AppColors.muted, size: 16),
+          Icon(Icons.hourglass_top_rounded, color: AppColors.muted, size: 16),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              'Bu haber için AI yorumu henüz hazır değil.',
+              msg,
               style: TextStyle(color: AppColors.muted, fontSize: 13),
             ),
           ),
@@ -1400,7 +1405,7 @@ color: AppColors.textPrimary,
             ),
             const SizedBox(width: 6),
             Text(
-              analysis.isRuleBased ? 'Otomatik özet' : 'AI yorumu',
+              analysis.isRuleBased ? 'Otomatik özet' : 'Haberin Olası Etkisi',
               style: TextStyle(
                 color: AppColors.textPrimary,
                 fontSize: 13,
@@ -1416,21 +1421,56 @@ color: AppColors.textPrimary,
           const SizedBox(height: 10),
           Text(
             analysis.summary!,
-            style: TextStyle(color: AppColors.muted, fontSize: 13),
+            style: TextStyle(
+              color: AppColors.textBody,
+              fontSize: 13,
+              height: 1.45,
+            ),
           ),
         ],
         if (impact != null && impact.reason.isNotEmpty) ...[
           const SizedBox(height: 8),
           Text(
             '${impact.symbol}: ${impact.reason}',
-            style: TextStyle(color: AppColors.textPrimary, fontSize: 13),
+            style: TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 13,
+              height: 1.45,
+            ),
           ),
           // Kural tabanlı özette güven puanı anlamlı değildir.
           if (!analysis.isRuleBased) ...[
-            const SizedBox(height: 6),
-            Text(
-              'Güven: %${(impact.confidence * 100).round()}',
-              style: TextStyle(color: AppColors.subtle, fontSize: 12),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Text(
+                  'Dayanak gücü',
+                  style: TextStyle(color: AppColors.subtle, fontSize: 11.5),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: LinearProgressIndicator(
+                      value: impact.confidence.clamp(0.0, 1.0),
+                      minHeight: 4,
+                      backgroundColor: AppColors.border,
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        style?.color ?? AppColors.accent,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  '%${(impact.confidence * 100).round()}',
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
             ),
           ],
         ],

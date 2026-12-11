@@ -7,6 +7,7 @@ import '../app_state.dart';
 import '../data/finance_repository.dart';
 import '../models/models.dart';
 import '../services/api_client.dart';
+import '../services/local_notification_service.dart';
 import '../theme/app_colors.dart';
 import '../utils/format.dart';
 import '../widgets/common.dart';
@@ -229,6 +230,14 @@ class _TradeScreenState extends State<TradeScreen> {
         _pendingKey = null;
         _pendingSignature = null;
         AppEvents.portfolioChanged.value++;
+        unawaited(
+          LocalNotificationService.instance.showIfEnabled(
+            category: 'stock',
+            title: '${trade.symbol} ${trade.isBuy ? 'Alım' : 'Satış'} İşlemi',
+            body:
+                '${trade.quantity} adet ${trade.symbol} ${trade.isBuy ? 'alındı' : 'satıldı'} (${formatMoney(trade.grossAmount)}).',
+          ),
+        );
         if (!mounted) return;
         await _showMarketSuccess(trade);
         if (mounted) Navigator.of(context).pop(true);
@@ -241,6 +250,17 @@ class _TradeScreenState extends State<TradeScreen> {
           triggerPrice: _limitPrice!,
         );
         AppEvents.portfolioChanged.value++;
+        unawaited(
+          LocalNotificationService.instance.showIfEnabled(
+            category: 'stock',
+            title: order.status == 'EXECUTED'
+                ? '${order.symbol} Emri Gerçekleşti'
+                : '${order.symbol} ${order.typeLabel} Emri',
+            body: order.status == 'EXECUTED'
+                ? '${order.quantity} adet ${order.symbol} emriniz anında gerçekleşti.'
+                : '${order.quantity} adet ${order.symbol} için ${formatMoney(order.triggerPrice)} hedefiyle emir oluşturuldu.',
+          ),
+        );
         if (!mounted) return;
         showAppSnack(
           context,

@@ -8,17 +8,21 @@ import '../data/settings_store.dart';
 import '../models/models.dart';
 import '../models/price_alert.dart';
 import '../services/auth_service.dart';
+import '../services/local_notification_service.dart';
 import '../services/price_alert_service.dart';
 import '../services/update_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/theme_controller.dart';
 import '../utils/format.dart';
 import '../widgets/common.dart';
+import 'deposit_screen.dart';
 import 'market_screen.dart';
+import 'news_detail_screen.dart';
 import 'news_screen.dart';
 import 'price_alerts_screen.dart';
 import 'profile_screen.dart';
 import 'stock_detail_screen.dart';
+import 'trade_screen.dart';
 import 'wallet_screen.dart';
 
 class MainScreen extends StatefulWidget {
@@ -31,12 +35,12 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   int _selectedIndex = 0;
 
-  final List<Widget> _pages = const [
-    HomeTab(),
-    NewsScreen(),
-    MarketScreen(),
-    WalletScreen(),
-    ProfileScreen(),
+  late final List<Widget> _pages = [
+    HomeTab(onNavigateToTab: (int idx) => setState(() => _selectedIndex = idx)),
+    const NewsScreen(),
+    const MarketScreen(),
+    const WalletScreen(),
+    const ProfileScreen(),
   ];
 
   final PriceAlertService _alerts = PriceAlertService.instance;
@@ -48,7 +52,10 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     _alerts.lastTriggered.addListener(_onAlert);
     _alerts.start();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) UpdateService.instance.checkForUpdate(context);
+      if (mounted) {
+        unawaited(LocalNotificationService.instance.requestPermission());
+        UpdateService.instance.checkForUpdate(context);
+      }
     });
   }
 
@@ -218,9 +225,11 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   }
 }
 
-/// Ana Sayfa: Portföy özeti ve Hisseler listesi (haberler ayrı sekmede).
+/// Ana Sayfa: Kişisel özet panel (portföy, varlıklarım, günün öne çıkanları ve son AI haberleri).
 class HomeTab extends StatefulWidget {
-  const HomeTab({super.key});
+  final ValueChanged<int>? onNavigateToTab;
+
+  const HomeTab({super.key, this.onNavigateToTab});
 
   @override
   State<HomeTab> createState() => _HomeTabState();
@@ -233,7 +242,9 @@ class _HomeTabState extends State<HomeTab> {
   String? _valuationError;
   Loaded<List<Stock>>? _stocks;
   Map<String, Quote?> _quotes = const {};
-  String? _stocksError;
+  List<NewsItem> _latestNews = const [];
+  final Map<String, NewsAnalysis?> _newsAnalyses = {};
+  bool _showGainers = true;
   bool _loading = true;
   Timer? _autoRefreshTimer;
 
@@ -261,7 +272,7 @@ class _HomeTabState extends State<HomeTab> {
     if (!mounted || _refreshing) return;
     _refreshing = true;
     try {
-      await Future.wait([_loadValuation(), _loadStocks()]);
+      await Future.wait([_loadValuation(), _loadStocks(), _loadLatestNews()]);
     } finally {
       _refreshing = false;
     }
@@ -269,7 +280,7 @@ class _HomeTabState extends State<HomeTab> {
 
   Future<void> _loadAll() async {
     setState(() => _loading = true);
-    await Future.wait([_loadValuation(), _loadStocks()]);
+    await Future.wait([_loadValuation(), _loadStocks(), _loadLatestNews()]);
     if (mounted) setState(() => _loading = false);
   }
 
@@ -299,22 +310,57 @@ class _HomeTabState extends State<HomeTab> {
           fromCache: s.fromCache,
           cachedAt: s.cachedAt,
         );
-        _stocksError = null;
       });
       final Map<String, Quote?> quotes = await _repo.quotes(
         active.map((e) => e.symbol),
       );
       if (!mounted) return;
       setState(() => _quotes = quotes);
-    } catch (e) {
-      if (!mounted) return;
-      if (_stocks != null) return;
-      setState(() => _stocksError = e.toString());
+    } catch (_) {
+      // Sessiz hata: elde veri varsa korunur.
     }
+  }
+
+  Future<void> _loadLatestNews() async {
+    try {
+      final Loaded<List<NewsItem>> n = await _repo.news(limit: 4);
+      if (!mounted) return;
+      final List<NewsItem> top = n.data.take(3).toList();
+      setState(() => _latestNews = top);
+      final List<NewsAnalysis?> analyses = await Future.wait(
+        top.map((item) => _repo.analysis(item.newsId)),
+      );
+      if (!mounted) return;
+      setState(() {
+        for (int i = 0; i < top.length; i++) {
+          _newsAnalyses[top[i].newsId] = analyses[i];
+        }
+      });
+    } catch (_) {}
   }
 
   bool get _offline =>
       (_valuation?.fromCache ?? false) || (_stocks?.fromCache ?? false);
+
+  Map<String, Stock> get _stockBySymbol {
+    final Map<String, Stock> map = {};
+    for (final Stock s in _stocks?.data ?? const []) {
+      map[s.symbol] = s;
+    }
+    return map;
+  }
+
+  List<Stock> get _topMovers {
+    final List<Stock> list = (_stocks?.data ?? const [])
+        .where((s) => _quotes[s.symbol]?.changePercent != null)
+        .toList();
+    list.sort((a, b) {
+      final double ca = _quotes[a.symbol]!.changePercent!;
+      final double cb = _quotes[b.symbol]!.changePercent!;
+      return _showGainers ? cb.compareTo(ca) : ca.compareTo(cb);
+    });
+    return list.take(4).toList();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -327,19 +373,68 @@ class _HomeTabState extends State<HomeTab> {
           padding: const EdgeInsets.all(20.0),
           children: [
             ScreenHeader(title: name.isEmpty ? 'Merhaba' : 'Merhaba, $name'),
-            const SizedBox(height: 24),
+            const SizedBox(height: 20),
             if (_offline)
               OfflineBanner(
                 cachedAt: _valuation?.cachedAt ?? _stocks?.cachedAt,
               ),
             _buildBalanceCard(),
-            const SizedBox(height: 28),
-            SectionTitle('Hisseler (${_stocks?.data.length ?? 0})'),
             const SizedBox(height: 14),
-            ..._buildStocks(),
+            _buildQuickActions(),
+            const SizedBox(height: 24),
+            _buildSectionHeader(
+              'Portföyümdeki Hisseler',
+              actionLabel: 'Cüzdan →',
+              onAction: () => widget.onNavigateToTab?.call(3),
+            ),
+            const SizedBox(height: 12),
+            _buildMyPositions(),
+            const SizedBox(height: 24),
+            _buildSectionHeader(
+              'Günün Öne Çıkanları',
+              actionLabel: 'Tüm Piyasa (${_stocks?.data.length ?? 0}) →',
+              onAction: () => widget.onNavigateToTab?.call(2),
+            ),
+            const SizedBox(height: 12),
+            _buildMoversToggle(),
+            const SizedBox(height: 12),
+            _buildTopMovers(),
+            const SizedBox(height: 24),
+            _buildSectionHeader(
+              'AI Haber Özeti',
+              actionLabel: 'Tüm Haberler →',
+              onAction: () => widget.onNavigateToTab?.call(1),
+            ),
+            const SizedBox(height: 12),
+            _buildNewsPreview(),
+            const SizedBox(height: 12),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildSectionHeader(
+    String title, {
+    String? actionLabel,
+    VoidCallback? onAction,
+  }) {
+    return Row(
+      children: [
+        Expanded(child: SectionTitle(title)),
+        if (actionLabel != null && onAction != null)
+          GestureDetector(
+            onTap: onAction,
+            child: Text(
+              actionLabel,
+              style: const TextStyle(
+                color: AppColors.accent,
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+      ],
     );
   }
 
@@ -417,120 +512,432 @@ class _HomeTabState extends State<HomeTab> {
     );
   }
 
-  List<Widget> _buildStocks() {
-    if (_loading && _stocks == null) {
-      return const [LoadingBox(height: 140)];
-    }
-    if (_stocksError != null && _stocks == null) {
-      return [ErrorBox(message: _stocksError!, onRetry: _loadAll)];
-    }
-    final List<Stock> list = _stocks?.data ?? const [];
-    if (list.isEmpty) {
-      return const [
-        EmptyBox(
-          message: 'Gösterilecek hisse bulunamadı.',
-          icon: Icons.show_chart_rounded,
-        ),
-      ];
-    }
-    return list.map((stock) {
-      final Quote? quote = _quotes[stock.symbol];
-      return Padding(
-        padding: const EdgeInsets.only(bottom: 10),
+  Widget _buildQuickActions() {
+    Widget btn({
+      required IconData icon,
+      required String label,
+      required Color color,
+      required VoidCallback onTap,
+    }) {
+      return Expanded(
         child: InkWell(
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => StockDetailScreen(
-                symbol: stock.symbol,
-                companyName: stock.companyName,
-              ),
-            ),
-          ),
-          borderRadius: BorderRadius.circular(16),
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(14),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            padding: const EdgeInsets.symmetric(vertical: 12),
             decoration: BoxDecoration(
               color: AppColors.card,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(14),
               border: Border.all(color: AppColors.border),
             ),
-            child: Row(
+            child: Column(
               children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: AppColors.chip,
-                    borderRadius: BorderRadius.circular(12),
+                Icon(icon, color: color, size: 20),
+                const SizedBox(height: 5),
+                Text(
+                  label,
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
                   ),
-                  child: Text(
-                    stock.symbol.length > 4
-                        ? stock.symbol.substring(0, 4)
-                        : stock.symbol,
-                    style: const TextStyle(
-                      color: AppColors.accent,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 11.5,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        stock.symbol,
-                        style: TextStyle(
-                          color: AppColors.textPrimary,
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        stock.companyName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: AppColors.muted,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    StockPriceText(quote: quote, fontSize: 15),
-                    const SizedBox(height: 2),
-                    Text(
-                      quote == null
-                          ? stock.market
-                          : quote.changePercent != null
-                              ? '${formatPercent(quote.changePercent)} · ${quote.provider}'
-                              : quote.provider,
-                      style: TextStyle(
-                        color: quote?.changePercent != null
-                            ? priceTrendColor(quote!.trend)
-                            : AppColors.subtle,
-                        fontSize: 11,
-                        fontWeight: quote?.changePercent != null
-                            ? FontWeight.w600
-                            : FontWeight.normal,
-                      ),
-                    ),
-                  ],
                 ),
               ],
             ),
           ),
         ),
       );
-    }).toList();
+    }
+
+    return Row(
+      children: [
+        btn(
+          icon: Icons.swap_vert_rounded,
+          label: 'Al / Sat',
+          color: AppColors.accent,
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const TradeScreen()),
+          ),
+        ),
+        const SizedBox(width: 10),
+        btn(
+          icon: Icons.add_card_rounded,
+          label: 'Bakiye Ekle',
+          color: AppColors.blue,
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const DepositScreen()),
+          ),
+        ),
+        const SizedBox(width: 10),
+        btn(
+          icon: Icons.notifications_active_outlined,
+          label: 'Alarmlar',
+          color: AppColors.warning,
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const PriceAlertsScreen()),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildMyPositions() {
+    final List<ValuedPosition> positions =
+        _valuation?.data.positions ?? const [];
+    if (_loading && _valuation == null) {
+      return const LoadingBox(height: 90);
+    }
+    if (positions.isEmpty) {
+      return Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: AppColors.card,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: AppColors.accent.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Icon(
+                Icons.pie_chart_outline_rounded,
+                color: AppColors.accent,
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Henüz hisse pozisyonunuz yok',
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    'Piyasa sekmesinden BIST hisselerini inceleyip sanal alım yapabilirsiniz.',
+                    style: TextStyle(color: AppColors.muted, fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            TextButton(
+              onPressed: () => widget.onNavigateToTab?.call(2),
+              child: const Text(
+                'Keşfet',
+                style: TextStyle(
+                  color: AppColors.accent,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final Map<String, Stock> stocksMap = _stockBySymbol;
+    return CardBox(
+      child: Column(
+        children: [
+          for (int i = 0; i < positions.length; i++) ...[
+            if (i > 0) listDivider,
+            _buildPositionRow(positions[i], stocksMap[positions[i].symbol]),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPositionRow(ValuedPosition pos, Stock? stock) {
+    final double? pnlPct = pos.unrealizedPnlPercent;
+    final bool posUp = (pnlPct ?? 0) >= 0;
+    return InkWell(
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => StockDetailScreen(
+            symbol: pos.symbol,
+            companyName: stock?.companyName,
+          ),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: Row(
+          children: [
+            SymbolBadge(symbol: pos.symbol),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    pos.symbol,
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    '${pos.quantity} adet · Ort. ${formatMoney(pos.averageCost)}',
+                    style: TextStyle(color: AppColors.muted, fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  formatMoney(pos.marketValue ?? pos.costBasis),
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                if (pnlPct != null)
+                  Text(
+                    formatPercent(pnlPct),
+                    style: TextStyle(
+                      color: posUp ? AppColors.accent : AppColors.negative,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMoversToggle() {
+    Widget chip(String label, bool active, Color color, VoidCallback onTap) {
+      return Expanded(
+        child: GestureDetector(
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: active ? color.withValues(alpha: 0.16) : AppColors.card,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: active ? color : AppColors.border),
+            ),
+            child: Text(
+              label,
+              style: TextStyle(
+                color: active ? color : AppColors.muted,
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Row(
+      children: [
+        chip(
+          'En Çok Yükselenler',
+          _showGainers,
+          AppColors.accent,
+          () => setState(() => _showGainers = true),
+        ),
+        const SizedBox(width: 10),
+        chip(
+          'En Çok Düşenler',
+          !_showGainers,
+          AppColors.negative,
+          () => setState(() => _showGainers = false),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTopMovers() {
+    if (_loading && _stocks == null) {
+      return const LoadingBox(height: 120);
+    }
+    final List<Stock> movers = _topMovers;
+    if (movers.isEmpty) {
+      return const EmptyBox(
+        message: 'Piyasa verileri güncelleniyor...',
+        icon: Icons.show_chart_rounded,
+      );
+    }
+    return CardBox(
+      child: Column(
+        children: [
+          for (int i = 0; i < movers.length; i++) ...[
+            if (i > 0) listDivider,
+            _buildMoverRow(movers[i], _quotes[movers[i].symbol]),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMoverRow(Stock stock, Quote? quote) {
+    return InkWell(
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => StockDetailScreen(
+            symbol: stock.symbol,
+            companyName: stock.companyName,
+          ),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+        child: Row(
+          children: [
+            SymbolBadge(symbol: stock.symbol),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    stock.symbol,
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    stock.companyName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: AppColors.muted, fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                StockPriceText(quote: quote, fontSize: 14.5),
+                if (quote?.changePercent != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    formatPercent(quote!.changePercent),
+                    style: TextStyle(
+                      color: priceTrendColor(quote.trend),
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNewsPreview() {
+    if (_loading && _latestNews.isEmpty) {
+      return const LoadingBox(height: 110);
+    }
+    if (_latestNews.isEmpty) {
+      return const EmptyBox(
+        message: 'Henüz haber kaydı yok.',
+        icon: Icons.newspaper_outlined,
+      );
+    }
+    return Column(
+      children: _latestNews.map((item) {
+        final NewsAnalysis? analysis = _newsAnalyses[item.newsId];
+        final AnalysisImpact? impact =
+            (analysis != null && analysis.isCompleted && analysis.impacts.isNotEmpty)
+                ? analysis.impacts.first
+                : null;
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: InkWell(
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => NewsDetailScreen(item: item, analysis: analysis),
+              ),
+            ),
+            borderRadius: BorderRadius.circular(16),
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppColors.card,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Pill(text: item.source, color: AppColors.blue),
+                      if (item.symbols.isNotEmpty) ...[
+                        const SizedBox(width: 6),
+                        Pill(text: item.symbols.first, color: AppColors.accent),
+                      ],
+                      const Spacer(),
+                      if (impact != null)
+                        Builder(
+                          builder: (_) {
+                            final style = impactStyle(impact.direction);
+                            return Pill(
+                              text: style.label,
+                              color: style.color,
+                              icon: style.icon,
+                            );
+                          },
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    item.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      height: 1.35,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      }).toList(),
+    );
   }
 }

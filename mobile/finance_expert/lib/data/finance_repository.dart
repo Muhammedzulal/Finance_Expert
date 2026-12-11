@@ -366,7 +366,8 @@ class FinanceRepository {
           '/api/v1/wallets/$_walletId/trades',
           body,
         );
-        return _parseOrThrow(json, Trade.fromJson);
+        final Trade trade = _parseOrThrow<Trade>(json, Trade.fromJson);
+        return trade;
       } on ApiException catch (e) {
         final bool retry =
             e.isTransient || e.code == 'TRADE_CONFLICT';

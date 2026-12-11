@@ -9,7 +9,29 @@ import '../utils/format.dart';
 import '../widgets/common.dart';
 import 'stock_detail_screen.dart';
 
-/// Piyasa ekranı: GET /api/v1/stocks + her hissenin son fiyatı.
+enum _MarketSort {
+  symbolAsc('Sembol (A → Z)'),
+  symbolDesc('Sembol (Z → A)'),
+  changeDesc('En Çok Yükselenler'),
+  changeAsc('En Çok Düşenler'),
+  priceDesc('En Yüksek Fiyat'),
+  priceAsc('En Düşük Fiyat');
+
+  final String label;
+  const _MarketSort(this.label);
+}
+
+enum _TrendFilter {
+  all('Tümü'),
+  up('Yükselenler'),
+  down('Düşenler'),
+  neutral('Yatay');
+
+  final String label;
+  const _TrendFilter(this.label);
+}
+
+/// Piyasa ekranı: GET /api/v1/stocks + her hissenin son fiyatı, sıralama ve filtreleme.
 class MarketScreen extends StatefulWidget {
   const MarketScreen({super.key});
 
@@ -21,8 +43,11 @@ class _MarketScreenState extends State<MarketScreen> {
   final FinanceRepository _repo = FinanceRepository.instance;
   final TextEditingController _searchController = TextEditingController();
 
-  int _selectedFilterIndex = 0;
-  final List<String> _filters = ['Tümü', 'BIST', 'Diğer'];
+  int _selectedMarketIndex = 0; // 0: Tümü, 1: BIST, 2: Diğer
+  final List<String> _marketFilters = ['Tümü', 'BIST', 'Diğer'];
+  _MarketSort _sort = _MarketSort.symbolAsc;
+  _TrendFilter _trendFilter = _TrendFilter.all;
+  bool _onlyWithPrice = false;
 
   Loaded<List<Stock>>? _stocks;
   Map<String, Quote?> _quotes = {};
@@ -83,25 +108,321 @@ class _MarketScreenState extends State<MarketScreen> {
     }
   }
 
+  int get _activeFilterCount {
+    int c = 0;
+    if (_selectedMarketIndex != 0) c++;
+    if (_trendFilter != _TrendFilter.all) c++;
+    if (_onlyWithPrice) c++;
+    return c;
+  }
+
   List<Stock> get _visibleStocks {
     final List<Stock> all = _stocks?.data ?? const [];
     final String query = _searchController.text.trim().toUpperCase();
-    return all.where((s) {
+    final List<Stock> filtered = all.where((s) {
       if (!s.isActive) return false;
-      if (_selectedFilterIndex == 1 && s.market.toUpperCase() != 'BIST') {
+      if (_selectedMarketIndex == 1 && s.market.toUpperCase() != 'BIST') {
         return false;
       }
-      if (_selectedFilterIndex == 2 && s.market.toUpperCase() == 'BIST') {
+      if (_selectedMarketIndex == 2 && s.market.toUpperCase() == 'BIST') {
         return false;
+      }
+      final Quote? q = _quotes[s.symbol];
+      if (_onlyWithPrice && q == null) return false;
+      if (_trendFilter != _TrendFilter.all) {
+        if (q == null) return false;
+        if (_trendFilter == _TrendFilter.up && q.trend != PriceTrend.up) {
+          return false;
+        }
+        if (_trendFilter == _TrendFilter.down && q.trend != PriceTrend.down) {
+          return false;
+        }
+        if (_trendFilter == _TrendFilter.neutral &&
+            q.trend != PriceTrend.neutral) {
+          return false;
+        }
       }
       if (query.isEmpty) return true;
       return s.symbol.toUpperCase().contains(query) ||
           s.companyName.toUpperCase().contains(query);
     }).toList();
+
+    filtered.sort((a, b) {
+      final Quote? qa = _quotes[a.symbol];
+      final Quote? qb = _quotes[b.symbol];
+      switch (_sort) {
+        case _MarketSort.symbolAsc:
+          return a.symbol.compareTo(b.symbol);
+        case _MarketSort.symbolDesc:
+          return b.symbol.compareTo(a.symbol);
+        case _MarketSort.changeDesc:
+          final double ca = qa?.changePercent ?? double.negativeInfinity;
+          final double cb = qb?.changePercent ?? double.negativeInfinity;
+          return cb.compareTo(ca);
+        case _MarketSort.changeAsc:
+          final double ca = qa?.changePercent ?? double.infinity;
+          final double cb = qb?.changePercent ?? double.infinity;
+          return ca.compareTo(cb);
+        case _MarketSort.priceDesc:
+          final double pa = qa?.price ?? -1;
+          final double pb = qb?.price ?? -1;
+          return pb.compareTo(pa);
+        case _MarketSort.priceAsc:
+          final double pa = qa?.price ?? double.infinity;
+          final double pb = qb?.price ?? double.infinity;
+          return pa.compareTo(pb);
+      }
+    });
+    return filtered;
+  }
+
+  void _openSortSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.card,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: AppColors.subtle,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'Sıralama',
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                for (final _MarketSort option in _MarketSort.values)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      option.label,
+                      style: TextStyle(
+                        color: _sort == option
+                            ? AppColors.accent
+                            : AppColors.textPrimary,
+                        fontWeight: _sort == option
+                            ? FontWeight.bold
+                            : FontWeight.w500,
+                      ),
+                    ),
+                    trailing: _sort == option
+                        ? const Icon(Icons.check_rounded, color: AppColors.accent)
+                        : null,
+                    onTap: () {
+                      setState(() => _sort = option);
+                      Navigator.of(ctx).pop();
+                    },
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  void _openFilterSheet() {
+    int tempMarket = _selectedMarketIndex;
+    _TrendFilter tempTrend = _trendFilter;
+    bool tempOnlyWithPrice = _onlyWithPrice;
+
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.card,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (ctx, setModalState) {
+            return SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: AppColors.subtle,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        Text(
+                          'Filtreleme',
+                          style: TextStyle(
+                            color: AppColors.textPrimary,
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const Spacer(),
+                        TextButton(
+                          onPressed: () {
+                            setModalState(() {
+                              tempMarket = 0;
+                              tempTrend = _TrendFilter.all;
+                              tempOnlyWithPrice = false;
+                            });
+                          },
+                          child: const Text(
+                            'Sıfırla',
+                            style: TextStyle(
+                              color: AppColors.negative,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      'Piyasa',
+                      style: TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      children: List.generate(_marketFilters.length, (i) {
+                        final bool sel = tempMarket == i;
+                        return ChoiceChip(
+                          selected: sel,
+                          selectedColor: AppColors.accent,
+                          backgroundColor: AppColors.background,
+                          checkmarkColor: Colors.white,
+                          label: Text(
+                            _marketFilters[i],
+                            style: TextStyle(
+                              color: sel ? Colors.white : AppColors.textPrimary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          onSelected: (_) => setModalState(() => tempMarket = i),
+                        );
+                      }),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Fiyat Yönü',
+                      style: TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: _TrendFilter.values.map((t) {
+                        final bool sel = tempTrend == t;
+                        return ChoiceChip(
+                          selected: sel,
+                          selectedColor: AppColors.accent,
+                          backgroundColor: AppColors.background,
+                          checkmarkColor: Colors.white,
+                          label: Text(
+                            t.label,
+                            style: TextStyle(
+                              color: sel ? Colors.white : AppColors.textPrimary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          onSelected: (_) => setModalState(() => tempTrend = t),
+                        );
+                      }).toList(),
+                    ),
+                    const SizedBox(height: 12),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      activeThumbColor: AppColors.accent,
+                      title: Text(
+                        'Sadece fiyatı bulunan hisseler',
+                        style: TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      value: tempOnlyWithPrice,
+                      onChanged: (v) =>
+                          setModalState(() => tempOnlyWithPrice = v),
+                    ),
+                    const SizedBox(height: 14),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 48,
+                      child: ElevatedButton(
+                        onPressed: () {
+                          setState(() {
+                            _selectedMarketIndex = tempMarket;
+                            _trendFilter = tempTrend;
+                            _onlyWithPrice = tempOnlyWithPrice;
+                          });
+                          Navigator.of(ctx).pop();
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.accent,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        child: const Text(
+                          'Uygula',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final List<Stock> visible = _visibleStocks;
+    final int filterCount = _activeFilterCount;
     return SafeArea(
       child: RefreshIndicator(
         color: AppColors.accent,
@@ -110,7 +431,7 @@ class _MarketScreenState extends State<MarketScreen> {
           padding: const EdgeInsets.all(20.0),
           children: [
             const ScreenHeader(title: 'Piyasa'),
-            const SizedBox(height: 20),
+            const SizedBox(height: 18),
             // Arama Çubuğu
             TextField(
               controller: _searchController,
@@ -126,6 +447,12 @@ class _MarketScreenState extends State<MarketScreen> {
                   Icons.search_rounded,
                   color: AppColors.subtle,
                 ),
+                suffixIcon: _searchController.text.isNotEmpty
+                    ? IconButton(
+                        icon: Icon(Icons.close_rounded, color: AppColors.muted),
+                        onPressed: _searchController.clear,
+                      )
+                    : null,
                 filled: true,
                 fillColor: AppColors.card,
                 contentPadding: const EdgeInsets.symmetric(vertical: 14),
@@ -139,61 +466,167 @@ class _MarketScreenState extends State<MarketScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 16),
-            // Filtre Chip'leri
+            const SizedBox(height: 12),
+            // Sıralama ve Filtreleme Butonları
             Row(
-              children: List.generate(_filters.length, (index) {
-                final bool isSelected = _selectedFilterIndex == index;
-                return Padding(
-                  padding: const EdgeInsets.only(right: 10),
-                  child: GestureDetector(
-                    onTap: () => setState(() => _selectedFilterIndex = index),
-                    child: Container(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: _openSortSheet,
+                    icon: const Icon(Icons.sort_rounded, size: 18),
+                    label: Text(
+                      _sort == _MarketSort.symbolAsc ? 'Sırala' : _sort.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: _sort != _MarketSort.symbolAsc
+                          ? AppColors.accent.withValues(alpha: 0.14)
+                          : AppColors.card,
+                      foregroundColor: _sort != _MarketSort.symbolAsc
+                          ? AppColors.accent
+                          : AppColors.textPrimary,
+                      side: BorderSide(
+                        color: _sort != _MarketSort.symbolAsc
+                            ? AppColors.accent
+                            : AppColors.border,
+                      ),
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 18,
-                        vertical: 9,
+                        horizontal: 12,
+                        vertical: 11,
                       ),
-                      decoration: BoxDecoration(
-                        color: isSelected ? AppColors.accent : AppColors.card,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: isSelected
-                              ? AppColors.accent
-                              : AppColors.border,
-                        ),
-                      ),
-                      child: Text(
-                        _filters[index],
-                        style: TextStyle(
-                          color: isSelected ? Colors.white : AppColors.muted,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                        ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
                       ),
                     ),
                   ),
-                );
-              }),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: _openFilterSheet,
+                    icon: const Icon(Icons.tune_rounded, size: 18),
+                    label: Text(
+                      filterCount > 0 ? 'Filtrele ($filterCount)' : 'Filtrele',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: filterCount > 0
+                          ? AppColors.accent.withValues(alpha: 0.14)
+                          : AppColors.card,
+                      foregroundColor: filterCount > 0
+                          ? AppColors.accent
+                          : AppColors.textPrimary,
+                      side: BorderSide(
+                        color: filterCount > 0
+                            ? AppColors.accent
+                            : AppColors.border,
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 11,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 12),
+            // Hızlı Yön Chip'leri + Toplam Sayı
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: _TrendFilter.values.map((trend) {
+                  final bool isSelected = _trendFilter == trend;
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: GestureDetector(
+                      onTap: () => setState(() => _trendFilter = trend),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isSelected ? AppColors.accent : AppColors.card,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: isSelected
+                                ? AppColors.accent
+                                : AppColors.border,
+                          ),
+                        ),
+                        child: Text(
+                          trend.label,
+                          style: TextStyle(
+                            color: isSelected ? Colors.white : AppColors.muted,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Text(
+                  '${visible.length} hisse gösteriliyor',
+                  style: TextStyle(color: AppColors.muted, fontSize: 12),
+                ),
+                const Spacer(),
+                if (filterCount > 0 || _sort != _MarketSort.symbolAsc)
+                  GestureDetector(
+                    onTap: () => setState(() {
+                      _selectedMarketIndex = 0;
+                      _trendFilter = _TrendFilter.all;
+                      _onlyWithPrice = false;
+                      _sort = _MarketSort.symbolAsc;
+                    }),
+                    child: const Text(
+                      'Temizle',
+                      style: TextStyle(
+                        color: AppColors.accent,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 12),
             if (_stocks?.fromCache ?? false)
               OfflineBanner(cachedAt: _stocks!.cachedAt),
-            _buildList(),
+            _buildList(visible),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildList() {
+  Widget _buildList(List<Stock> stocks) {
     if (_stocks == null && _loading) return const LoadingBox(height: 240);
     if (_stocks == null) {
       return ErrorBox(message: _error ?? 'Hisseler alınamadı.', onRetry: _load);
     }
-    final List<Stock> stocks = _visibleStocks;
     if (stocks.isEmpty) {
       return const EmptyBox(
-        message: 'Aramanıza uyan hisse bulunamadı.',
+        message: 'Aramanıza veya filtrenize uyan hisse bulunamadı.',
         icon: Icons.search_off_rounded,
       );
     }
@@ -229,7 +662,7 @@ class _MarketScreenState extends State<MarketScreen> {
                   Text(
                     stock.symbol,
                     style: TextStyle(
-color: AppColors.textPrimary,
+                      color: AppColors.textPrimary,
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
                     ),
