@@ -8,6 +8,7 @@ import '../models/models.dart';
 import '../theme/app_colors.dart';
 import '../utils/format.dart';
 import '../widgets/common.dart';
+import '../widgets/portfolio_allocation_chart.dart';
 import 'automation_screen.dart';
 import 'deposit_screen.dart';
 import 'stock_detail_screen.dart';
@@ -163,6 +164,8 @@ class _WalletScreenState extends State<WalletScreen> {
               _buildSummaryCard(_valuation!.data),
               const SizedBox(height: 18),
               _buildButtons(),
+              const SizedBox(height: 18),
+              PortfolioAllocationCard(valuation: _valuation!.data),
               if (_valuation!.data.warnings.isNotEmpty) ...[
                 const SizedBox(height: 14),
                 _buildWarnings(_valuation!.data.warnings),

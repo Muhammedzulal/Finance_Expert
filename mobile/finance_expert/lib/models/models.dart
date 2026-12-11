@@ -586,3 +586,46 @@ class Trade {
     );
   }
 }
+
+/// GET /api/v1/stocks/{symbol}/chart-commentary
+class ChartCommentary {
+  final String symbol;
+  final String companyName;
+  final String asOf;
+  final String commentary;
+  final List<String> facts;
+
+  /// "model" | "sablon"
+  final String source;
+  final String? model;
+  final String disclaimer;
+
+  const ChartCommentary({
+    required this.symbol,
+    required this.companyName,
+    required this.asOf,
+    required this.commentary,
+    required this.facts,
+    required this.source,
+    this.model,
+    required this.disclaimer,
+  });
+
+  bool get isAiModel => source == 'model';
+
+  factory ChartCommentary.fromJson(dynamic json) {
+    final m = _map(json);
+    return ChartCommentary(
+      symbol: (m['symbol'] ?? '').toString(),
+      companyName: (m['company_name'] ?? '').toString(),
+      asOf: (m['as_of'] ?? '').toString(),
+      commentary: (m['commentary'] ?? '').toString(),
+      facts: _list(m['facts']).map((e) => e.toString()).toList(),
+      source: (m['source'] ?? 'sablon').toString(),
+      model: m['model']?.toString(),
+      disclaimer: (m['disclaimer'] ??
+              'Yatırım tavsiyesi değildir. Grafik göstergelerinin mevcut durumunu anlatan bilgilendirme amaçlı otomatik yorumdur.')
+          .toString(),
+    );
+  }
+}

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../data/finance_repository.dart';
+import '../data/watchlist_store.dart';
 import '../models/models.dart';
 import '../theme/app_colors.dart';
 import '../utils/format.dart';
@@ -48,6 +49,7 @@ class _MarketScreenState extends State<MarketScreen> {
   _MarketSort _sort = _MarketSort.symbolAsc;
   _TrendFilter _trendFilter = _TrendFilter.all;
   bool _onlyWithPrice = false;
+  bool _onlyFavorites = false;
 
   Loaded<List<Stock>>? _stocks;
   Map<String, Quote?> _quotes = {};
@@ -59,6 +61,8 @@ class _MarketScreenState extends State<MarketScreen> {
   void initState() {
     super.initState();
     _searchController.addListener(() => setState(() {}));
+    WatchlistStore.instance.load();
+    WatchlistStore.instance.addListener(_onWatchlistChanged);
     _load();
     // Her 20 saniyede bir hisse fiyatlarını sessizce güncelle.
     _autoRefreshTimer = Timer.periodic(
@@ -70,8 +74,13 @@ class _MarketScreenState extends State<MarketScreen> {
   @override
   void dispose() {
     _autoRefreshTimer?.cancel();
+    WatchlistStore.instance.removeListener(_onWatchlistChanged);
     _searchController.dispose();
     super.dispose();
+  }
+
+  void _onWatchlistChanged() {
+    if (mounted) setState(() {});
   }
 
   bool _refreshing = false;
@@ -113,6 +122,7 @@ class _MarketScreenState extends State<MarketScreen> {
     if (_selectedMarketIndex != 0) c++;
     if (_trendFilter != _TrendFilter.all) c++;
     if (_onlyWithPrice) c++;
+    if (_onlyFavorites) c++;
     return c;
   }
 
@@ -121,6 +131,9 @@ class _MarketScreenState extends State<MarketScreen> {
     final String query = _searchController.text.trim().toUpperCase();
     final List<Stock> filtered = all.where((s) {
       if (!s.isActive) return false;
+      if (_onlyFavorites && !WatchlistStore.instance.isFavorite(s.symbol)) {
+        return false;
+      }
       if (_selectedMarketIndex == 1 && s.market.toUpperCase() != 'BIST') {
         return false;
       }
@@ -544,42 +557,95 @@ class _MarketScreenState extends State<MarketScreen> {
               ],
             ),
             const SizedBox(height: 12),
-            // Hızlı Yön Chip'leri + Toplam Sayı
+            // Hızlı Yön ve Favori Chip'leri
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
-                children: _TrendFilter.values.map((trend) {
-                  final bool isSelected = _trendFilter == trend;
-                  return Padding(
+                children: [
+                  Padding(
                     padding: const EdgeInsets.only(right: 8),
                     child: GestureDetector(
-                      onTap: () => setState(() => _trendFilter = trend),
+                      onTap: () =>
+                          setState(() => _onlyFavorites = !_onlyFavorites),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
+                          horizontal: 13,
                           vertical: 8,
                         ),
                         decoration: BoxDecoration(
-                          color: isSelected ? AppColors.accent : AppColors.card,
+                          color: _onlyFavorites
+                              ? AppColors.warning
+                              : AppColors.card,
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
-                            color: isSelected
-                                ? AppColors.accent
+                            color: _onlyFavorites
+                                ? AppColors.warning
                                 : AppColors.border,
                           ),
                         ),
-                        child: Text(
-                          trend.label,
-                          style: TextStyle(
-                            color: isSelected ? Colors.white : AppColors.muted,
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w600,
-                          ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              _onlyFavorites
+                                  ? Icons.star_rounded
+                                  : Icons.star_outline_rounded,
+                              size: 15,
+                              color: _onlyFavorites
+                                  ? Colors.white
+                                  : AppColors.warning,
+                            ),
+                            const SizedBox(width: 5),
+                            Text(
+                              'Favoriler (${WatchlistStore.instance.value.length})',
+                              style: TextStyle(
+                                color: _onlyFavorites
+                                    ? Colors.white
+                                    : AppColors.muted,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
-                  );
-                }).toList(),
+                  ),
+                  ..._TrendFilter.values.map((trend) {
+                    final bool isSelected = _trendFilter == trend;
+                    return Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: GestureDetector(
+                        onTap: () => setState(() => _trendFilter = trend),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            color:
+                                isSelected ? AppColors.accent : AppColors.card,
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
+                              color: isSelected
+                                  ? AppColors.accent
+                                  : AppColors.border,
+                            ),
+                          ),
+                          child: Text(
+                            trend.label,
+                            style: TextStyle(
+                              color:
+                                  isSelected ? Colors.white : AppColors.muted,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
+                ],
               ),
             ),
             const SizedBox(height: 12),
@@ -596,6 +662,7 @@ class _MarketScreenState extends State<MarketScreen> {
                       _selectedMarketIndex = 0;
                       _trendFilter = _TrendFilter.all;
                       _onlyWithPrice = false;
+                      _onlyFavorites = false;
                       _sort = _MarketSort.symbolAsc;
                     }),
                     child: const Text(
@@ -699,6 +766,23 @@ class _MarketScreenState extends State<MarketScreen> {
                   ),
                 ),
               ],
+            ),
+            const SizedBox(width: 4),
+            IconButton(
+              tooltip: WatchlistStore.instance.isFavorite(stock.symbol)
+                  ? 'Favorilerden çıkar'
+                  : 'Favorilere ekle',
+              visualDensity: VisualDensity.compact,
+              onPressed: () => WatchlistStore.instance.toggle(stock.symbol),
+              icon: Icon(
+                WatchlistStore.instance.isFavorite(stock.symbol)
+                    ? Icons.star_rounded
+                    : Icons.star_outline_rounded,
+                color: WatchlistStore.instance.isFavorite(stock.symbol)
+                    ? AppColors.warning
+                    : AppColors.subtle,
+                size: 20,
+              ),
             ),
           ],
         ),

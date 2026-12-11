@@ -1,4 +1,5 @@
 import os
+import sys
 import json
 import logging
 import time
@@ -3988,4 +3989,454 @@ def get_app_version():
         "apk_url": apk_url,
         "release_notes": release_notes,
         "force_update": force_update,
+    }
+
+
+# ==================================================
+# GRAFIK AI YORUMU (GET /api/v1/stocks/{symbol}/chart-commentary)
+# ==================================================
+
+_CHART_COMMENTARY_CACHE: dict[tuple[str, str], tuple[float, dict]] = {}
+_CHART_COMMENTARY_TTL_SECONDS = 900  # 15 dk
+
+
+def _compute_chart_indicators_from_closes(dated_closes: list[tuple[str, float]]) -> list[dict]:
+    """Tarihli kapanis serisinden SMA_50, EMA_20, RSI(14), Bollinger ve Pct_Change hesaplar."""
+    if len(dated_closes) < 2:
+        return []
+
+    closes = [p for _, p in dated_closes]
+    n = len(closes)
+    ema20: list[float] = []
+    alpha = 2.0 / (20 + 1)
+    for i, c in enumerate(closes):
+        ema20.append(c if i == 0 else (c * alpha + ema20[-1] * (1.0 - alpha)))
+
+    rows: list[dict] = []
+    for i in range(n):
+        c = closes[i]
+        prev = closes[i - 1] if i > 0 else c
+        pct = ((c - prev) / prev * 100.0) if prev > 0 else 0.0
+
+        sma50_win = closes[max(0, i - 49): i + 1]
+        sma50 = sum(sma50_win) / len(sma50_win)
+
+        bb_win = closes[max(0, i - 19): i + 1]
+        bb_mean = sum(bb_win) / len(bb_win)
+        bb_var = sum((x - bb_mean) ** 2 for x in bb_win) / len(bb_win)
+        bb_std = bb_var ** 0.5
+        bb_upper = bb_mean + 2.0 * bb_std
+        bb_lower = max(0.0, bb_mean - 2.0 * bb_std)
+
+        # RSI(14)
+        start_r = max(1, i - 13)
+        gains = 0.0
+        losses = 0.0
+        count_r = 0
+        for j in range(start_r, i + 1):
+            diff = closes[j] - closes[j - 1]
+            if diff > 0:
+                gains += diff
+            else:
+                losses += -diff
+            count_r += 1
+        if count_r == 0:
+            rsi_val = 50.0
+        elif losses == 0:
+            rsi_val = 100.0 if gains > 0 else 50.0
+        else:
+            rs = (gains / count_r) / (losses / count_r)
+            rsi_val = 100.0 - (100.0 / (1.0 + rs))
+
+        rows.append({
+            "tarih": dated_closes[i][0],
+            "Close": c,
+            "SMA_50": sma50,
+            "EMA_20": ema20[i],
+            "RSI": rsi_val,
+            "Bollinger_Upper": bb_upper,
+            "Bollinger_Lower": bb_lower,
+            "Pct_Change": pct,
+        })
+    return rows
+
+
+@app.get("/api/v1/stocks/{symbol}/chart-commentary", tags=["Stocks"])
+def get_stock_chart_commentary(symbol: str, force_refresh: bool = False):
+    clean = symbol.strip().upper()
+    if not re.fullmatch(r"[A-Z0-9]{1,15}", clean):
+        raise HTTPException(status_code=422, detail="Gecersiz hisse kodu")
+
+    try:
+        with engine.connect() as connection:
+            stock = connection.execute(
+                text("SELECT symbol, company_name FROM stocks WHERE symbol = :symbol"),
+                {"symbol": clean},
+            ).mappings().first()
+            if stock is None:
+                raise HTTPException(status_code=404, detail="Hisse bulunamadi")
+
+            quote_rows = connection.execute(
+                text("""
+                    SELECT price, as_of
+                    FROM quotes
+                    WHERE symbol = :symbol
+                    ORDER BY as_of ASC, id ASC
+                    LIMIT 400
+                """),
+                {"symbol": clean},
+            ).mappings().all()
+    except HTTPException:
+        raise
+    except SQLAlchemyError:
+        raise HTTPException(status_code=503, detail="Grafik verisi alinamadi")
+
+    if len(quote_rows) < 2:
+        raise HTTPException(
+            status_code=404,
+            detail="Grafik yorumu icin yeterli fiyat gecmisi yok",
+        )
+
+    # Ayni gundeki birden cok kayittan son fiyati al (gunluk seri)
+    by_day: dict[str, float] = {}
+    for r in quote_rows:
+        as_of_val = r["as_of"]
+        day_str = (
+            as_of_val.strftime("%Y-%m-%d")
+            if hasattr(as_of_val, "strftime")
+            else str(as_of_val)[:10]
+        )
+        by_day[day_str] = float(r["price"])
+
+    dated_closes = list(by_day.items())[-60:]
+    if len(dated_closes) < 2:
+        # Tek gunde coklu intraday nokta varsa ham seriyi kullan
+        dated_closes = [
+            (
+                r["as_of"].strftime("%Y-%m-%d")
+                if hasattr(r["as_of"], "strftime")
+                else str(r["as_of"])[:10],
+                float(r["price"]),
+            )
+            for r in quote_rows[-60:]
+        ]
+
+    latest_day = dated_closes[-1][0]
+    cache_key = (clean, latest_day)
+    now_ts = datetime.now(timezone.utc).timestamp()
+    if not force_refresh and cache_key in _CHART_COMMENTARY_CACHE:
+        cached_at, cached_payload = _CHART_COMMENTARY_CACHE[cache_key]
+        if now_ts - cached_at < _CHART_COMMENTARY_TTL_SECONDS:
+            return cached_payload
+
+    indicator_rows = _compute_chart_indicators_from_closes(dated_closes)
+    company_name = (stock["company_name"] or clean).strip()
+
+    ai_dir = str(Path(__file__).resolve().parent.parent / "ai")
+    if ai_dir not in sys.path:
+        sys.path.insert(0, ai_dir)
+
+    import grafik_yorum as gy
+
+    g = gy.gostergeler(indicator_rows[-25:])
+    gercekler = gy.gercekleri_cikar(g, "TL")
+
+    yorum = None
+    source = "sablon"
+    used_model = None
+    groq_key = os.environ.get("GROQ_API_KEY", "").strip()
+    if groq_key and groq_key != "GROQ_API_KEY_BURAYA":
+        for deneme in range(1, 3):
+            try:
+                aday_dict = gy.modele_yazdir(
+                    company_name,
+                    clean,
+                    g["tarih"],
+                    gercekler,
+                    sicaklik=0 if deneme == 1 else 0.35,
+                )
+                aday = gy.metni_duzenle(str(aday_dict.get("yorum", "")).strip())
+                hata = gy.denetle(aday, gercekler, g["tarih"])
+                if hata is None:
+                    yorum = aday
+                    source = "model"
+                    used_model = gy.MODEL
+                    break
+            except Exception:
+                continue
+
+    if yorum is None:
+        yorum = gy.metni_duzenle(gy.sablon_yorum(company_name, gercekler))
+
+    last_row = indicator_rows[-1]
+    payload = {
+        "symbol": clean,
+        "company_name": company_name,
+        "as_of": g["tarih"],
+        "commentary": yorum,
+        "facts": gercekler,
+        "source": source,
+        "model": used_model,
+        "indicators": {
+            "close": round(last_row["Close"], 4),
+            "sma50": round(last_row["SMA_50"], 4),
+            "ema20": round(last_row["EMA_20"], 4),
+            "rsi14": round(last_row["RSI"], 2),
+            "bollinger_upper": round(last_row["Bollinger_Upper"], 4),
+            "bollinger_lower": round(last_row["Bollinger_Lower"], 4),
+            "pct_change": round(last_row["Pct_Change"], 2),
+        },
+        "disclaimer": gy.UYARI,
+    }
+    _CHART_COMMENTARY_CACHE[cache_key] = (now_ts, payload)
+    return payload
+
+
+# ==================================================
+# E-POSTA KOD DOGRULAMA (OTP)
+# ==================================================
+
+def _ensure_email_verification_table(connection) -> None:
+    connection.execute(
+        text("""
+            CREATE TABLE IF NOT EXISTS email_verification_codes (
+                id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                email VARCHAR(255) NOT NULL,
+                code VARCHAR(10) NOT NULL,
+                expires_at DATETIME(6) NOT NULL,
+                used BOOLEAN NOT NULL DEFAULT FALSE,
+                created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+                INDEX idx_email_verif_email_created (email, created_at)
+            )
+        """)
+    )
+
+
+def _send_otp_email(to_email: str, code: str) -> bool:
+    """SMTP ortam degiskenleri tanimliysa gercek dogrulama e-postasi gonderir."""
+    host = os.getenv("SMTP_HOST", "").strip()
+    user = os.getenv("SMTP_USER", "").strip()
+    password = os.getenv("SMTP_PASSWORD", "").strip()
+    if not (host and user and password):
+        return False
+
+    import smtplib
+    from email.message import EmailMessage
+
+    port = int(os.getenv("SMTP_PORT", "587"))
+    from_addr = os.getenv("SMTP_FROM", user).strip() or user
+
+    msg = EmailMessage()
+    msg["Subject"] = f"Finance Expert Dogrulama Kodunuz: {code}"
+    msg["From"] = f"Finance Expert <{from_addr}>"
+    msg["To"] = to_email
+    msg.set_content(
+        f"Merhaba,\n\nFinance Expert hesap dogrulama kodunuz: {code}\n\n"
+        "Bu kod 10 dakika boyunca gecerlidir. Bu islemi siz yapmadiysaniz e-postayi yok sayabilirsiniz.\n\n"
+        "Finance Expert"
+    )
+    msg.add_alternative(
+        f"""
+        <div style="font-family:Arial,sans-serif;max-width:480px;margin:0 auto;padding:24px;background:#0B1221;color:#FFFFFF;border-radius:16px;">
+          <h2 style="color:#10B981;margin:0 0 12px;">Finance Expert</h2>
+          <p style="color:#CBD5E1;font-size:14px;line-height:1.5;">
+            Hesabinizi dogrulamak icin asagidaki 6 haneli kodu uygulamaya girin:
+          </p>
+          <div style="margin:20px 0;padding:16px;background:#161F30;border:1px solid #26334D;border-radius:12px;text-align:center;font-size:28px;font-weight:bold;letter-spacing:8px;color:#10B981;">
+            {code}
+          </div>
+          <p style="color:#94A3B8;font-size:12px;">Bu kod 10 dakika boyunca gecerlidir.</p>
+        </div>
+        """,
+        subtype="html",
+    )
+
+    if port == 465:
+        with smtplib.SMTP_SSL(host, port, timeout=10) as server:
+            server.login(user, password)
+            server.send_message(msg)
+    else:
+        with smtplib.SMTP(host, port, timeout=10) as server:
+            server.ehlo()
+            server.starttls()
+            server.login(user, password)
+            server.send_message(msg)
+    return True
+
+
+class SendVerificationCodeRequest(BaseModel):
+    email: str
+
+
+class VerifyEmailCodeRequest(BaseModel):
+    email: str
+    code: str
+
+
+@app.post("/api/v1/users/send-verification-code", tags=["Users"])
+def send_email_verification_code(body: SendVerificationCodeRequest):
+    email = body.email.strip().lower()
+    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+        raise HTTPException(status_code=422, detail="Gecerli bir e-posta adresi girin")
+
+    code = f"{secrets.randbelow(900000) + 100000}"
+    expires_at = datetime.now(timezone.utc) + timedelta(minutes=10)
+
+    try:
+        with engine.begin() as connection:
+            _ensure_email_verification_table(connection)
+            existing = connection.execute(
+                text("SELECT id FROM users WHERE email = :email"),
+                {"email": email},
+            ).first()
+            if existing is not None:
+                raise HTTPException(
+                    status_code=409,
+                    detail="Bu e-posta adresi ile kayitli bir hesap zaten var",
+                )
+            connection.execute(
+                text("""
+                    UPDATE email_verification_codes
+                    SET used = TRUE
+                    WHERE email = :email AND used = FALSE
+                """),
+                {"email": email},
+            )
+            connection.execute(
+                text("""
+                    INSERT INTO email_verification_codes (email, code, expires_at, used)
+                    VALUES (:email, :code, :expires_at, FALSE)
+                """),
+                {
+                    "email": email,
+                    "code": code,
+                    "expires_at": expires_at.replace(tzinfo=None),
+                },
+            )
+    except HTTPException:
+        raise
+    except SQLAlchemyError:
+        raise HTTPException(status_code=503, detail="Dogrulama kodu olusturulamadi")
+
+    sent_via_smtp = False
+    try:
+        sent_via_smtp = _send_otp_email(email, code)
+    except Exception:
+        sent_via_smtp = False
+
+    if sent_via_smtp:
+        return {
+            "sent": True,
+            "delivery_mode": "email",
+            "expires_in_seconds": 600,
+            "message": "6 haneli dogrulama kodu e-posta adresinize gonderildi.",
+        }
+
+    return {
+        "sent": True,
+        "delivery_mode": "in_app",
+        "expires_in_seconds": 600,
+        "dev_code": code,
+        "message": "E-posta sunucusu yapilandirilmadigi icin dogrulama kodu uygulama icinde olusturuldu.",
+    }
+
+
+@app.post("/api/v1/users/verify-email-code", tags=["Users"])
+def verify_email_code(body: VerifyEmailCodeRequest):
+    email = body.email.strip().lower()
+    code = body.code.strip()
+    if not re.fullmatch(r"\d{6}", code):
+        raise HTTPException(status_code=422, detail="6 haneli dogrulama kodunu girin")
+
+    now_naive = datetime.now(timezone.utc).replace(tzinfo=None)
+    try:
+        with engine.begin() as connection:
+            _ensure_email_verification_table(connection)
+            row = connection.execute(
+                text("""
+                    SELECT id, code, expires_at
+                    FROM email_verification_codes
+                    WHERE email = :email AND used = FALSE
+                    ORDER BY created_at DESC, id DESC
+                    LIMIT 1
+                """),
+                {"email": email},
+            ).mappings().first()
+
+            if row is None:
+                raise HTTPException(
+                    status_code=400,
+                    detail="Aktif dogrulama kodu bulunamadi. Yeni kod isteyin.",
+                )
+            if row["expires_at"] < now_naive:
+                raise HTTPException(
+                    status_code=400,
+                    detail="Dogrulama kodunun suresi doldu. Yeni kod isteyin.",
+                )
+            if row["code"] != code:
+                raise HTTPException(
+                    status_code=400,
+                    detail="Dogrulama kodu hatali. Lutfen kontrol edin.",
+                )
+            connection.execute(
+                text("UPDATE email_verification_codes SET used = TRUE WHERE id = :id"),
+                {"id": row["id"]},
+            )
+    except HTTPException:
+        raise
+    except SQLAlchemyError:
+        raise HTTPException(status_code=503, detail="Dogrulama kontrolu yapilamadi")
+
+    return {"verified": True, "email": email}
+
+
+# ==================================================
+# ESKI HABER ANALIZLERINI YENILEME (BACKFILL)
+# ==================================================
+
+@app.post("/api/v1/internal/analysis-jobs/reanalyze", tags=["Internal"])
+def reanalyze_recent_news(
+    limit: int = 40,
+    target_prompt_version: str = "news-impact-v4-tr",
+    x_api_key: str | None = Header(default=None, alias="X-API-Key"),
+):
+    check_internal_api_key(x_api_key)
+    safe_limit = max(1, min(limit, 200))
+
+    try:
+        with engine.begin() as connection:
+            rows = connection.execute(
+                text("""
+                    SELECT aj.news_id
+                    FROM analysis_jobs aj
+                    INNER JOIN news n ON n.news_id = aj.news_id
+                    LEFT JOIN analyses a ON a.news_id = aj.news_id
+                        AND a.prompt_version = :target_pv
+                    WHERE a.analysis_id IS NULL
+                    ORDER BY COALESCE(n.published_at, n.fetched_at) DESC
+                    LIMIT :lim
+                """),
+                {"target_pv": target_prompt_version, "lim": safe_limit},
+            ).fetchall()
+
+            news_ids = [r[0] for r in rows]
+            if news_ids:
+                for nid in news_ids:
+                    connection.execute(
+                        text("""
+                            UPDATE analysis_jobs
+                            SET status = 'pending',
+                                attempts = 0,
+                                locked_until = NULL,
+                                last_error = NULL
+                            WHERE news_id = :nid
+                        """),
+                        {"nid": nid},
+                    )
+    except SQLAlchemyError:
+        raise HTTPException(status_code=503, detail="Yeniden analiz kuyrugu guncellenemedi")
+
+    return {
+        "queued": len(news_ids),
+        "target_prompt_version": target_prompt_version,
     }
