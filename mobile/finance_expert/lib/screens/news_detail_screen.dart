@@ -38,15 +38,16 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
         setState(() => _saved = SavedNewsStore.instance.isSaved(widget.item.newsId));
       }
     });
-    if (widget.analysis != null) {
+    if (widget.analysis != null && widget.analysis!.isCompleted) {
       _analysis = widget.analysis;
       _analysisLoaded = true;
     } else {
+      _analysis = widget.analysis;
       _loadAnalysis();
       _analysisTimer = Timer.periodic(
-        const Duration(seconds: 20),
+        const Duration(seconds: 8),
         (_) {
-          if (_analysis != null) {
+          if (_analysis != null && _analysis!.isCompleted) {
             _analysisTimer?.cancel();
           } else {
             _loadAnalysis();
@@ -67,7 +68,7 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
       widget.item.newsId,
     );
     if (!mounted) return;
-    if (a != null) {
+    if (a != null && a.isCompleted) {
       _analysisTimer?.cancel();
     }
     setState(() {
@@ -367,17 +368,50 @@ color: AppColors.textPrimary,
 
   Widget _buildAnalysis() {
     final NewsAnalysis? a = _analysis;
-    final bool ruleBased = a != null && a.isCompleted && a.isRuleBased;
+    final bool completed = a != null && a.isCompleted;
+    final bool ruleBased = completed && a.isRuleBased;
     Widget body;
     if (!_analysisLoaded) {
-      body = Text(
-        'AI yorumu yükleniyor...',
-        style: TextStyle(color: AppColors.muted, fontSize: 13),
+      body = Row(
+        children: [
+          const SizedBox(
+            width: 16,
+            height: 16,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: AppColors.accent,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Text(
+            'AI yorumu yükleniyor...',
+            style: TextStyle(color: AppColors.muted, fontSize: 13),
+          ),
+        ],
       );
-    } else if (a == null || !a.isCompleted) {
-      body = Text(
-        'Bu haber için AI yorumu henüz hazır değil.',
-        style: TextStyle(color: AppColors.muted, fontSize: 13),
+    } else if (!completed) {
+      final String statusText = a?.status == 'processing'
+          ? 'Yapay zekâ bu haberi şu an analiz ediyor...'
+          : a?.status == 'failed'
+              ? 'Bu haber için yapay zekâ analizi üretilemedi.'
+              : 'Bu haber analiz sırasında bekliyor, kısa süre içinde güncellenecek.';
+      body = Row(
+        children: [
+          Icon(
+            a?.status == 'failed'
+                ? Icons.info_outline_rounded
+                : Icons.hourglass_top_rounded,
+            color: AppColors.muted,
+            size: 18,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              statusText,
+              style: TextStyle(color: AppColors.muted, fontSize: 13, height: 1.4),
+            ),
+          ),
+        ],
       );
     } else {
       body = Column(
@@ -389,49 +423,107 @@ color: AppColors.textPrimary,
               style: TextStyle(
                 color: AppColors.textBody,
                 fontSize: 14,
-                height: 1.5,
+                height: 1.55,
               ),
             ),
           for (final AnalysisImpact i in a.impacts) ...[
             const SizedBox(height: 14),
-            Row(
-              children: [
-                Text(
-                  i.symbol,
-                  style: TextStyle(
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Builder(
-                  builder: (_) {
-                    final style = impactStyle(i.direction);
-                    return Pill(
-                      text: style.label,
-                      color: style.color,
-                      icon: style.icon,
-                    );
-                  },
-                ),
-                const Spacer(),
-                if (!a.isRuleBased)
-                  Text(
-                    'Güven %${(i.confidence * 100).round()}',
-                    style: TextStyle(
-                      color: AppColors.subtle,
-                      fontSize: 12,
+            Builder(
+              builder: (_) {
+                final style = impactStyle(i.direction);
+                final int confPct = (i.confidence * 100).round().clamp(0, 100);
+                return Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: AppColors.background,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: style.color.withValues(alpha: 0.35),
                     ),
                   ),
-              ],
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          InkWell(
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    StockDetailScreen(symbol: i.symbol),
+                              ),
+                            ),
+                            child: Text(
+                              i.symbol,
+                              style: TextStyle(
+                                color: AppColors.textPrimary,
+                                fontSize: 15,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Pill(
+                            text: style.label,
+                            color: style.color,
+                            icon: style.icon,
+                          ),
+                        ],
+                      ),
+                      if (!a.isRuleBased) ...[
+                        const SizedBox(height: 10),
+                        Row(
+                          children: [
+                            Text(
+                              'Dayanak gücü',
+                              style: TextStyle(
+                                color: AppColors.subtle,
+                                fontSize: 11.5,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(4),
+                                child: LinearProgressIndicator(
+                                  value: i.confidence.clamp(0.0, 1.0),
+                                  minHeight: 5,
+                                  backgroundColor: AppColors.border,
+                                  valueColor: AlwaysStoppedAnimation<Color>(
+                                    style.color,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              '%$confPct',
+                              style: TextStyle(
+                                color: AppColors.textPrimary,
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                      if (i.reason.isNotEmpty) ...[
+                        const SizedBox(height: 10),
+                        Text(
+                          i.reason,
+                          style: TextStyle(
+                            color: AppColors.textBody,
+                            fontSize: 13,
+                            height: 1.5,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                );
+              },
             ),
-            if (i.reason.isNotEmpty) ...[
-              const SizedBox(height: 6),
-              Text(
-                i.reason,
-                style: TextStyle(color: AppColors.muted, fontSize: 13),
-              ),
-            ],
           ],
         ],
       );
@@ -442,7 +534,11 @@ color: AppColors.textPrimary,
       decoration: BoxDecoration(
         color: AppColors.card,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(
+          color: completed && !ruleBased
+              ? AppColors.accent.withValues(alpha: 0.35)
+              : AppColors.border,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -455,14 +551,27 @@ color: AppColors.textPrimary,
                 size: 18,
               ),
               const SizedBox(width: 8),
-              Text(
-                ruleBased ? 'Otomatik Özet' : 'Yapay Zekâ Yorumu',
-                style: TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
+              Expanded(
+                child: Text(
+                  ruleBased ? 'Otomatik Özet' : 'Haberin Olası Etkisi (AI)',
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
+              if (!completed)
+                IconButton(
+                  tooltip: 'Analizi yenile',
+                  visualDensity: VisualDensity.compact,
+                  onPressed: _loadAnalysis,
+                  icon: Icon(
+                    Icons.refresh_rounded,
+                    color: AppColors.accent,
+                    size: 19,
+                  ),
+                ),
             ],
           ),
           const SizedBox(height: 12),
@@ -471,8 +580,10 @@ color: AppColors.textPrimary,
           Text(
             ruleBased
                 ? 'Bu özet, haber yapay zekâ ile analiz edilmeden otomatik kurallarla oluşturulmuştur. Yatırım tavsiyesi değildir.'
-                : 'Bu yorum yapay zekâ tarafından üretilmiştir ve yatırım tavsiyesi değildir.',
-            style: TextStyle(color: AppColors.subtle, fontSize: 11),
+                : (a?.disclaimer?.isNotEmpty == true
+                    ? a!.disclaimer!
+                    : 'Yatırım tavsiyesi değildir. Haberlerin olası etkilerine ilişkin bilgilendirme amaçlı otomatik analizdir; kişisel yatırım danışmanlığı sunmaz.'),
+            style: TextStyle(color: AppColors.subtle, fontSize: 11, height: 1.4),
           ),
         ],
       ),

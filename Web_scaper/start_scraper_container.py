@@ -22,8 +22,9 @@ import sync_to_backend
 
 
 def _live_price_loop(interval_seconds: int) -> None:
-    """Canli hisse fiyatlarini haberlerden bagimsiz olarak her 60 sn'de bir yeniler."""
+    """Canli hisse fiyatlarini haberlerden bagimsiz olarak tam dakikada bir (interval_seconds) yeniler."""
     while True:
+        started = time.monotonic()
         try:
             price_scraper.fetch_and_append_quotes(
                 sync_backend=True,
@@ -31,7 +32,9 @@ def _live_price_loop(interval_seconds: int) -> None:
             )
         except Exception as exc:
             print(f"[price-loop] Canli fiyat dongusu hatasi: {exc}", flush=True)
-        time.sleep(interval_seconds)
+        elapsed = time.monotonic() - started
+        sleep_for = max(5.0, interval_seconds - elapsed)
+        time.sleep(sleep_for)
 
 
 def _initial_history_sync() -> None:

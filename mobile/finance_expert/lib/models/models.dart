@@ -395,8 +395,9 @@ class NewsAnalysis {
   final String? summary;
   final List<AnalysisImpact> impacts;
 
-  /// Analizi üreten model (ör. "qwen3.5:4b" veya "kural-filtresi").
+  /// Analizi üreten model (ör. "llama-3.3-70b-versatile" veya "kural-filtresi").
   final String? model;
+  final String? disclaimer;
 
   const NewsAnalysis({
     required this.newsId,
@@ -404,6 +405,7 @@ class NewsAnalysis {
     required this.summary,
     required this.impacts,
     this.model,
+    this.disclaimer,
   });
 
   bool get isCompleted => status == 'completed';
@@ -439,6 +441,7 @@ class NewsAnalysis {
       summary: a['summary']?.toString(),
       impacts: _list(a['impacts']).map(AnalysisImpact.fromJson).toList(),
       model: a['model']?.toString(),
+      disclaimer: a['disclaimer']?.toString(),
     );
   }
 }

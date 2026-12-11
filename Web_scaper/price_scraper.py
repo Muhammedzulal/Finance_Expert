@@ -222,6 +222,159 @@ class StockPriceMatcher:
 
         return None, None
 
+    def fetch_prices_bulk_from_mynet(self, symbols: list[str]) -> dict[str, dict[str, Any]]:
+        """Mynet hisseler tablo sayfasından tek HTTP isteğiyle tüm eşleşen hisselerin fiyatını çeker."""
+        wanted = {s.upper().strip() for s in symbols}
+        found: dict[str, dict[str, Any]] = {}
+        try:
+            from bs4 import BeautifulSoup
+
+            url = "https://finans.mynet.com/borsa/hisseler/"
+            req = urllib.request.Request(url, headers=HEADERS)
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                soup = BeautifulSoup(resp.read(), "html.parser")
+
+            now_utc = datetime.now(timezone.utc).isoformat()
+            discovered_slugs: dict[str, str] = {}
+
+            for tr in soup.find_all("tr"):
+                a = tr.find("a", href=True)
+                if not a or "/borsa/hisseler/" not in a["href"]:
+                    continue
+                slug = a["href"].split("/borsa/hisseler/")[-1].strip("/")
+                if not slug:
+                    continue
+                sym = slug.split("-")[0].upper()
+                discovered_slugs[sym] = slug
+                if sym not in wanted or sym in found:
+                    continue
+
+                # Satırdaki hücrelerde ilk geçerli fiyat değerini (örn: 294,50 veya 1.234,50) ara
+                tds = tr.find_all("td")
+                price_str = None
+                for td in tds[1:5]:
+                    txt = td.get_text(strip=True)
+                    if "%" in txt:
+                        continue
+                    m = re.fullmatch(r"([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2,4}|[0-9]+,[0-9]{2,4})", txt)
+                    if m:
+                        raw_price = m.group(1).replace(".", "").replace(",", ".")
+                        try:
+                            val = float(raw_price)
+                            if val > 0:
+                                price_str = format_money(raw_price)
+                                break
+                        except Exception:
+                            continue
+                if not price_str:
+                    continue
+
+                quote_item = {
+                    "schema_version": "1.0",
+                    "symbol": sym,
+                    "price": price_str,
+                    "currency": "TRY",
+                    "as_of": now_utc,
+                    "provider": "MYNET",
+                    "is_delayed": True,
+                }
+                is_valid, _ = DataValidator.validate_quote_item(quote_item, quarantine_on_failure=False)
+                if is_valid:
+                    found[sym] = quote_item
+
+            if discovered_slugs:
+                with self._slug_lock:
+                    self._symbol_slug_cache.update(discovered_slugs)
+                    self._slugs_warmed = True
+        except Exception as e:
+            logger.warning(f"⚠️ Mynet toplu fiyat tablosu alınamadı: {e}")
+
+        return found
+
+    def fetch_prices_bulk_from_yfinance(self, symbols: list[str]) -> dict[str, dict[str, Any]]:
+        """yfinance üzerinden tek toplu istekle (1dk gün içi, kapalıysa 5g) fiyatları çeker."""
+        if not symbols:
+            return {}
+        clean_syms = [s.upper().strip().removesuffix(".IS") for s in symbols]
+        yf_tickers = [f"{s}.IS" for s in clean_syms]
+        found: dict[str, dict[str, Any]] = {}
+        try:
+            import yfinance as yf
+
+            def _extract(df_all) -> None:
+                if df_all is None or df_all.empty:
+                    return
+                multi = getattr(df_all.columns, "nlevels", 1) > 1
+                for sym, yf_sym in zip(clean_syms, yf_tickers):
+                    if sym in found:
+                        continue
+                    try:
+                        if multi:
+                            if yf_sym not in df_all.columns.get_level_values(0):
+                                continue
+                            sub = df_all[yf_sym]
+                        else:
+                            if len(clean_syms) != 1:
+                                continue
+                            sub = df_all
+                        if "Close" not in sub.columns:
+                            continue
+                        closes = sub["Close"].dropna()
+                        closes = closes[closes > 0]
+                        if closes.empty:
+                            continue
+                        last_val = float(closes.iloc[-1])
+                        idx_ts = closes.index[-1]
+                        dt = idx_ts.to_pydatetime() if hasattr(idx_ts, "to_pydatetime") else datetime.now(timezone.utc)
+                        if dt.tzinfo is None:
+                            dt = dt.replace(tzinfo=timezone.utc)
+                        else:
+                            dt = dt.astimezone(timezone.utc)
+                        quote_item = {
+                            "schema_version": "1.0",
+                            "symbol": sym,
+                            "price": format_money(last_val),
+                            "currency": "TRY",
+                            "as_of": dt.isoformat(),
+                            "provider": "YFINANCE",
+                            "is_delayed": True,
+                        }
+                        is_valid, _ = DataValidator.validate_quote_item(quote_item, quarantine_on_failure=False)
+                        if is_valid:
+                            found[sym] = quote_item
+                    except Exception:
+                        continue
+
+            # Önce 1 dakikalık gün içi veri dene (borsa açıkken en taze veri)
+            df_1m = yf.download(
+                tickers=yf_tickers,
+                period="1d",
+                interval="1m",
+                group_by="ticker",
+                progress=False,
+                threads=True,
+                auto_adjust=False,
+            )
+            _extract(df_1m)
+
+            # Borsa kapalıysa veya eksik kalan semboller varsa 5 günlük kapanışla tamamla
+            missing = [s for s in clean_syms if s not in found]
+            if missing:
+                df_5d = yf.download(
+                    tickers=[f"{s}.IS" for s in missing],
+                    period="5d",
+                    interval="15m",
+                    group_by="ticker",
+                    progress=False,
+                    threads=True,
+                    auto_adjust=False,
+                )
+                _extract(df_5d)
+        except Exception as e:
+            logger.warning(f"⚠️ yfinance toplu fiyat çekim hatası: {e}")
+
+        return found
+
     def fetch_price_history_from_yfinance(
         self,
         symbol: str,
@@ -381,6 +534,9 @@ def fetch_and_append_quotes(
 
     client = BackendClient() if sync_backend else None
     active_symbols = client.get_active_stocks() if client else None
+    if symbols is None and active_symbols:
+        # Backend'deki tüm aktif hisseleri güncel tut (eksik kalanları dahil et)
+        target_symbols = sorted(set(DEFAULT_TRACKED_SYMBOLS) | active_symbols)
 
     def _flush_to_backend(batch: list[dict], label: str) -> None:
         if not (client and batch):
@@ -395,26 +551,48 @@ def fetch_and_append_quotes(
             if d.get("status") == "failed":
                 logger.error(f"   ❌ Fiyat hatası [{d.get('symbol')}] HTTP {d.get('code')}: {d.get('error')}")
 
-    # 1. Önce Mynet slug dizinini tek seferde ısıt ve TÜM hisselerin güncel fiyatlarını paralel çek (~10 sn)
-    matcher.warm_mynet_slugs()
+    # 1. Hızlı Toplu Çekim:
+    #    a) Tek HTTP isteğiyle Mynet tablosundan tüm eşleşen hisseleri çek (~1 sn)
+    #    b) Eksik kalanları tek toplu yfinance (1dk gün içi) çağrısıyla tamamla (~2-3 sn)
+    #    c) Hâlâ eksik varsa tekil paralel fallback kullan
+    t_start = time.monotonic()
+    collected: dict[str, dict[str, Any]] = matcher.fetch_prices_bulk_from_mynet(target_symbols)
+    missing_after_mynet = [s for s in target_symbols if s not in collected]
+    if missing_after_mynet:
+        yf_bulk = matcher.fetch_prices_bulk_from_yfinance(missing_after_mynet)
+        collected.update(yf_bulk)
+
+    still_missing = [s for s in target_symbols if s not in collected]
+    if still_missing:
+        matcher.warm_mynet_slugs()
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            futures = {pool.submit(matcher.get_stock_quote, sym): sym for sym in still_missing}
+            for fut in as_completed(futures):
+                sym = futures[fut]
+                try:
+                    q = fut.result()
+                except Exception as e:
+                    logger.warning(f"⚠️ Güncel fiyat hatası [{sym}]: {e}")
+                    continue
+                if q:
+                    collected[sym] = q
+
     live_batch: list[dict] = []
-    with ThreadPoolExecutor(max_workers=8) as pool:
-        futures = {pool.submit(matcher.get_stock_quote, sym): sym for sym in target_symbols}
-        for fut in as_completed(futures):
-            sym = futures[fut]
-            try:
-                q = fut.result()
-            except Exception as e:
-                logger.warning(f"⚠️ Güncel fiyat hatası [{sym}]: {e}")
-                continue
-            if q:
-                key = (q["symbol"], q["provider"], q["as_of"])
-                if key not in existing_keys:
-                    existing_keys.add(key)
-                    existing_quotes.append(q)
-                    new_quotes.append(q)
-                    live_batch.append(q)
-                logger.info(f"   📈 {q['symbol']}: {q['price']} TRY ({q['provider']})")
+    for sym in target_symbols:
+        q = collected.get(sym)
+        if not q:
+            continue
+        key = (q["symbol"], q["provider"], q["as_of"])
+        if key not in existing_keys:
+            existing_keys.add(key)
+            existing_quotes.append(q)
+            new_quotes.append(q)
+            live_batch.append(q)
+
+    logger.info(
+        f"⚡ {len(collected)}/{len(target_symbols)} hisse fiyatı {time.monotonic() - t_start:.1f} sn içinde toplandı "
+        f"({len(live_batch)} yeni kayıt)."
+    )
 
     # Güncel fiyatların tamamını geçmiş çekimini beklemeden ANINDA backend'e yaz!
     _flush_to_backend(live_batch, "güncel fiyat")

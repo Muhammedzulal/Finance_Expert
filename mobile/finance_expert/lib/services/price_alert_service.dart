@@ -7,7 +7,6 @@ import 'package:flutter/widgets.dart';
 import '../config.dart';
 import '../data/finance_repository.dart';
 import '../data/local_cache.dart';
-import '../data/settings_store.dart';
 import '../models/models.dart';
 import '../models/price_alert.dart';
 import 'auth_service.dart';
@@ -314,12 +313,14 @@ class PriceAlertService extends ChangeNotifier with WidgetsBindingObserver {
       if (!price.isFinite || price <= 0) continue;
       lastPrices[alert.symbol] = price;
 
-      // Alarm kurulmadan önceki tarihli fiyat yeni bir hareket değildir.
+      // Saat farkı / yfinance gün sonu damgası yüzünden geçerli hedefleri kaçırma:
+      // Yalnızca fiyat, alarm kurulurken zaten limitin ötesindeyse VE asOf alarmdan
+      // eskiyse (yeni hareket gelmemişse) tetiklemeyi beklet.
       final DateTime? asOf = quote.asOf;
-      if (asOf != null &&
-          asOf.toLocal().isBefore(alert.createdAt.subtract(_clockSkew))) {
-        continue;
-      }
+      final bool quotePredatesAlert =
+          asOf != null &&
+          asOf.toLocal().isBefore(alert.createdAt.subtract(_clockSkew));
+      final double? base = alert.basePrice;
 
       // Kontrol sırasında alarm silinmiş/değiştirilmiş olabilir.
       final int i = _alerts.indexWhere(
@@ -331,7 +332,11 @@ class PriceAlertService extends ChangeNotifier with WidgetsBindingObserver {
 
       DateTime? upperHit;
       DateTime? lowerHit;
-      if (current.upperActive && price >= current.upper!) {
+      final bool upperAlreadyPassedAtCreate =
+          base != null && current.upper != null && base >= current.upper!;
+      if (current.upperActive &&
+          price >= current.upper! &&
+          !(quotePredatesAlert && upperAlreadyPassedAtCreate)) {
         upperHit = now;
         fired.add(
           PriceAlertEvent(
@@ -343,7 +348,11 @@ class PriceAlertService extends ChangeNotifier with WidgetsBindingObserver {
           ),
         );
       }
-      if (current.lowerActive && price <= current.lower!) {
+      final bool lowerAlreadyPassedAtCreate =
+          base != null && current.lower != null && base <= current.lower!;
+      if (current.lowerActive &&
+          price <= current.lower! &&
+          !(quotePredatesAlert && lowerAlreadyPassedAtCreate)) {
         lowerHit = now;
         fired.add(
           PriceAlertEvent(
@@ -386,20 +395,14 @@ class PriceAlertService extends ChangeNotifier with WidgetsBindingObserver {
     PriceAlertEvent latest,
     int count,
   ) async {
-    try {
-      final Map<String, bool> settings = await SettingsStore.read(
-        'notifications',
-        const {'push': true, 'stock': true},
-      );
-      if (settings['push'] == false || settings['stock'] == false) return;
-      final String body = count > 1
-          ? '${latest.message}\n+${count - 1} alarm daha tetiklendi.'
-          : latest.message;
-      await LocalNotificationService.instance.show(
-        title: 'Fiyat Alarmı (${latest.symbol})',
-        body: body,
-      );
-    } catch (_) {}
+    final String body = count > 1
+        ? '${latest.message}\n+${count - 1} alarm daha tetiklendi.'
+        : latest.message;
+    await LocalNotificationService.instance.showIfEnabled(
+      category: 'stock',
+      title: 'Fiyat Alarmı (${latest.symbol})',
+      body: body,
+    );
   }
 
   /// Önbellekten gelen (eski) fiyatla alarm tetiklenmez.

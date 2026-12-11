@@ -39,6 +39,8 @@ services:
       # Scraper ve piyasa fiyat ayarlari
       - key: SCRAPER_INTERVAL_SECONDS
         value: "60"
+      - key: PRICE_INTERVAL_SECONDS
+        value: "60"
       - key: TRADE_ALLOWED_QUOTE_PROVIDERS
         value: YFINANCE,MYNET
       - key: TRADE_DEMO_ALLOW_DELAYED
